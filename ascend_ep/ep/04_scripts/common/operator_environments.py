@@ -30,8 +30,19 @@ DEFAULT_ENV_ROOT = PACKAGE / "third_party" / "packages" / "envs"
 
 
 def env_root(explicit=None):
-    """Where the operator environments live."""
-    return Path(explicit or os.environ.get("EP_ENV_ROOT") or DEFAULT_ENV_ROOT).expanduser()
+    """Where the operator environments live.
+
+    ``--root`` / ``$EP_ENV_ROOT`` win; otherwise ``third_party/packages/envs`` (so the
+    environments travel with the offline cache).  A host that already has the legacy
+    ``.envs`` directory keeps it until the new location exists, so the rename does not
+    silently orphan every created environment.
+    """
+    if explicit or os.environ.get("EP_ENV_ROOT"):
+        return Path(explicit or os.environ["EP_ENV_ROOT"]).expanduser()
+    legacy = ROOT / ".envs"
+    if legacy.is_dir() and not DEFAULT_ENV_ROOT.is_dir():
+        return legacy
+    return DEFAULT_ENV_ROOT
 
 
 def venv_python(path):

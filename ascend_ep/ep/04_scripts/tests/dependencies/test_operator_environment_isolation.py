@@ -90,3 +90,10 @@ def test_two_operators_sharing_a_closure_do_not_share_a_venv(tmp_path):
     right = operator_environments.resolve("megamoe_lueelu", root=tmp_path)
     assert left["closure"] == right["closure"] == "deep_ep_lueelu"
     assert left["environment"] != right["environment"]
+
+
+def test_the_creator_and_the_resolver_share_one_environment_root():
+    """A venv created by env_manager must be the one the resolver finds."""
+    from scripts import env_manager
+
+    assert Path(env_manager.DEFAULT_ENVS_ROOT) == operator_environments.env_root()

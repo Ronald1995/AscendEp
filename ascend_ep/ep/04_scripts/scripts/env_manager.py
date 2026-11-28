@@ -33,7 +33,11 @@ PACKAGE = ROOT.parent.parent
 #: Must match scripts/install_deps.sh (`${EP_ENV_ROOT:-$ROOT/.envs}`) and
 #: scripts/doctor.py, so a created environment is the one the installer and the
 #: doctor look for.  Packages/ is for wheels and artefacts, not interpreters.
-DEFAULT_ENVS_ROOT = Path(os.environ.get("EP_ENV_ROOT") or (ROOT / ".envs"))
+from common.operator_environments import env_root as _operator_env_root  # noqa: E402
+
+#: One root for every environment, decided by common/operator_environments.py so the
+#: creator, the planner, the doctor and the runner cannot disagree about the path.
+DEFAULT_ENVS_ROOT = _operator_env_root()
 
 #: The build tools every environment needs before a `--no-build-isolation` install.  A venv
 #: created before this file existed has none of them, which is why `ensure_bootstrap` runs
