@@ -614,6 +614,30 @@ def source_blocker(entry, cause, reason, expected=None, actual=None, directory=N
 INHERITED_REQUIREMENTS = ("dependencies/python/base.txt", "dependencies/python/npu.txt")
 
 
+def operator_closure(operator_id, root=None):
+    """The dependency ids that name ``operator:<id>`` in their ``required_by``.
+
+    An operator env installs its own closure, not the whole profile: a `closure: base`
+    operator must not pull every base dependency into its venv.
+    """
+    data, _environments = load(root)
+    wanted = f"operator:{operator_id}"
+    identifiers = set()
+    for entry in data.get("dependencies") or ():
+        if wanted in (entry.get("required_by") or ()):
+            identifiers.add(entry.get("id"))
+    return identifiers
+
+
+def restrict_plan(plan, identifiers):
+    """Keep only the steps and blockers of ``identifiers`` (an operator's closure)."""
+    keep = set(identifiers)
+    steps = [step for step in plan["steps"] if step.get("dependency") in keep]
+    blocked = [item for item in plan["blocked"] if item.get("dependency") in keep]
+    return {**plan, "steps": steps, "blocked": blocked,
+            "closure_dependencies": sorted(keep)}
+
+
 def retarget_plan(plan, target):
     """Move a closure plan into the operator's own environment.
 
@@ -843,6 +867,9 @@ def main(argv=None):
     parser.add_argument("--root", type=Path,
                         help="read dependencies/manifest.yaml from this tree instead of the "
                              "repository (tests and dry runs of a candidate catalog)")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="accepted for symmetry with install_deps.sh: this command only "
+                             "ever prints a plan, it never installs")
     parser.add_argument("--check-only", action="store_true", help="only verify")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--script", action="store_true", help="print the bash to execute")
@@ -862,6 +889,7 @@ def main(argv=None):
                "environments": [target["closure"]] if target else args.environments}
     plan = build_plan(args.profile, options, root=args.root)
     if target:
+        plan = restrict_plan(plan, operator_closure(args.operator, args.root))
         plan = retarget_plan(plan, target)
     if args.out:
         args.out.write_text(json.dumps(plan, indent=2), encoding="utf-8")
