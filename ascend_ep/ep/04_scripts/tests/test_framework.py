@@ -31,7 +31,7 @@ def test_research_registry_and_directory_coverage():
         assert match, column
         ids.add(match.group(1) or match.group(2))
     directories = {p.parent.name for p in (ROOT / "operators").glob("*/config.yaml")}
-    assert len(rows) == len(ids) == 36
+    assert len(rows) == len(ids) == 35
     assert ids == set(registry()) == directories
 
 
@@ -240,10 +240,10 @@ def test_resume_retains_attempts(tmp_path, monkeypatch):
 
 def test_legacy_list_and_plan(tmp_path, capsys):
     assert main(["--list-backends"]) == 0
-    assert len(capsys.readouterr().out.splitlines()) == 36
+    assert len(capsys.readouterr().out.splitlines()) == 35
     assert main(["plan", "--config", str(ROOT / "configs/weak_scaling.yaml"), "--ep-size", "128",
                  "--operators", "all", "--cases", "COMM-001", "--output", str(tmp_path),
                  "--run-id", "test-plan"]) == 0
     manifest = json.loads((tmp_path / "test-plan/manifest.json").read_text(encoding="utf-8"))
-    assert len(manifest["tasks"]) == 36
+    assert len(manifest["tasks"]) == 35
     assert all(t["config"]["distributed"]["ep_size"] == 128 for t in manifest["tasks"])

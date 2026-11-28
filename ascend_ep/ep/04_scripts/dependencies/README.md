@@ -81,7 +81,7 @@ Pinned revisions a reader is most likely to mis-remember:
 | `mindspeed` | commit `3f2fb3701ea26507b739ee4c8ae5f04aea7fa556` (`pin.kind: commit`) | the branches `master` and `core_r0.8.0` are *candidates* that move; they are recorded as alternatives, never as the pin |
 | `shmem` | release tag `v1.8.0` = commit `ed07fa687d1ca30e636b5a86e1e6ceba82d88535` | CANN release names such as `8.2.RC1` / `8.3.RC1` are not SHMEM tags |
 | MoonEP | `dev_npu` = `b4127ba…` in `MoonEP_dev_npu` (env `moonep_npu`); `dev_server_dedup` = `d8495c4…` in `MoonEP_dev_server_dedup` (env `moonep_dedup`) | one shared `MoonEP` directory: two commits in one mutable directory is exactly the collision the two directories remove |
-| DeepEP | `deep-ep` = `83252a5…` (lueelu fork, env `deep_ep_lueelu`), `deep-ep-v2` = `69090a1…` (DeepEP_9283, env `deep_ep_v2`) | one `deep_ep` module for both: they cannot share an interpreter |
+| DeepEP | `deep-ep` = `83252a5…` (lueelu fork, env `deep_ep_lueelu`), also the source of `deep_ep_experimental` | a single pinned source: one `deep_ep` module, one interpreter |
 
 `mega_moe` imports `_moe_testkit` as a top-level module, so the MegaMoE launcher must put
 `<checkout>/tests` on `PYTHONPATH` (`env_vars.MEGAMOE_TESTS_PATH` in the catalog).
@@ -275,8 +275,7 @@ interpreter:
 | Environment | Provides | Checkout directory | Conflicts with |
 |---|---|---|---|
 | `base` | framework, CANN extensions, SHMEM, FSDPTurbo, MegaMoE, Megatron, MindSpeed, DeepGEMM, vllm-ascend, vendored ascendep | one per source | - |
-| `deep_ep_lueelu` | `deep_ep` + `deep_ep_experimental` from lueelu/DeepEP @83252a5 | `DeepEP` | `deep_ep_v2` |
-| `deep_ep_v2` | `deep_ep` from DeepEP_9283 @69090a1 | `DeepEP_9283` | `deep_ep_lueelu` |
+| `deep_ep_lueelu` | `deep_ep` + `deep_ep_experimental` from lueelu/DeepEP @83252a5 | `DeepEP` | -- |
 | `moonep_npu` | `moonep` + `npu_patch` from MoonEP `dev_npu` @b4127ba | `MoonEP_dev_npu` | `moonep_dedup` |
 | `moonep_dedup` | `moonep` + `npu_patch` from MoonEP `dev_server_dedup` @d8495c4 | `MoonEP_dev_server_dedup` | `moonep_npu` |
 

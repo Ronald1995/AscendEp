@@ -33,14 +33,6 @@ distributions:
     pypi_same_name: deep-ep
     substitutable: false
     reason: PyPI `deep-ep` is unrelated to the lueelu fork used here.
-  deep-ep-v2:
-    package_name: null
-    import_modules: [deep_ep]
-    pypi_same_name: deep-ep
-    substitutable: false
-    reason: >-
-      Same module name as deep-ep.  Both forks must live in separate environments;
-      neither may be satisfied from PyPI.
   deep-ep-experimental:
     package_name: null
     import_modules: [deep_ep_experimental]

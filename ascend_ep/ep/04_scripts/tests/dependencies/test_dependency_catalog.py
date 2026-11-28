@@ -414,21 +414,27 @@ def test_a_tampered_vendored_file_fails_the_probe(manifest, entries, tmp_path):
     assert "digest" in check.detail
 
 
+# The catalog still has two dependencies that install one module name: the two MoonEP
+# branches both ship `npu_patch`.  They are the pair the isolation check has to catch.
+SHADOWING_PAIR = ("npu-patch", "npu-patch-dedup")
+
+
 def test_two_shadowing_families_are_reported_as_a_conflict(manifest):
     entries = {entry["id"]: entry for entry in manifest["dependencies"]}
-    checks = [SimpleNamespace(id="deep-ep", status="pass", evidence={"find_spec": "/a/deep_ep"}),
-              SimpleNamespace(id="deep-ep-v2", status="pass",
-                              evidence={"find_spec": "/b/deep_ep"})]
+    first, second = SHADOWING_PAIR
+    checks = [SimpleNamespace(id=first, status="pass", evidence={"find_spec": "/a/npu_patch"}),
+              SimpleNamespace(id=second, status="pass",
+                              evidence={"find_spec": "/b/npu_patch"})]
     check = doctor.check_environment_isolation(SimpleNamespace(root=SCRIPTS), manifest, checks)
     assert check.status == "fail"
-    assert "deep-ep" in check.detail and "deep-ep-v2" in check.detail
-    assert "deep_ep" in check.evidence["environments"].values() or True
-    assert entries["deep-ep"]["environment"] != entries["deep-ep-v2"]["environment"]
+    assert first in check.detail and second in check.detail
+    assert entries[first]["environment"] != entries[second]["environment"]
 
 
 def test_only_one_family_available_is_not_a_conflict(manifest):
-    checks = [SimpleNamespace(id="deep-ep", status="pass", evidence={}),
-              SimpleNamespace(id="deep-ep-v2", status="fail", evidence={})]
+    first, second = SHADOWING_PAIR
+    checks = [SimpleNamespace(id=first, status="pass", evidence={}),
+              SimpleNamespace(id=second, status="fail", evidence={})]
     check = doctor.check_environment_isolation(SimpleNamespace(root=SCRIPTS), manifest, checks)
     assert check.status == "pass"
 

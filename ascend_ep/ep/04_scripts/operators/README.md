@@ -26,7 +26,6 @@
 | [`deepep_direct_lueelu`](deepep_direct_lueelu/README.md) | deepep | `deep_ep.backends.direct.api.ElasticBuffer` | L1, L2 串行, L3 | 串行 FUSE-001, FUSE-003 / 原生 — | 未声明（跟随依赖支持的 SoC） | 2, 8 | bfloat16 | bf16（默认路径） | `deep_ep_lueelu` | deep-ep, vendored-ascendep | `integrated` | `static` (declaration only) |
 | [`deepep_lueelu`](deepep_lueelu/README.md) | deepep | `deep_ep.ElasticBuffer (Mesh+Clos)` | L1, L2 串行, L3 | 串行 FUSE-001, FUSE-003 / 原生 — | 未声明（跟随依赖支持的 SoC） | 2, 4, 8, 16, 32, 64, 128, 256, 512 | bfloat16 | bf16（默认路径） | `deep_ep_lueelu` | deep-ep, vendored-ascendep | `historical_verified` | `historical` (ascendep reference revision; not re-run here) |
 | [`deepep_sglang`](deepep_sglang/README.md) | deepep | `CamMoeDispatchNormal / CamMoeCombineNormal` | L3 | 串行 — / 原生 — | 未声明（跟随依赖支持的 SoC） | 2, 8 | bfloat16 | bf16（默认路径） | `deep_ep_lueelu` | deep-ep, torch, vendored-ascendep | `historical_verified` | `historical` (ascendep reference revision; not re-run here) |
-| [`deepep_v2_ascend`](deepep_v2_ascend/README.md) | deepep | `deep_ep.ElasticBuffer` | L1, L2 串行, L3 | 串行 FUSE-001, FUSE-003 / 原生 — | 未声明（跟随依赖支持的 SoC） | 32, 64, 128 | bfloat16 | bf16（默认路径） | `deep_ep_v2` | deep-ep-v2, vendored-ascendep | `integrated` | `static` (declaration only) |
 | [`dispatch_ffn_combine_sglang`](dispatch_ffn_combine_sglang/README.md) | sglang | `FuseMode.DISPATCH_FFN_COMBINE` | L3 | 串行 — / 原生 — | Atlas A3 | 2, 8 | bfloat16 | w8a8, activation=int8, weight=int8, scale_format=fp32 | `deep_ep_lueelu` | deep-ep, torch-npu | `integrated` | `static` (declaration only) |
 | [`dispatch_ffn_combine_vllm_ascend`](dispatch_ffn_combine_vllm_ascend/README.md) | vllm | `torch.ops._C_ascend.dispatch_ffn_combine` | L3 | 串行 — / 原生 — | Atlas A3 (ascend910_93) | 2, 8 | bfloat16 | bf16（默认路径） | `base` | torch-npu, vllm-ascend | `integrated` | `static` (declaration only) |
 | [`domino_fsdpturbo`](domino_fsdpturbo/README.md) | fsdpturbo | `get_domino_experts_forward_fn` | L3 | 串行 — / 原生 — | 未声明（跟随依赖支持的 SoC） | 2, 8 | bfloat16 | bf16（默认路径） | `base` | fsdp-turbo, torch, vendored-ascendep | `historical_verified` | `historical` (ascendep reference revision; not re-run here) |
@@ -79,7 +78,6 @@ CPU/Gloo 双卡测试只证明框架接线，**不等于** NPU 算子测试通�
 | `deepep_direct_lueelu` | COMM-001..008 | FUSE-001, FUSE-003 | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `deepep_lueelu` | COMM-001..008 | FUSE-001, FUSE-003 | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `deepep_sglang` | — | — | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
-| `deepep_v2_ascend` | COMM-001..008 | FUSE-001, FUSE-003 | — | MOE-001, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `dispatch_ffn_combine_sglang` | — | — | — | MOE-001, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `dispatch_ffn_combine_vllm_ascend` | — | — | — | MOE-001, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `domino_fsdpturbo` | — | — | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
@@ -529,30 +527,6 @@ CPU/Gloo 双卡测试只证明框架接线，**不等于** NPU 算子测试通�
 | `deepep_sglang` | LAYER-006 | L4 | this case measures server dedup; the plan selects dedup.mode=none |
 | `deepep_sglang` | LAYER-008 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `deepep_sglang` | LAYER-009 | L4 | operation requires router_layer |
-| `deepep_v2_ascend` | COMM-009 | L1 | operation requires quantized_dispatch |
-| `deepep_v2_ascend` | COMM-010 | L1 | deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none |
-| `deepep_v2_ascend` | COMM-011 | L1 | operation requires combine_add_rmsnorm |
-| `deepep_v2_ascend` | COMM-012 | L1 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | FUSE-002 | L2 | operation requires dispatch_gmm |
-| `deepep_v2_ascend` | FUSE-004 | L2 | operation requires gmm_combine |
-| `deepep_v2_ascend` | FUSE-005 | L2 | operation requires chunk_pipeline |
-| `deepep_v2_ascend` | FUSE-006 | L2 | operation requires tile_schedule |
-| `deepep_v2_ascend` | FUSE-007 | L2 | operation requires comm_resources |
-| `deepep_v2_ascend` | FUSE-008 | L2 | operation requires quantized_fusion |
-| `deepep_v2_ascend` | FUSE-009 | L2 | forward-only configuration selects a training case |
-| `deepep_v2_ascend` | MOE-002 | L3 | forward-only configuration selects a training case |
-| `deepep_v2_ascend` | MOE-003 | L3 | forward-only configuration selects a training case |
-| `deepep_v2_ascend` | MOE-004 | L3 | forward-only configuration selects a training case |
-| `deepep_v2_ascend` | MOE-007 | L3 | operation requires concurrent |
-| `deepep_v2_ascend` | MOE-009 | L3 | Separate low-latency buffer lifecycle is pending |
-| `deepep_v2_ascend` | LAYER-001 | L4 | operation requires router_layer |
-| `deepep_v2_ascend` | LAYER-002 | L4 | forward-only configuration selects a training case |
-| `deepep_v2_ascend` | LAYER-003 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | LAYER-004 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | LAYER-005 | L4 | this case measures rank dedup; the plan selects dedup.mode=none |
-| `deepep_v2_ascend` | LAYER-006 | L4 | this case measures server dedup; the plan selects dedup.mode=none |
-| `deepep_v2_ascend` | LAYER-008 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | LAYER-009 | L4 | forward-only configuration selects a training case |
 | `dispatch_ffn_combine_sglang` | COMM-001 | L1 | operation requires dispatch |
 | `dispatch_ffn_combine_sglang` | COMM-002 | L1 | operation requires cached_dispatch, dispatch |
 | `dispatch_ffn_combine_sglang` | COMM-003 | L1 | operation requires combine, dispatch |

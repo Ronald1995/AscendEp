@@ -23,7 +23,6 @@ Case 定义 + `common/scheduler.py` 的实际判定。
 | `deepep_direct_lueelu` | COMM-001..008 | FUSE-001, FUSE-003 | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `deepep_lueelu` | COMM-001..008 | FUSE-001, FUSE-003 | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `deepep_sglang` | — | — | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
-| `deepep_v2_ascend` | COMM-001..008 | FUSE-001, FUSE-003 | — | MOE-001, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `dispatch_ffn_combine_sglang` | — | — | — | MOE-001, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `dispatch_ffn_combine_vllm_ascend` | — | — | — | MOE-001, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `domino_fsdpturbo` | — | — | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
@@ -634,45 +633,6 @@ Case 定义 + `common/scheduler.py` 的实际判定。
 | `deepep_sglang` | LAYER-007 | L3 | moe_forward | — | — | conditional（only when workload={'routing': 'real_trace_replay'}） |
 | `deepep_sglang` | LAYER-008 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `deepep_sglang` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（operation requires router_layer） |
-| `deepep_v2_ascend` | COMM-001 | L1 | dispatch | — | — | yes |
-| `deepep_v2_ascend` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | yes |
-| `deepep_v2_ascend` | COMM-003 | L1 | dispatch, combine | — | — | yes |
-| `deepep_v2_ascend` | COMM-004 | L1 | dispatch, combine | — | — | yes |
-| `deepep_v2_ascend` | COMM-005 | L1 | dispatch, async_dispatch | — | — | yes |
-| `deepep_v2_ascend` | COMM-006 | L1 | dispatch, combine, async_combine | — | — | yes |
-| `deepep_v2_ascend` | COMM-007 | L1 | dispatch | — | — | yes |
-| `deepep_v2_ascend` | COMM-008 | L1 | dispatch | — | — | yes |
-| `deepep_v2_ascend` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | no（operation requires quantized_dispatch） |
-| `deepep_v2_ascend` | COMM-010 | L1 | — | — | dedup.mode=rank → rank_dedup; dedup.mode=server → server_dedup | not_applicable（deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none） |
-| `deepep_v2_ascend` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | no（operation requires combine_add_rmsnorm） |
-| `deepep_v2_ascend` | COMM-012 | L1 | planned_dispatch | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `deepep_v2_ascend` | FUSE-001 | L2 | dispatch | — | — | yes |
-| `deepep_v2_ascend` | FUSE-002 | L2 | dispatch_gmm | — | — | no（operation requires dispatch_gmm） |
-| `deepep_v2_ascend` | FUSE-003 | L2 | dispatch, combine | — | — | yes |
-| `deepep_v2_ascend` | FUSE-004 | L2 | gmm_combine | — | — | no（operation requires gmm_combine） |
-| `deepep_v2_ascend` | FUSE-005 | L2 | chunk_pipeline | — | — | no（operation requires chunk_pipeline） |
-| `deepep_v2_ascend` | FUSE-006 | L2 | tile_schedule | — | — | no（operation requires tile_schedule） |
-| `deepep_v2_ascend` | FUSE-007 | L2 | comm_resources | — | — | no（operation requires comm_resources） |
-| `deepep_v2_ascend` | FUSE-008 | L2 | quantized_fusion | — | — | no（operation requires quantized_fusion） |
-| `deepep_v2_ascend` | FUSE-009 | L2 | fused_backward | — | — | not_applicable（forward-only configuration selects a training case） |
-| `deepep_v2_ascend` | MOE-001 | L3 | moe_forward | — | — | yes |
-| `deepep_v2_ascend` | MOE-002 | L3 | moe_backward | moe_forward | — | not_applicable（forward-only configuration selects a training case） |
-| `deepep_v2_ascend` | MOE-003 | L3 | moe_forward, moe_backward | — | — | not_applicable（forward-only configuration selects a training case） |
-| `deepep_v2_ascend` | MOE-004 | L3 | moe_backward, recompute | moe_forward, moe_backward | — | not_applicable（forward-only configuration selects a training case） |
-| `deepep_v2_ascend` | MOE-005 | L3 | moe_forward | — | — | yes |
-| `deepep_v2_ascend` | MOE-006 | L3 | moe_forward | — | — | yes |
-| `deepep_v2_ascend` | MOE-007 | L3 | concurrent | — | — | no（operation requires concurrent） |
-| `deepep_v2_ascend` | MOE-008 | L3 | moe_forward | — | — | yes |
-| `deepep_v2_ascend` | MOE-009 | L3 | moe_forward, dynamic_shapes | — | — | not_implemented（Separate low-latency buffer lifecycle is pending） |
-| `deepep_v2_ascend` | LAYER-001 | L4 | router_layer | — | — | no（operation requires router_layer） |
-| `deepep_v2_ascend` | LAYER-002 | L4 | router_layer, moe_backward | — | — | not_applicable（forward-only configuration selects a training case） |
-| `deepep_v2_ascend` | LAYER-003 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `deepep_v2_ascend` | LAYER-004 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `deepep_v2_ascend` | LAYER-005 | L4 | rank_dedup, dedup_training | — | — | not_applicable（this case measures rank dedup; the plan selects dedup.mode=none） |
-| `deepep_v2_ascend` | LAYER-006 | L4 | server_dedup, dedup_training | — | — | not_applicable（this case measures server dedup; the plan selects dedup.mode=none） |
-| `deepep_v2_ascend` | LAYER-007 | L3 | moe_forward | — | — | conditional（only when workload={'routing': 'real_trace_replay'}） |
-| `deepep_v2_ascend` | LAYER-008 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `deepep_v2_ascend` | LAYER-009 | L4 | router_layer, moe_backward | — | — | not_applicable（forward-only configuration selects a training case） |
 | `dispatch_ffn_combine_sglang` | COMM-001 | L1 | dispatch | — | — | no（operation requires dispatch） |
 | `dispatch_ffn_combine_sglang` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（operation requires cached_dispatch, dispatch） |
 | `dispatch_ffn_combine_sglang` | COMM-003 | L1 | dispatch, combine | — | — | no（operation requires combine, dispatch） |
@@ -1882,30 +1842,6 @@ Case 定义 + `common/scheduler.py` 的实际判定。
 | `deepep_sglang` | LAYER-006 | L4 | this case measures server dedup; the plan selects dedup.mode=none |
 | `deepep_sglang` | LAYER-008 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `deepep_sglang` | LAYER-009 | L4 | operation requires router_layer |
-| `deepep_v2_ascend` | COMM-009 | L1 | operation requires quantized_dispatch |
-| `deepep_v2_ascend` | COMM-010 | L1 | deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none |
-| `deepep_v2_ascend` | COMM-011 | L1 | operation requires combine_add_rmsnorm |
-| `deepep_v2_ascend` | COMM-012 | L1 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | FUSE-002 | L2 | operation requires dispatch_gmm |
-| `deepep_v2_ascend` | FUSE-004 | L2 | operation requires gmm_combine |
-| `deepep_v2_ascend` | FUSE-005 | L2 | operation requires chunk_pipeline |
-| `deepep_v2_ascend` | FUSE-006 | L2 | operation requires tile_schedule |
-| `deepep_v2_ascend` | FUSE-007 | L2 | operation requires comm_resources |
-| `deepep_v2_ascend` | FUSE-008 | L2 | operation requires quantized_fusion |
-| `deepep_v2_ascend` | FUSE-009 | L2 | forward-only configuration selects a training case |
-| `deepep_v2_ascend` | MOE-002 | L3 | forward-only configuration selects a training case |
-| `deepep_v2_ascend` | MOE-003 | L3 | forward-only configuration selects a training case |
-| `deepep_v2_ascend` | MOE-004 | L3 | forward-only configuration selects a training case |
-| `deepep_v2_ascend` | MOE-007 | L3 | operation requires concurrent |
-| `deepep_v2_ascend` | MOE-009 | L3 | Separate low-latency buffer lifecycle is pending |
-| `deepep_v2_ascend` | LAYER-001 | L4 | operation requires router_layer |
-| `deepep_v2_ascend` | LAYER-002 | L4 | forward-only configuration selects a training case |
-| `deepep_v2_ascend` | LAYER-003 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | LAYER-004 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | LAYER-005 | L4 | this case measures rank dedup; the plan selects dedup.mode=none |
-| `deepep_v2_ascend` | LAYER-006 | L4 | this case measures server dedup; the plan selects dedup.mode=none |
-| `deepep_v2_ascend` | LAYER-008 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | LAYER-009 | L4 | forward-only configuration selects a training case |
 | `dispatch_ffn_combine_sglang` | COMM-001 | L1 | operation requires dispatch |
 | `dispatch_ffn_combine_sglang` | COMM-002 | L1 | operation requires cached_dispatch, dispatch |
 | `dispatch_ffn_combine_sglang` | COMM-003 | L1 | operation requires combine, dispatch |

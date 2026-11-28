@@ -1867,7 +1867,7 @@ def main(argv=None):
     parser.add_argument("--root", default=None, help="SCRIPTS root (default: the parent of scripts/)")
     parser.add_argument("--environment", metavar="NAME", default=None,
                         help="probe one dependency environment (base, deep_ep_lueelu, "
-                             "deep_ep_v2, moonep_npu, moonep_dedup) by running this doctor "
+                             "moonep_npu, moonep_dedup) by running this doctor "
                              "inside that interpreter")
     parser.add_argument("--all-environments", action="store_true",
                         help="probe every declared environment and summarise")

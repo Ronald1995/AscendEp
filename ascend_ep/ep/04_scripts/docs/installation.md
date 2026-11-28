@@ -205,8 +205,7 @@ Two families install the **same** Python module name, so they cannot share an in
 | Environment | Installs | Conflicts with |
 |---|---|---|
 | `base` | framework, CANN extensions, SHMEM, FSDPTurbo, MegaMoE, Megatron, MindSpeed, DeepGEMM, vllm-ascend, vendored ascendep | -- |
-| `deep_ep_lueelu` | `deep_ep`, `deep_ep_experimental` (lueelu/DeepEP @83252a5) | `deep_ep_v2` |
-| `deep_ep_v2` | `deep_ep` (DeepEP_9283 @69090a1) | `deep_ep_lueelu` |
+| `deep_ep_lueelu` | `deep_ep`, `deep_ep_experimental` (lueelu/DeepEP @83252a5) | -- |
 | `moonep_npu` | `moonep`, `npu_patch` (MoonEP `dev_npu` @b4127ba) | `moonep_dedup` |
 | `moonep_dedup` | `moonep`, `npu_patch` (MoonEP `dev_server_dedup` @d8495c4) | `moonep_npu` |
 
@@ -232,7 +231,7 @@ implementation.
 | `torch-npu: the wheel is not on PyPI` | no wheelhouse / index | pass `--wheelhouse` or set `EP_ASCEND_WHEEL_INDEX` |
 | `fsdp-turbo: ... not recorded the commit` | upstream pin unresolved | install the FSDPTurbo revision matching your MindSpeed, then record its commit |
 | `mega-moe: ... test tree is not identified` | the `mega_moe` test tree is deployment-owned | provide it on `PYTHONPATH`, or use `megamoe_cann` |
-| `environment.isolation: deep-ep and deep-ep-v2 are both importable` | two forks in one interpreter | run each family in its own environment |
+| `environment.isolation: <two dependencies install the same module name>` | two families claim one module name in the same interpreter | run each family in its own environment |
 | `asc-comm-kernels: device programs are not written` | the ASC-COMM kernels are unimplemented | documented in `docs/blocked.md`; the L0 transport cases stay `dependency_missing` |
 
 Everything that is *not* installable here is listed with its reason in

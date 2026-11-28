@@ -19,5 +19,5 @@ installs:
 notes: >-
   A dependency joins this environment when its `modules` are unique in the catalog. When
   two dependencies claim the same module, at least one of them must move to an isolated
-  environment (see deep_ep_lueelu, deep_ep_v2, moonep_npu, moonep_dedup) instead of being
-  installed over the other.
+  environment (see deep_ep_lueelu, moonep_npu, moonep_dedup) instead of being installed
+  over the other.

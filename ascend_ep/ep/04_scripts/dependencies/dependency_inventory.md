@@ -1,12 +1,12 @@
-# EP 算子依赖盘点（36 个算子）
+# EP 算子依赖盘点（35 个算子）
 
 > 只读调查。本轮未修改 manifest / install_deps.sh / Doctor / SKILL.md，未安装任何包，未执行 Native Build。
 
 ## 0. 结论速览
 
-- 算子总数：**36**（registry、smoke_profiles、case catalog 三者一致）
+- 算子总数：**35**（registry、smoke_profiles、case catalog 三者一致）
 - 仅需 TUNA wheel 即可闭合依赖：**5**
-- 需要第三方源码 + A5 构建：**29**
+- 需要第三方源码 + A5 构建：**28**
 - 算子级 hardware 约束排除 Ascend950（真平台阻塞，装也无效）：**2**
 - 依赖发布说明未列出 Ascend950（需装完后实测，**不是**平台阻塞）：**11**
 - 仅需系统/CANN 提供：**0**
@@ -26,7 +26,7 @@
 | CANN | 9.3.0（容器内 `ASCEND_HOME_PATH`） |
 | TUNA 可达性 | `https://mirrors.tuna.tsinghua.edu.cn/pypi/web/simple` 可达；pypi.org / github 不可达 |
 
-## 2. 36 个算子依赖矩阵
+## 2. 35 个算子依赖矩阵
 
 | Operator | Layer | Backend | Python Dependencies | Source Dependencies | System Dependencies | TUNA Availability | AArch64 Wheel | Build Requirement | Environment | Recommended Source | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -45,7 +45,6 @@
 | `deepep_direct_lueelu` | L1/L2/L3 | deep_ep.backends.direct.api.ElasticBuffer | — | `deep-ep` | 共享 CANN + HCCL | — | 源码依赖:需构建 | 是：deep-ep | deep_ep_lueelu | C | operators/deepep_direct_lueelu/backend.py（无可静态解析的第三方 import） |
 | `deepep_lueelu` | L1/L2/L3 | deep_ep.ElasticBuffer (Mesh+Clos) | — | `deep-ep` | 共享 CANN + HCCL | — | 源码依赖:需构建 | 是：deep-ep | deep_ep_lueelu | C | operators/deepep_lueelu/backend.py（无可静态解析的第三方 import） |
 | `deepep_sglang` | L3 | CamMoeDispatchNormal / CamMoeCombineNormal | `torch` | `deep-ep`, `vendored-ascendep` | 共享 CANN + HCCL | torch:✓ | torch:WHEEL_AARCH64<br>源码依赖:需构建 | 是：deep-ep | deep_ep_lueelu | C+D | ep.deepep_sglang::deep_ep@50 |
-| `deepep_v2_ascend` | L1/L2/L3 | deep_ep.ElasticBuffer | — | `deep-ep-v2` | 共享 CANN + HCCL | — | 源码依赖:需构建 | 是：deep-ep-v2 | deep_ep_v2 | C | deep_ep@11 |
 | `dispatch_ffn_combine_sglang` | L3 | FuseMode.DISPATCH_FFN_COMBINE | `torch-npu` | `deep-ep`<br>⛔ 平台不支持（算子声明 operator:hardware） | 共享 CANN + HCCL | torch-npu:✓ | torch-npu:WHEEL_AARCH64<br>源码依赖:需构建 | 是：deep-ep | deep_ep_lueelu | F（operator:hardware 不支持 Ascend950） | operators/dispatch_ffn_combine_sglang/backend.py（无可静态解析的第三方 import） |
 | `dispatch_ffn_combine_vllm_ascend` | L3 | torch.ops._C_ascend.dispatch_ffn_combine | `torch-npu` | `vllm-ascend`<br>⛔ 平台不支持（算子声明 operator:hardware） | 共享 CANN + HCCL | torch-npu:✓ | torch-npu:WHEEL_AARCH64<br>源码依赖:需构建 | 否 | base | F（operator:hardware 不支持 Ascend950） | torch_npu@8<br>vllm_ascend@14 |
 | `domino_fsdpturbo` | L3 | get_domino_experts_forward_fn | `torch` | `fsdp-turbo`, `vendored-ascendep`<br>⚠ 依赖文档未声明 Ascend950：fsdp-turbo | 共享 CANN + HCCL | torch:✓ | torch:WHEEL_AARCH64<br>源码依赖:需构建 | 是：fsdp-turbo | base | C+D | ep.domino_fsdpturbo::fsdp_turbo@3 |
@@ -86,7 +85,6 @@
 | `megatron-core` | `megatron-core` | 未固定 | 是 | — | WHEEL_AARCH64 | `megatron_core-0.14.0-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl` | 未安装 |
 | `mindspeed` | `mindspeed` | 未固定 | 是 | — | SDIST_ONLY | `mindspeed-0.0.1.dev1.tar.gz` | 未安装 |
 | `deep-ep` | `deep-ep` | 未固定 | 是 | — | SDIST_ONLY | `deep_ep-1.0.0.tar.gz` | 未安装 |
-| `deep-ep-v2` | `deep-ep-v2` | 未固定 | 否 | — | NOT_ON_TUNA | `—` | 未安装 |
 | `deep-ep-experimental` | `deep-ep-experimental` | 未固定 | 否 | — | NOT_ON_TUNA | `—` | 未安装 |
 | `fsdp-turbo` | `fsdp-turbo` | 未固定 | 否 | — | NOT_ON_TUNA | `—` | 未安装 |
 | `npu-patch` | `npu-patch` | 未固定 | 否 | — | NOT_ON_TUNA | `—` | 未安装 |
@@ -109,7 +107,6 @@
 | `megatron` | https://github.com/NVIDIA/Megatron-LM | baf94af | 否 | 否（`megatron-core` 是不同发行版） | 是（editable） |
 | `mindspeed` | https://gitcode.com/Ascend/MindSpeed | 3f2fb37 | 有同名 stub 0.0.1.dev1 | 否（stub 非 Ascend MindSpeed） | 是（editable） |
 | `deep-ep` | https://github.com/lueelu/DeepEP | 83252a5 | 有同名 1.0.0 sdist | 否（非 lueelu fork） | 是（build.sh + pip） |
-| `deep-ep-v2` | https://gitcode.com/lishaoxun/DeepEP_9283 | 69090a1 | 否 | 否 | 是（build.sh + pip） |
 | `deep-ep-experimental` | 同上 fork 的 experiments 子目录 | 83252a5 | 否 | 否 | 是（子目录 pip） |
 | `fsdp-turbo` | https://gitcode.com/Ascend/FSDPTurbo | 474a39a | 否 | 否 | 是（editable；950 需实测） |
 | `npu-patch / npu-patch-dedup` | https://gitcode.com/Ascend/MoonEP | b4127ba (`MoonEP_dev_npu`) / d8495c4 (`MoonEP_dev_server_dedup`) | 否 | 否 | 是（pip install ./npu_patch） |
@@ -133,7 +130,7 @@
 | `l0-native-bridges` | `baselines/l0/transport/native` | `bash baselines/l0/transport/native/build.sh` | g++ | 是（未构建，LINK-001 因此 unsupported） |
 | `cann-ops-transformer` | gitcode 源码 | `pip install --no-build-isolation .` | CANN + ccec | 是 |
 | `shmem` | gitcode 源码 | `bash scripts/build.sh -python_extension` + `pip install --no-build-isolation ./dist/cann_shmem-*.whl` | CANN | 是 |
-| `deep-ep` / `deep-ep-v2` | fork 源码 | `bash build.sh` + `pip install .` | CANN + C++ | 是 |
+| `deep-ep` | fork 源码 | `bash build.sh` + `pip install .` | CANN + C++ | 是 |
 | `npu_patch` | MoonEP 源码 | `pip install --no-build-isolation ./npu_patch` | CANN | 是 |
 | `deepgemm-ascend` | DeepGEMM-Ascend | `pip install --no-build-isolation .` | CANN | 是 |
 
@@ -164,11 +161,10 @@ HCCL 与 HCOMM 均由 CANN 提供：本轮未把它们计入第三方源码，�
 2. **实际 import 但未在 manifest 建立 operator 关联**：`dispatch_ffn_combine_sglang` / `fused_deep_moe_sglang` 的第三方 import 在 `operators/sglang_fused.py` 里动态发生，`backend.py` 静态扫描为空，manifest 靠 `required_by` 手工登记（deep-ep + torch-npu）。
 3. **同名不同源风险**：`mindspeed`（TUNA 0.0.1.dev1）、`deep-ep`（TUNA 1.0.0）、`deep-gemm`（TUNA 1.0.0）、`megatron-core`（TUNA 0.14.0）都与 pin 的上游 fork 不是同一项目，不可替代。
 4. **版本漂移**：容器实测 numpy 1.26.4≠2.2.6、pandas 3.0.6≠2.2.3、pyyaml 6.0.3≠6.0.4、torch-npu 2.10.0.post7≠post4，doctor 会对这些报 warn。
-5. **隔离环境继承**：`deep_ep_lueelu` / `deep_ep_v2` / `moonep_npu` / `moonep_dedup` 四个独立环境需要继承 torch/torch_npu；容器当前只装了一套 torch 2.10.0+cpu，独立 venv 尚未建立。
+5. **隔离环境继承**：`deep_ep_lueelu` / `moonep_npu` / `moonep_dedup` 三个独立环境需要继承 torch/torch_npu；容器当前只装了一套 torch 2.10.0+cpu，独立 venv 尚未建立。
 6. **HCCL 未被误列为第三方**：manifest 中 `hccl` 的 `kind` 是 `host_provided`，正确。
 7. **HCOMM 无普通安装流程**：`hcomm` 同为 `host_provided`，未发现可替换运行时的安装步骤，正确。
 8. **DeepGEMM-Ascend 缺独立依赖定义**：manifest 只有 `deepgemm-ascend` 一条，没有区分「PyPI 同名 deep-gemm」与「Ascend fork」，容易误导安装脚本。
-9. **两个 DeepEP fork 模块名冲突**：`deep-ep` 与 `deep-ep-v2` 都装成 `deep_ep`，`deep-ep-experimental` 又复用 lueelu fork；三者只能靠独立 venv 隔离。
 10. **`npu_patch` 两条记录同模块名**：`npu-patch` 与 `npu-patch-dedup` 都提供 `npu_patch`，分属 `moonep_npu` 与 `moonep_dedup` 两个环境，不能在同一个 venv 共存。
 11. **CANN 版本超出声明区间**：manifest 声明 `cann-toolkit >=9.0.0,<9.3`，A5 容器实际是 **9.3.0**（`ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.3.0`）。doctor 对 CANN 的判定需要按实际版本核对，否则会把已就绪的栈报成越界。
 
@@ -182,7 +178,6 @@ HCCL 与 HCOMM 均由 CANN 提供：本轮未把它们计入第三方源码，�
 | `cann-ops-transformer` | C | gitcode.com/cann/ops-transformer @68a67e1; container already has 1.0.0 |
 | `deep-ep` | C | github lueelu/DeepEP @83252a5; TUNA 'deep-ep 1.0.0' is unrelated |
 | `deep-ep-experimental` | C | lueelu fork experiments subdirs; release notes omit 950, confirm with a run |
-| `deep-ep-v2` | C | gitcode lishaoxun/DeepEP_9283 @69090a1; not on TUNA |
 | `deepgemm-ascend` | C | github DeepGEMM-Ascend @3a35326; TUNA 'deep-gemm 1.0.0' is unrelated |
 | `fsdp-turbo` | C | gitcode FSDPTurbo @474a39a; release notes omit 950, confirm with a real run |
 | `jsonschema` | A | TUNA wheel; container already at pin |
@@ -210,7 +205,7 @@ HCCL 与 HCOMM 均由 CANN 提供：本轮未把它们计入第三方源码，�
 
 - **只验证了 TUNA，没有访问 pypi.org 或 GitHub**：所有“不在 TUNA”的条目仅代表 TUNA 侧缺失，不代表上游不存在。
 - **未实际安装任何包**：`WHEEL_AARCH64` 只表示 TUNA 存在匹配标签的文件名，未做下载安装验证。
-- **独立 venv 未建立**：4 个隔离环境（deep_ep_lueelu / deep_ep_v2 / moonep_npu / moonep_dedup）在 A5 上还不存在，无法验证「在对应 venv 里 doctor 能否检查实际依赖」。
+- **独立 venv 未建立**：3 个隔离环境（deep_ep_lueelu / moonep_npu / moonep_dedup）在 A5 上还不存在，无法验证「在对应 venv 里 doctor 能否检查实际依赖」。
 - **`triton-distributed-ascend` 未固定版本**，容器内可 import 但无 dist 元数据，来源不明，标记 UNKNOWN。
 - **ASC-COMM 设备源缺失**：A5 构建成功但只编译了 host 部分，manifest 已如实记录 AIV/CCU `built:false`（原因：`aiv/write_nbi/kernel.cpp`、`ccu/dsl/kernel.cpp` 不存在）。
 
@@ -221,11 +216,11 @@ HCCL 与 HCOMM 均由 CANN 提供：本轮未把它们计入第三方源码，�
 | 类别 | 算子数 | 说明 |
 | --- | ---: | --- |
 | 依赖可闭合（TUNA wheel 即可） | 5 | 主要是 HCCL 集合通信与 cann_special 类适配器 |
-| 依赖可闭合（需 third_party + A5 构建） | 29 | 需把源码纳入 third_party 或预置到 source-cache |
+| 依赖可闭合（需 third_party + A5 构建） | 28 | 需把源码纳入 third_party 或预置到 source-cache |
 | 平台阻塞（算子级 hardware 约束排除 Ascend950） | 2 | 装也无法运行，应标记 BLOCKED_PLATFORM |
 | 依赖文档未列出 Ascend950（需实测确认） | 11 | 依赖可装可建，装完后用真机跑一次才能定性 |
 | 仅系统/CANN 提供 | 0 | — |
-| **合计** | **36** | 与 registry 的 36 个算子一致（后两行为附加标记，不重复计数） |
+| **合计** | **35** | 与 registry 的 35 个算子一致（后两行为附加标记，不重复计数） |
 
 **平台阻塞**（算子自身 `constraints.hardware` 排除 Ascend950，装也无效）：`dispatch_ffn_combine_sglang`, `dispatch_ffn_combine_vllm_ascend`。
 
@@ -233,7 +228,7 @@ HCCL 与 HCOMM 均由 CANN 提供：本轮未把它们计入第三方源码，�
 
 **依赖可获取 ≠ 算子能运行**：以本次 A5 实测为例，`megamoe_cann` 的依赖（`cann_ops_transformer`）已就绪，运行仍因 `dispatch_quant_out_dtype` 不支持而失败；`mc2_dispatch_cann_v1` 依赖齐备但返回元组 arity 不符。反之 `deepep_cann` 依赖齐备且真机通过。依赖盘点只能回答前者。
 
-现存最大缺口不是平台能力，而是**获取渠道**：29 个算子需要 GitHub/gitcode 源码，而 A5 无法访问外网（只能预置 source-cache 走 `--offline`）；另有 11 个算子的依赖发布说明尚未覆盖 950DT，装完后必须用真机跑一次才能定性；真正的平台阻塞只有 2 个（`dispatch_ffn_combine_sglang`、`dispatch_ffn_combine_vllm_ascend` 仅声明 Atlas A3）。
+现存最大缺口不是平台能力，而是**获取渠道**：28 个算子需要 GitHub/gitcode 源码，而 A5 无法访问外网（只能预置 source-cache 走 `--offline`）；另有 11 个算子的依赖发布说明尚未覆盖 950DT，装完后必须用真机跑一次才能定性；真正的平台阻塞只有 2 个（`dispatch_ffn_combine_sglang`、`dispatch_ffn_combine_vllm_ascend` 仅声明 Atlas A3）。
 
 ## 11. 依赖管理治理结论（本轮）
 

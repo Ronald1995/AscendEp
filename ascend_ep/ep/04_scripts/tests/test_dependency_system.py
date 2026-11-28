@@ -117,9 +117,8 @@ def test_genuine_pypi_dependencies_are_substitutable(dists):
 def test_pinned_checkouts_expose_modules_but_no_distribution(dists):
     assert distributions.package_for(dists, "fsdp-turbo") is None
     assert distributions.modules_for(dists, "fsdp-turbo") == ("fsdp_turbo",)
-    # the two DeepEP forks share a module name, which is why they need separate envs
-    assert distributions.modules_for(dists, "deep-ep") == \
-        distributions.modules_for(dists, "deep-ep-v2") == ("deep_ep",)
+    # DeepEP has one pinned source; its module name must never be satisfied from PyPI.
+    assert distributions.modules_for(dists, "deep-ep") == ("deep_ep",)
     assert distributions.modules_for(dists, "npu-patch") == \
         distributions.modules_for(dists, "npu-patch-dedup") == ("npu_patch",)
 
@@ -238,10 +237,10 @@ def test_check_on_this_host_never_reports_a_wrong_commit_as_found():
 # environments
 # ---------------------------------------------------------------------------
 
-def test_the_four_isolated_environments_are_declared():
+def test_the_isolated_environments_are_declared():
     environments = env_manager.load_environments()
     isolated = {name for name, entry in environments.items() if entry.get("isolated")}
-    assert {"deep_ep_lueelu", "deep_ep_v2", "moonep_npu", "moonep_dedup"} <= isolated
+    assert {"deep_ep_lueelu", "moonep_npu", "moonep_dedup"} <= isolated
     # every isolated environment inherits the container's torch stack
     for name in isolated:
         assert environments[name].get("inherits") == "base"
@@ -257,9 +256,9 @@ def test_creating_an_environment_is_refused_without_a_usable_npu_stack(monkeypat
     monkeypatch.setattr(env_manager, "base_check",
                         lambda python=None: {"torch": None, "torch_npu": None,
                                              "npu_available": False, "usable": False})
-    code = env_manager.main(["--create", "--root", str(tmp_path), "--only", "deep_ep_v2"])
+    code = env_manager.main(["--create", "--root", str(tmp_path), "--only", "deep_ep_lueelu"])
     assert code == 2
-    assert not (tmp_path / "deep_ep_v2").exists()
+    assert not (tmp_path / "deep_ep_lueelu").exists()
 
 
 def test_base_check_reports_the_three_facts():

@@ -733,41 +733,6 @@
         }
       }
     },
-    "deepep_v2_ascend": {
-      "status": "integrated",
-      "source": "https://gitcode.com/lishaoxun/DeepEP_9283",
-      "commit": "69090a120cfee06be431a79873692677bc07b042",
-      "api": "deep_ep.ElasticBuffer",
-      "capabilities": [
-        "dispatch",
-        "combine",
-        "cached_dispatch",
-        "async_dispatch",
-        "async_combine",
-        "moe_forward"
-      ],
-      "constraints": {
-        "devices": [
-          "npu"
-        ],
-        "dtypes": [
-          "bfloat16"
-        ],
-        "ep_sizes": [
-          32,
-          64,
-          128
-        ],
-        "hidden_size": 7168,
-        "min_tokens": 256,
-        "max_tokens": 10240,
-        "equal_tokens": true,
-        "contiguous_placement": true,
-        "unadapted": {
-          "dynamic_shapes": "Separate low-latency buffer lifecycle is pending"
-        }
-      }
-    },
     "deepep_lueelu": {
       "status": "historical_verified",
       "source": "https://github.com/penn513/ascendep",

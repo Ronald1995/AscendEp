@@ -47,7 +47,13 @@ def test_dependency_environment_isolated(manifest, entries):
             owners[module].append(identifier)
     collisions = {module: sorted(identifiers) for module, identifiers in owners.items()
                   if len(identifiers) > 1}
-    assert {"deep_ep", "npu_patch", "moonep"} <= set(collisions), sorted(collisions)
+    # The catalog's remaining collisions are the two MoonEP branches (`npu_patch`) and
+    # the planner/dedup runtimes (`moonep`).  DeepEP is a single pinned source now, so
+    # `deep_ep` is deliberately absent here: it must not be installed by two
+    # dependencies, and if one ever added a second DeepEP source this assertion would
+    # force it into its own environment.
+    assert {"npu_patch", "moonep"} <= set(collisions), sorted(collisions)
+    assert "deep_ep" not in collisions, collisions.get("deep_ep")
     for module, identifiers in collisions.items():
         names = {entries[identifier]["environment"] for identifier in identifiers}
         assert len(names) == len(identifiers), (module, identifiers, names)

@@ -1,9 +1,10 @@
 """Manage the isolated dependency environments declared in dependencies/environments.
 
-Four adapters cannot share one interpreter: ``deep-ep`` and ``deep-ep-v2`` both ship
-``deep_ep``, and the two MoonEP branches both ship ``npu_patch``.  Each therefore
-gets its own environment, and every one of them *inherits* the base interpreter's
-torch / torch_npu stack rather than reinstalling it.
+Not every adapter can share one interpreter: two MoonEP branches both ship
+``npu_patch``, and the DeepEP family ships a module name no other family may
+shadow.  Each colliding family therefore gets its own environment, and every one
+of them *inherits* the base interpreter's torch / torch_npu stack rather than
+reinstalling it.
 
 Two rules this tool enforces:
 

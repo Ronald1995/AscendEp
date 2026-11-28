@@ -20,8 +20,6 @@ operators:
   megamoe_lueelu: deep_ep_lueelu
   dispatch_ffn_combine_sglang: deep_ep_lueelu
   fused_deep_moe_sglang: deep_ep_lueelu
-  # DeepEP V2 fork: the same module name, a different source tree.
-  deepep_v2_ascend: deep_ep_v2
   # MoonEP branches.
   moonep: moonep_npu
   moonep_dynamic_planner: moonep_npu

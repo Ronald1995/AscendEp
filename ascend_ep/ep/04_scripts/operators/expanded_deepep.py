@@ -67,7 +67,8 @@ class ExpandedDeepEPBackend(AscendEPBackend):
             options = dict(topk_idx=work.topk_ids.long().contiguous(), topk_weights=self.labels,
                            num_experts=len(work.route.placement), expert_alignment=1, do_cpu_sync=True)
         else:
-            options = dict(handle=cached.native, do_cpu_sync=self.spec.id == "deepep_v2_ascend")
+            # No remaining adapter in this family needs a host/device sync on a cached handle.
+            options = dict(handle=cached.native, do_cpu_sync=False)
         if asynchronous:
             options["async_with_compute_stream"] = True
         rows, _, labels, handle, event = buffer.dispatch(x, do_expand=True, **options)

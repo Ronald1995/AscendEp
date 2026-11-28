@@ -152,7 +152,6 @@ x-tokens:
   - operator:ep_gmm_fused_lueelu
   - operator:deepep_cann
   - operator:deepep_ascend
-  - operator:deepep_v2_ascend
   - operator:deepep_lueelu
   - operator:deepep_direct_lueelu
   - operator:deepep_sglang
@@ -187,7 +186,6 @@ x-tokens:
   - operator:ep_gmm_fused_lueelu
   - operator:deepep_cann
   - operator:deepep_ascend
-  - operator:deepep_v2_ascend
   - operator:deepep_lueelu
   - operator:deepep_direct_lueelu
   - operator:deepep_sglang
@@ -254,7 +252,6 @@ x-tokens:
   ops_deepep:
   - operator:deepep_cann
   - operator:deepep_ascend
-  - operator:deepep_v2_ascend
   - operator:deepep_lueelu
   - operator:deepep_direct_lueelu
   - operator:deepep_sglang
@@ -382,9 +379,6 @@ capability_groups:
 - id: operator:deepep_ascend
   title: deep_ep.EPBuffer (ascendep)
   source: operators/deepep_ascend/
-- id: operator:deepep_v2_ascend
-  title: deep_ep.ElasticBuffer (DeepEP_9283)
-  source: operators/deepep_v2_ascend/
 - id: operator:deepep_lueelu
   title: deep_ep.ElasticBuffer Mesh+Clos (lueelu fork)
   source: operators/deepep_lueelu/
@@ -1650,9 +1644,10 @@ dependencies:
   supported_cann:
   - 8.2.RC1
   - 8.3.RC1
-  notes: Two incompatible DeepEP forks are pinned in this catalog (see deep-ep-v2). They both install
-    the module name ``deep_ep``, so one environment serves one operator family; the doctor reports whichever
-    distribution is present and names the checkout it belongs to in the evidence.
+  notes: DeepEP has a single pinned source. ``deep-ep`` and ``deep-ep-experimental`` share this
+    checkout and commit, and both install modules that have to live in one interpreter, so one
+    environment serves the whole family; the doctor reports the checkout each distribution belongs
+    to in the evidence.
   ownership: external
   environment: deep_ep_lueelu
   modules:
@@ -1661,8 +1656,9 @@ dependencies:
     kind: commit
     value: 83252a54d2363734a706a7dd8368bebc3094af5a
     verify: git rev-parse HEAD
-  conflicts:
-  - deep-ep-v2
+  # DeepEP has a single pinned source now, so no other dependency installs the module
+  # name ``deep_ep`` and there is nothing left to conflict with.
+  conflicts: []
   install_spec:
     mode: source
     source:
@@ -1672,66 +1668,6 @@ dependencies:
       pin:
         kind: commit
         value: 83252a54d2363734a706a7dd8368bebc3094af5a
-    steps:
-    - run: bash build.sh
-    - run: pip install --no-build-isolation .
-    verify:
-    - python -c "import deep_ep; print(deep_ep.__file__)"
-- id: deep-ep-v2
-  source_id: deep-ep-v2
-  category: C
-  kind: native_build
-  version: 69090a1
-  required_by:
-  - operator:deepep_v2_ascend
-  source_url: https://gitcode.com/lishaoxun/DeepEP_9283
-  commit: 69090a120cfee06be431a79873692677bc07b042
-  license: MIT (inherited from deepseek-ai/DeepEP; verify in the fork)
-  optional: false
-  installable: true
-  install_reason: null
-  manual_step: null
-  install:
-  - git clone https://gitcode.com/lishaoxun/DeepEP_9283 <source-cache>/DeepEP_9283
-  - git -C <source-cache>/DeepEP_9283 checkout 69090a120cfee06be431a79873692677bc07b042
-  - bash build.sh
-  - pip install --no-build-isolation .
-  check:
-    type: python_module
-    module: deep_ep
-    distribution: deep_ep
-    import: false
-    libraries:
-    - libdeep_ep.so
-  runtime_paths:
-  - <site-packages>/deep_ep
-  supported_soc:
-  - Ascend910_93
-  - Ascend950
-  supported_cann:
-  - 8.2.RC1
-  - 8.3.RC1
-  notes: 'Provides deep_ep.ElasticBuffer for the V2 dispatch/combine adapters.  Same module name as deep-ep:
-    install one of the two, never both.'
-  ownership: external
-  environment: deep_ep_v2
-  modules:
-  - deep_ep
-  pin:
-    kind: commit
-    value: 69090a120cfee06be431a79873692677bc07b042
-    verify: git rev-parse HEAD
-  conflicts:
-  - deep-ep
-  install_spec:
-    mode: source
-    source:
-      url: https://gitcode.com/lishaoxun/DeepEP_9283
-      directory: DeepEP_9283
-      submodules: false
-      pin:
-        kind: commit
-        value: 69090a120cfee06be431a79873692677bc07b042
     steps:
     - run: bash build.sh
     - run: pip install --no-build-isolation .
@@ -2099,7 +2035,6 @@ dependencies:
   - operator:deepep_direct_lueelu
   - operator:deepep_lueelu
   - operator:deepep_sglang
-  - operator:deepep_v2_ascend
   - operator:domino_fsdpturbo
   - operator:ep_gmm_fused_lueelu
   - operator:fused_fsdpturbo

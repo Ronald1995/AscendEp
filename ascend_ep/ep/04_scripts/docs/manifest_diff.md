@@ -54,6 +54,12 @@ After: this tree, `configs/benchmark_plan.yaml` with EP8/EP64/EP128 (`mode: full
 16 suites). The structured diff of that pair is kept at
 `docs/manifest_diff_refactor.json`; the figures below are read from it.
 
+> **Historical record, not the current matrix.** The recorded pair is frozen at the revision
+> that produced it, so it still names an adapter that has since been removed
+> (`deepep_v2_ascend`, together with its `deep-ep-v2` source). Do not read its operator
+> lists as today's catalog: `operators/registry.yaml` and the generated
+> `operators/README.md` are the authority for what is executable now.
+
 | Metric | Before | After |
 |---|---|---|
 | Tasks at EP8 | 6159 | 6753 |

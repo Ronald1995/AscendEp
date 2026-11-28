@@ -63,28 +63,9 @@ sources:
     - fused_deep_moe_sglang
     - megamoe_lueelu
     license: MIT (inherited from deepseek-ai/DeepEP; verify in the fork)
-    notes: Two incompatible DeepEP forks are pinned in this catalog (see deep-ep-v2). They both install
-      the module name ``deep_ep``, so one environment serves one operator family; the doctor reports whichever
-      distribution is present and names the checkout it belongs to in the evidence.
-  deep-ep-v2:
-    dependency: deep-ep-v2
-    dependencies:
-    - deep-ep-v2
-    upstream: https://gitcode.com/lishaoxun/DeepEP_9283
-    commit: 69090a120cfee06be431a79873692677bc07b042
-    directory: DeepEP_9283
-    python_modules:
-    - deep_ep
-    environment: deep_ep_v2
-    install:
-    - pip install --no-build-isolation .
-    build:
-    - bash build.sh
-    operators:
-    - deepep_v2_ascend
-    license: MIT (inherited from deepseek-ai/DeepEP; verify in the fork)
-    notes: 'Provides deep_ep.ElasticBuffer for the V2 dispatch/combine adapters.  Same module name as
-      deep-ep: install one of the two, never both.'
+    notes: DeepEP has a single pinned source. ``deep-ep`` and ``deep-ep-experimental`` share this checkout
+      and commit, and both install modules that have to live in one interpreter, so one environment serves
+      the whole family; the doctor reports the checkout each distribution belongs to in the evidence.
   deepgemm-ascend:
     dependency: deepgemm-ascend
     dependencies:
