@@ -1,0 +1,26 @@
+# EP128 environment profile: only EP-specific parameters live here.
+extends: base_benchmark.yaml
+distributed:
+  ep_size: 128
+  tp_size: 1
+
+model:
+  num_experts: 384
+  top_k: 6
+
+workload:
+  tokens_per_rank: 4096
+  routing: balanced
+  seed: 42
+
+profiling:
+  enabled: false
+  warmup: 1
+  active: 3
+
+backends:
+  - alltoall_hccl
+  - deepep_ascend
+  - moonep
+  - alltoallv_gmm_cann
+  - megamoe_lueelu

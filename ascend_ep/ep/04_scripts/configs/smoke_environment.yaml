@@ -1,0 +1,41 @@
+# Environment smoke configuration (Stage 1 of the NPU smoke).
+#
+# One config for the public L0 capability gate: it is deliberately *cheap*
+# (one value per swept dimension, three iterations) because its job is to answer
+# "can this host execute the hardware paths at all", not to measure them.
+# Full Benchmark owns the dimension matrix.
+#
+# `suite_id: all` keeps the gate able to select every L0 family (collective,
+# compute, overlap, memory, transport, execution); the concrete case list is
+# declared in scripts/npu_smoke.py::STAGE1_CASES and validated against the case
+# catalog, so a renamed case fails fast instead of silently shrinking the gate.
+extends: base_benchmark.yaml
+suite_id: all
+device: npu
+
+benchmark:
+  levels: [L0]
+  warmup: 1
+  iterations: 3
+  message_bytes: [4096, 1048576]
+  outstanding: [1]
+  peer_counts: [1]
+  cores: [1]
+  quiet_modes: [0]
+  transport_mode: write
+  # A gate must be bounded: a native transport path that blocks is recorded as a
+  # timeout instead of stalling the smoke for the benchmark default of one hour.
+  task_timeout_seconds: 900
+  transport:
+    # `ub_memory` is what the selected LINK case drives; leaving it out made the
+    # planner mark the case unsupported before any device work happened, so the
+    # transport family was never actually checked.
+    enabled: [ub_memory, hccs]
+  execution:
+    modes: [default]
+  verification:
+    enabled: true
+    require_verified_for_comparison: true
+
+profiling:
+  enabled: false

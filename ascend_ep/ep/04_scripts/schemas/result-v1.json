@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EP benchmark result v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "task_id",
+    "case_id",
+    "suite_id",
+    "backend_id",
+    "benchmark_level",
+    "status",
+    "environment",
+    "topology",
+    "source_versions",
+    "config",
+    "workload",
+    "routing_trace_hash",
+    "correctness",
+    "raw_samples",
+    "latency",
+    "bandwidth",
+    "throughput",
+    "compute",
+    "overlap",
+    "memory",
+    "load_balance",
+    "profiling_artifacts",
+    "logs",
+    "error_reason"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "benchmark_level": {
+      "enum": [
+        "L0",
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ]
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "unsupported",
+        "dependency_missing",
+        "environment_unavailable",
+        "source_unavailable",
+        "not_implemented",
+        "correctness_failed",
+        "runtime_failed",
+        "timeout",
+        "oom",
+        "not_run",
+        "not_applicable"
+      ]
+    },
+    "raw_samples": {
+      "type": "array"
+    },
+    "error_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "category": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Case category from the catalog (memory/transport/execution/collective/compute/overlap). Written when the record is created, so a failed task keeps it."
+    },
+    "ep_size": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "EP size this task was planned at, so a report never has to re-derive it from the config of a failed record."
+    },
+    "case_parameters": {
+      "type": "object",
+      "description": "The standard parameter field: the planned case parameters (variant, message_bytes, mechanism, ...). The legacy `parameters` key is only read, never written."
+    },
+    "parameters": {
+      "type": "object",
+      "description": "Legacy alias of case_parameters, read for backwards compatibility and never written by the current code."
+    },
+    "observation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "What actually ran: actual_api, actual_algorithm, actual_transport, fallback state, the four byte kinds (logical/remote/measured_wire/local_copy), per-rank latency, source and confidence. See common/observation.py."
+    },
+    "completion": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The completion guarantee the measurement has: level (submitted/fenced/local_complete/remote_visible), detail, proves_transfer. A fenced sample must not be reported as a completed transfer."
+    },
+    "handler": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The CaseSpec handler that executed this task."
+    },
+    "profiling_artifacts": {
+      "type": "array"
+    }
+  }
+}
