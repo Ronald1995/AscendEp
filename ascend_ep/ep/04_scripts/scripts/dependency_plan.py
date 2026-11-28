@@ -20,8 +20,18 @@ Plan rules:
 * a dependency is selected when its category is in the profile;
 * every step of an isolated environment runs with that environment's interpreter, so
   two packages that install the same module name never share a site-packages directory;
+* there is **one** source cache: ``ascend_ep/third_party`` (the manifest's
+  ``source_catalog.root``), the same directory ``fetch_third_party.py`` populates.
+  ``--source-cache`` / ``$EP_SOURCE_CACHE`` override it, and this module is the only
+  place that decides what the default is;
 * ``offline`` forbids fetch steps: a source cache without the pinned checkout is a
-  blocker, not a reason to clone;
+  blocker with the dependency id and the expected commit, not a reason to clone;
+* a commit pin is compared as the full 40-hex object id ``git rev-parse HEAD`` prints.  A
+  ``release_tag`` pin is resolved inside the checkout first (``refs/tags/<tag>^{commit}``)
+  and then compared, so an existing-but-wrong checkout can never pass;
+* a dependency that resolves its pin from the installed CANN release (SHMEM) is gated on
+  that mapping: an unmapped or null CANN release is *blocked* here, never resolved to the
+  newest release tag;
 * ``check_only`` keeps only the verify steps;
 * a host-provided dependency is never a step: it becomes a blocker with its manual step;
 * a source dependency is only installable when the manifest pins it. An unpinned entry is
@@ -32,6 +42,7 @@ from collections import defaultdict
 import json
 import os
 from pathlib import Path
+import re
 import sys
 
 if __package__ in (None, ""):
@@ -39,9 +50,11 @@ if __package__ in (None, ""):
 
 from common.registry import ROOT                       # noqa: E402
 from scripts import doctor                             # noqa: E402
+from scripts import source_catalog                     # noqa: E402
 
 MANIFEST = ROOT / "dependencies" / "manifest.yaml"
 PYTHON = "python"
+FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 
 #: Blockers that mean the catalog itself is unusable for this machine (an entry the profile
 #: needs that is marked not installable).  A missing wheel source or an unprepared offline
@@ -59,6 +72,16 @@ def load(root=None):
     data = doctor.load_manifest(Path(root) / "dependencies" / "manifest.yaml")
     environments = doctor.load_environments(root)
     return data, environments
+
+
+def default_source_cache(manifest=None):
+    """The one default checkout directory: ``ascend_ep/third_party``."""
+    return source_catalog.default_source_cache(manifest)
+
+
+def resolve_source_cache(explicit=None, manifest=None):
+    """``--source-cache`` -> ``$EP_SOURCE_CACHE`` -> ``ascend_ep/third_party``."""
+    return source_catalog.resolve_source_cache(explicit, manifest)
 
 
 def selected_entries(data, profile, environments, only_environments=None):
@@ -121,10 +144,189 @@ def _pip_step(entry, environment, options, environments):
     return steps
 
 
-def _source_steps(entry, environment, options, environments):
+# ---------------------------------------------------------------------------
+# Pins: what commit a source dependency must end at, and how it is proven
+# ---------------------------------------------------------------------------
+def cann_version():
+    """The installed CANN release, read the same way the doctor reads it."""
+    try:
+        return doctor._cann_installation()[1]
+    except (OSError, ValueError):  # pragma: no cover - the doctor never raises in practice
+        return None
+
+
+def _match_cann(by_cann, cann):
+    """Find the key of ``by_cann`` that names ``cann`` (exact, then numeric)."""
+    if cann is None:
+        return None
+    for key in by_cann:
+        if str(key).strip() == str(cann).strip():
+            return key
+    wanted = doctor.numeric_version(cann)
+    if wanted is None:
+        return None
+    for key in by_cann:
+        if doctor.numeric_version(key) == wanted:
+            return key
+    return None
+
+
+def resolve_cann_tag(entry, data, cann=None):
+    """Map the installed CANN release to the release tag the manifest documents for it.
+
+    ``status`` is one of:
+
+    ``ok``            a documented tag, and the commit the manifest records for it;
+    ``cann-unknown``  CANN is not installed / not detectable here;
+    ``cann-unmapped`` the installed CANN is not in ``by_cann`` -- an explicit decision is
+                      needed, so this is a blocker, not a fallback;
+    ``blocked``       ``by_cann`` maps this CANN release to ``null``: the manifest says
+                      there is no supported release, so never resolve to the newest tag;
+    ``incomplete``    the mapped tag has no recorded commit.
+
+    The mapping is named by the entry (``cann_tag_source: shmem_compatibility``), so the
+    planner has no SHMEM-specific branch in it.
+    """
+    block_name = entry.get("cann_tag_source")
+    if not block_name:
+        return {"status": "not-mapped", "tag": None, "commit": None}
+    block = data.get(block_name) or {}
+    tags = block.get("tags") or {}
+    by_cann = block.get("by_cann") or {}
+    observed = cann if cann is not None else cann_version()
+    if not observed:
+        return {"status": "cann-unknown", "cann": None, "tag": None, "commit": None,
+                "reason": (f"{entry['id']}: the installed CANN release is unknown, so the "
+                           f"{block_name} mapping cannot choose a release tag; install or "
+                           f"source the CANN toolkit first")}
+    key = _match_cann(by_cann, observed)
+    if key is None:
+        documented = ", ".join(str(item) for item in by_cann)
+        return {"status": "cann-unmapped", "cann": str(observed), "tag": None, "commit": None,
+                "reason": (f"{entry['id']}: CANN {observed} is not in {block_name}.by_cann "
+                           f"(documented: {documented}); record the pairing with upstream "
+                           f"evidence before installing, do not assume the newest tag")}
+    tag = by_cann[key]
+    if tag is None:
+        return {"status": "blocked", "cann": str(key), "tag": None, "commit": None,
+                "reason": (f"{entry['id']}: CANN {key} maps to no release tag in "
+                           f"{block_name}.by_cann -- no released {entry['id']} version is "
+                           f"documented for CANN {key}")}
+    meta = tags.get(tag) or {}
+    commit = meta.get("commit")
+    if not commit or not FULL_SHA.match(str(commit)):
+        return {"status": "incomplete", "cann": str(key), "tag": tag, "commit": commit,
+                "reason": (f"{entry['id']}: {block_name}.tags.{tag} records no full 40-hex "
+                           f"commit, so the tag cannot be verified")}
+    return {"status": "ok", "cann": str(key), "tag": tag, "commit": commit,
+            "cann_min": meta.get("cann_min"), "evidence": meta.get("evidence")}
+
+
+def expected_commit(entry):
+    """The commit the manifest records for a source dependency, or ``None``.
+
+    A ``commit`` pin names it; a ``release_tag`` pin carries the resolved commit in
+    ``install_spec.source.pin.commit`` (written down when the tag was resolved) or, failing
+    that, in the entry's ``commit``.
+    """
+    pin = (entry.get("install_spec", {}).get("source") or {}).get("pin") or {}
+    if pin.get("kind") == "commit":
+        return pin.get("value")
+    if pin.get("kind") == "release_tag":
+        return pin.get("commit") or entry.get("commit")
+    return None
+
+
+def _git(path, *args, timeout=30):
+    import subprocess
+
+    try:
+        result = subprocess.run(["git", "-C", str(path), *args], capture_output=True,
+                                text=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip()
+
+
+def verify_checkout(entry, cache, pin=None):
+    """Prove one checkout is at the pinned commit.  No network, no mutation.
+
+    ``status``: ``ok``, ``in-repo``, ``unpinned``, ``invalid-pin`` (a short SHA or a tag
+    with no recorded commit), ``missing``, ``not-a-repository``, ``tag-unresolved``,
+    ``wrong-tag`` (the tag resolves to a different commit than the manifest records) or
+    ``wrong-commit`` (HEAD is not the pinned commit).  Only ``ok``/``in-repo`` pass.
+    """
+    source = entry["install_spec"]["source"]
+    pin = dict(pin or source.get("pin") or {})
+    directory = source.get("directory")
+    target = Path(cache) / directory
+    record = {"dependency": entry["id"], "directory": directory, "path": str(target),
+              "pin_kind": pin.get("kind"), "pin_value": pin.get("value"),
+              "expected_commit": pin.get("commit") or expected_commit(entry)}
+    kind = pin.get("kind")
+    if kind == "in_repo":
+        return {**record, "status": "in-repo",
+                "reason": "in-repo source: it is present by construction, nothing to verify "
+                          "in the cache"}
+    if kind not in ("commit", "release_tag"):
+        return {**record, "status": "unpinned",
+                "reason": f"{entry['id']}: the manifest pins no revision for {directory}"}
+    expected = record["expected_commit"]
+    if not expected:
+        return {**record, "status": "invalid-pin",
+                "reason": (f"{entry['id']}: pin {pin.get('kind')} {pin.get('value')!r} has no "
+                           f"recorded commit to compare against")}
+    if not FULL_SHA.match(str(expected)):
+        return {**record, "status": "invalid-pin",
+                "reason": (f"{entry['id']}: {expected!r} is not a full 40-hex commit id; a "
+                           f"short SHA is not a pin")}
+    if not (target / ".git").exists():
+        return {**record, "status": "missing",
+                "reason": f"no checkout at {target}; the manifest pins {expected}"}
+    head = _git(target, "rev-parse", "HEAD")
+    if head is None:
+        return {**record, "status": "not-a-repository",
+                "reason": f"`git rev-parse HEAD` failed in {target}"}
+    record["actual_commit"] = head
+    if kind == "release_tag":
+        tag = pin.get("value")
+        resolved = _git(target, "rev-parse", "--verify", "--quiet",
+                        f"refs/tags/{tag}^{{commit}}")
+        record["tag"] = tag
+        record["resolved_tag_commit"] = resolved
+        if resolved is None:
+            return {**record, "status": "tag-unresolved",
+                    "reason": f"tag {tag} is not in {target}; the manifest records {expected}"}
+        if resolved != expected:
+            return {**record, "status": "wrong-tag",
+                    "reason": (f"tag {tag} in {target} resolves to {resolved}, the manifest "
+                               f"records {expected}")}
+    if head != expected:
+        return {**record, "status": "wrong-commit",
+                "reason": f"{target} is at {head}, the manifest pins {expected}"}
+    return {**record, "status": "ok", "reason": f"{target} is at {head}"}
+
+
+def _effective_pin(entry, data):
+    """The pin the plan enforces, plus how it was resolved.
+
+    A dependency that names ``cann_tag_source`` resolves its release tag from the installed
+    CANN release first; everything else uses the manifest pin unchanged.
+    """
+    pin = dict((entry["install_spec"].get("source") or {}).get("pin") or {})
+    mapping = resolve_cann_tag(entry, data) if entry.get("cann_tag_source") else None
+    if mapping and mapping["status"] == "ok":
+        pin = {**pin, "value": mapping["tag"], "commit": mapping["commit"],
+               "cann": mapping["cann"]}
+    return pin, mapping
+
+
+def _source_steps(entry, environment, options, environments, data):
     spec = entry["install_spec"]
     source = spec["source"]
-    pin = source.get("pin") or {}
+    pin, mapping = _effective_pin(entry, data)
     directory = source["directory"]
     target = (str(ROOT) if pin.get("kind") == "in_repo"
               else f"{options['source_cache']}/{directory}")
@@ -133,15 +335,20 @@ def _source_steps(entry, environment, options, environments):
     if pin.get("kind") == "commit":
         fetch = (f"fetch_git {entry['id']} {source['url']} {target} {pin['value']}")
     elif pin.get("kind") == "release_tag":
-        fetch = (f"fetch_tag {entry['id']} {source['url']} {target} {pin['value']}")
+        fetch = (f"fetch_tag {entry['id']} {source['url']} {target} {pin['value']} "
+                 f"{pin.get('commit') or expected_commit(entry) or ''}").strip()
     elif pin.get("kind") == "in_repo":
         fetch = None
     else:
         raise PlanError(f"{entry['id']}: source dependency without a pin")
     if fetch:
-        steps.append({"kind": "fetch", "dependency": entry["id"], "environment": environment,
-                      "command": fetch, "offline": bool(options["offline"]),
-                      "url": source["url"], "target": target, "pin": pin})
+        step = {"kind": "fetch", "dependency": entry["id"], "environment": environment,
+                "command": fetch, "offline": bool(options["offline"]),
+                "url": source["url"], "target": target, "pin": pin}
+        if mapping:
+            step["cann_mapping"] = {key: mapping.get(key)
+                                    for key in ("status", "cann", "tag", "commit", "reason")}
+        steps.append(step)
     for subdirectory in spec.get("subdirectories") or ():
         steps.append({"kind": "check_path", "dependency": entry["id"],
                       "environment": environment,
@@ -173,11 +380,17 @@ def _verify_steps(entry, environment, options, environments):
 def build_plan(profile, options, root=None):
     """The full, ordered plan for one profile."""
     data, environments = load(root)
+    source_cache = resolve_source_cache(options.get("source_cache"), data)
+    # Every step below must name the *resolved* cache: `--source-cache`, then
+    # $EP_SOURCE_CACHE, then the repository's third_party/.  Passing the raw option on
+    # would emit `None/<directory>` when the caller relied on the default.
+    options = {**options, "source_cache": source_cache}
     plan = {"schema_version": 1, "profile": profile,
             "mode": "offline" if options["offline"] else "online",
             "check_only": bool(options["check_only"]),
-            "source_cache": options["source_cache"], "wheelhouse": options["wheelhouse"],
+            "source_cache": source_cache, "wheelhouse": options["wheelhouse"],
             "index_url": options.get("index_url") or DEFAULT_INDEX_URL,
+            "cann": cann_version(),
             "environments": {name: {"isolated": bool(entry.get("isolated")),
                                     "inherits": entry.get("inherits"),
                                     "requirements": entry.get("requirements") or []}
@@ -239,11 +452,35 @@ def build_plan(profile, options, root=None):
                 else:
                     seen_pip.update(step["key"] for step in steps)
             elif mode == "source":
-                if options["offline"]:
-                    plan["steps"].extend(_offline_source_steps(entry, environment, options,
-                                                               environments))
+                pin, mapping = _effective_pin(entry, data)
+                if mapping is not None and mapping["status"] != "ok":
+                    # SHMEM and friends: the CANN release decides which tag is legal, and
+                    # an unmapped/null/unknown release is a blocker -- never the newest tag.
+                    plan["blocked"].append(source_blocker(
+                        entry, f"cann-{mapping['status']}", mapping.get("reason"),
+                        expected=(mapping.get("commit") or expected_commit(entry)),
+                        directory=spec["source"].get("directory"), cann=mapping.get("cann"),
+                        tag=mapping.get("tag")))
                     continue
-                steps = _source_steps(entry, environment, options, environments)
+                if mapping is not None:
+                    entry = {**entry,
+                             "install_spec": {**spec,
+                                              "source": {**spec["source"], "pin": pin}}}
+                    spec = entry["install_spec"]
+                if options["offline"]:
+                    # The cache is inspected here, at plan time: "the directory is missing"
+                    # is not an answer, the operator needs the id and the commit it wanted.
+                    state = verify_checkout(entry, source_cache, pin)
+                    if state["status"] not in ("ok", "in-repo"):
+                        plan["blocked"].append(source_blocker(
+                            entry, f"checkout-{state['status']}", state["reason"],
+                            expected=state.get("expected_commit"),
+                            actual=state.get("actual_commit"),
+                            directory=state.get("directory")))
+                    plan["steps"].extend(_offline_source_steps(
+                        entry, environment, options, environments, pin, state))
+                    continue
+                steps = _source_steps(entry, environment, options, environments, data)
             else:  # pragma: no cover - validated by the catalog
                 raise PlanError(f"{entry['id']}: unsupported install mode {mode!r}")
             if not options["check_only"]:
@@ -260,24 +497,36 @@ def build_plan(profile, options, root=None):
     return plan
 
 
-def _offline_source_steps(entry, environment, options, environments):
-    """Offline: the checkout must already be in the source cache at the pinned commit."""
+def _offline_source_steps(entry, environment, options, environments, pin=None, state=None):
+    """Offline: the checkout must already be in the source cache at the pinned commit.
+
+    The verification step is always emitted so the shell re-proves the pin at execution
+    time.  The install steps are only emitted when the cache *already* verifies: a wrong
+    checkout must not be installed merely because a later step still runs.
+    """
     source = entry["install_spec"]["source"]
-    pin = source.get("pin") or {}
+    pin = dict(pin or source.get("pin") or {})
+    state = state or {"status": "unchecked"}
     target = (str(ROOT) if pin.get("kind") == "in_repo"
               else f"{options['source_cache']}/{source['directory']}")
     steps = []
+    expected = pin.get("commit") or expected_commit(entry)
     if pin.get("kind") == "commit":
         steps.append({"kind": "verify_cache", "dependency": entry["id"],
                       "environment": environment,
-                      "command": f"require_checkout {entry['id']} {target} {pin.get('value')}",
+                      "command": f"require_checkout {entry['id']} {target} "
+                                 f"{pin.get('value') or ''}".strip(),
                       "target": target, "pin": pin})
     elif pin.get("kind") == "release_tag":
         steps.append({"kind": "verify_cache", "dependency": entry["id"],
                       "environment": environment,
-                      "command": f"require_tag {entry['id']} {target} {pin.get('value')}",
+                      "command": f"require_tag {entry['id']} {target} {pin.get('value')} "
+                                 f"{expected or ''}".strip(),
                       "target": target, "pin": pin})
     # An in-repo build (l0-native-bridges) needs no cache: its source is in the tree.
+    if state.get("status") not in ("ok", "in-repo", "unchecked"):
+        # Blocked: the verify step above is the only thing that should run.
+        return steps
     python = _interpreter(environment, environments)
     for command in entry["install_spec"].get("steps") or ():
         raw = command["run"]
@@ -327,11 +576,35 @@ def blocker(entry, reason):
     return detail
 
 
+def source_blocker(entry, cause, reason, expected=None, actual=None, directory=None,
+                   cann=None, tag=None):
+    """A source dependency the plan cannot schedule, with the pin that is missing.
+
+    The point of the extra fields is that "directory missing" is not an answer: the
+    operator needs the dependency id, the commit that was expected, the commit that was
+    found and the CANN release that decided the tag.
+    """
+    detail = blocker(entry, cause)
+    detail.update({"cause": cause, "reason": reason or cause})
+    if expected:
+        detail["expected_commit"] = expected
+    if actual:
+        detail["actual_commit"] = actual
+    if directory:
+        detail["directory"] = directory
+    if cann:
+        detail["cann"] = cann
+    if tag:
+        detail["tag"] = tag
+    return detail
+
+
 # ------------------------------------------------------------------ rendering --
 def render_summary(plan):
     lines = [f"profile {plan['profile']} ({plan['mode']}"
              + (", check-only" if plan["check_only"] else "") + ")",
              f"source cache: {plan['source_cache']}",
+             f"cann: {plan.get('cann') or '(not detected)'}",
              f"wheelhouse: {plan['wheelhouse'] or '(none)'}"]
     for step in plan["steps"]:
         prefix = step["kind"]
@@ -368,28 +641,43 @@ def render_script(plan):
              "",
              'run_in() { local dir="$1"; shift; ( cd "$dir" && "$@" ); }',
              "",
+             '# A pin is the full 40-hex object id and nothing else: a short sha is not a pin.',
+             'is_full_sha() { case "$1" in *[!0-9a-f]*) return 1 ;; esac; [ "${#1}" -eq 40 ]; }',
+             "",
              'require_path() { local what="$1" path="$2";'
              ' if [ ! -e "$path" ]; then'
              ' echo "BLOCKED: $what: $path is missing (the pinned checkout does not contain it)" >&2;'
              ' return 1; fi; }',
              "",
              'require_checkout() { local what="$1" dir="$2" want="$3";'
+             ' if ! is_full_sha "$want"; then'
+             ' echo "BLOCKED: $what: the pinned commit $want is not a full 40-hex object id" >&2;'
+             ' return 1; fi;'
              ' if [ ! -d "$dir/.git" ]; then'
-             ' echo "BLOCKED: $what: no checkout at $dir; run once with the network" >&2; return 1; fi;'
+             ' echo "BLOCKED: $what: no checkout at $dir; the manifest pins $want, so run once'
+             ' with the network (fetch_third_party.py --fetch) and copy the cache" >&2; return 1; fi;'
              ' local have; have="$(git -C "$dir" rev-parse HEAD 2>/dev/null || true)";'
              ' if [ "$want" != "$have" ]; then'
              ' echo "BLOCKED: $what: checkout at $dir is $have, the manifest pins $want" >&2; return 1; fi;'
              ' echo "verified: $what at $have"; }',
              "",
-             'require_tag() { local what="$1" dir="$2" tag="$3";'
+             'require_tag() { local what="$1" dir="$2" tag="$3" want="${4:-}";'
              ' if [ ! -d "$dir/.git" ]; then'
-             ' echo "BLOCKED: $what: no checkout at $dir; run once with the network" >&2; return 1; fi;'
+             ' echo "BLOCKED: $what: no checkout at $dir; tag $tag is not there, so run once'
+             ' with the network and copy the cache" >&2; return 1; fi;'
              ' local commit; commit="$(git -C "$dir" rev-parse "refs/tags/$tag^{commit}" 2>/dev/null || true)";'
              ' if [ -z "$commit" ]; then'
-             ' echo "BLOCKED: $what: tag $tag is not in $dir" >&2; return 1; fi;'
+             ' echo "BLOCKED: $what: tag $tag is not in $dir, so the pin cannot be verified" >&2; return 1; fi;'
+             ' if [ -n "$want" ] && [ "$want" != "$commit" ]; then'
+             ' echo "BLOCKED: $what: tag $tag resolves to $commit, the manifest records $want" >&2; return 1; fi;'
+             ' local have; have="$(git -C "$dir" rev-parse HEAD 2>/dev/null || true)";'
+             ' if [ "$commit" != "$have" ]; then'
+             ' echo "BLOCKED: $what: tag $tag is $commit but the checkout is at $have" >&2; return 1; fi;'
              ' echo "verified: $what tag $tag resolves to $commit"; }',
              "",
              'fetch_git() { local what="$1" url="$2" dir="$3" commit="$4";'
+             ' if ! is_full_sha "$commit"; then'
+             ' echo "BLOCKED: $what: refusing to fetch a non-40-hex pin $commit" >&2; return 1; fi;'
              ' if [ -d "$dir/.git" ]; then'
              ' have="$(git -C "$dir" rev-parse HEAD 2>/dev/null || true)";'
              ' if [ "$have" = "$commit" ]; then echo "cached: $what at $commit"; return 0; fi;'
@@ -402,18 +690,27 @@ def render_script(plan):
              ' echo "BLOCKED: $what: checked out $have, expected $commit" >&2; return 1; fi;'
              ' echo "fetched: $what at $have"; }',
              "",
-             'fetch_tag() { local what="$1" url="$2" dir="$3" tag="$4";'
+             'fetch_tag() { local what="$1" url="$2" dir="$3" tag="$4" want="${5:-}";'
              ' if [ -d "$dir/.git" ]; then'
              ' have="$(git -C "$dir" rev-parse HEAD 2>/dev/null || true)";'
-             ' want="$(git -C "$dir" rev-parse "refs/tags/$tag^{commit}" 2>/dev/null || true)";'
-             ' if [ -n "$want" ] && [ "$have" = "$want" ]; then'
+             ' resolved="$(git -C "$dir" rev-parse "refs/tags/$tag^{commit}" 2>/dev/null || true)";'
+             ' if [ -n "$resolved" ] && [ "$have" = "$resolved" ]'
+             ' && { [ -z "$want" ] || [ "$want" = "$resolved" ]; }; then'
              ' echo "cached: $what tag $tag at $have"; return 0; fi;'
              ' git -C "$dir" fetch --tags origin || return 1;'
              ' else mkdir -p "$(dirname "$dir")";'
              ' git clone --no-checkout "$url" "$dir" || return 1; fi;'
+             ' resolved="$(git -C "$dir" rev-parse "refs/tags/$tag^{commit}" 2>/dev/null || true)";'
+             ' if [ -z "$resolved" ]; then'
+             ' echo "BLOCKED: $what: tag $tag is not in the checkout" >&2; return 1; fi;'
+             ' if [ -n "$want" ] && [ "$want" != "$resolved" ]; then'
+             ' echo "BLOCKED: $what: tag $tag resolves to $resolved, the manifest records $want" >&2;'
+             ' return 1; fi;'
              ' git -C "$dir" checkout --quiet "tags/$tag" || return 1;'
              ' have="$(git -C "$dir" rev-parse HEAD)";'
-             ' echo "fetched: $what tag $tag resolved to $have (recorded as evidence)"; }',
+             ' if [ "$have" != "$resolved" ]; then'
+             ' echo "BLOCKED: $what: checked out $have, tag $tag is $resolved" >&2; return 1; fi;'
+             ' echo "fetched: $what tag $tag at $have"; }',
              "",
              'make_env() { local name="$1" base="$2";'
              ' local dir="$EP_ENV_ROOT/$name";'
@@ -463,10 +760,15 @@ def main(argv=None):
     parser.add_argument("--profile", default="all", choices=sorted(doctor.PROFILES))
     parser.add_argument("--offline", action="store_true",
                         help="never fetch: require the pinned checkouts in --source-cache")
-    parser.add_argument("--source-cache", default="$HOME/.cache/ep-benchmark/deps")
+    parser.add_argument("--source-cache",
+                        help="where the pinned checkouts live (default: ascend_ep/third_party, "
+                             "also settable with $EP_SOURCE_CACHE)")
     parser.add_argument("--wheelhouse")
     parser.add_argument("--environment", action="append", dest="environments",
                         help="restrict the plan to one dependency environment")
+    parser.add_argument("--root", type=Path,
+                        help="read dependencies/manifest.yaml from this tree instead of the "
+                             "repository (tests and dry runs of a candidate catalog)")
     parser.add_argument("--check-only", action="store_true", help="only verify")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--script", action="store_true", help="print the bash to execute")
@@ -477,7 +779,7 @@ def main(argv=None):
     options = {"offline": args.offline, "source_cache": args.source_cache,
                "wheelhouse": args.wheelhouse, "check_only": args.check_only,
                "environments": args.environments}
-    plan = build_plan(args.profile, options)
+    plan = build_plan(args.profile, options, root=args.root)
     if args.out:
         args.out.write_text(json.dumps(plan, indent=2), encoding="utf-8")
     if args.json:

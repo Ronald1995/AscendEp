@@ -16,7 +16,7 @@ The fixed-owner variant is the exception: the owning adapter implements only the
 plain MoE path, so that variant measures the plain path and says so.
 """
 from common.prepared import PreparedCase
-from common.validation import validate_moe
+from common.validation import moe_correctness_tokens, validate_moe
 
 from .common import CaseRequest, moe_case, reference_dispatch, uses_planner
 
@@ -84,8 +84,11 @@ def _planned(request):
                         sample_metrics=lambda values: values[0].timing_ns(),
                         metadata={"operation": request.operation,
                                   "plan_mode": "cached_plan" if cached is not None else "fresh_plan",
-                                  "correctness": ["input_gradient", "expert_weight_gradient",
-                                                  "planner_stages"]})
+                                  # The planner step validates the MoE block *and* the plan
+                                  # it applied (receive rows, replica copies, prefetch).
+                                  "correctness": [
+                                      *moe_correctness_tokens(use_router=True, backward=True),
+                                      "planner_stages"]})
 
 
 HANDLERS = {

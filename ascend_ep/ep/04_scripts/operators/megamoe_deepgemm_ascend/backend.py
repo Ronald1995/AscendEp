@@ -6,6 +6,14 @@ from operators.mxfp import dequantize
 
 
 class DeepGEMMBackend(EPBackend):
+    """The DeepGEMM-Ascend FP8/FP4 MegaMoE kernel.
+
+    Entry point: ``moe_forward`` -- the symmetric buffer carries the routing and
+    one native call performs dispatch, the fused matmuls and combine.
+    """
+
+    CAPABILITIES = ("moe_forward",)
+
     def initialize(self, ctx):
         super().initialize(ctx)
         import deep_gemm

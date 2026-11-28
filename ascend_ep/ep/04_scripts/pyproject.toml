@@ -3,12 +3,21 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "infra-ep-benchmark"
-version = "0.2.0"
-description = "Distributed expert parallel benchmarks for Ascend and CPU validation"
+# The distribution is named after the repository, not after the monorepo path it was
+# imported from (`infra-ep-benchmark`).  A stale project name leaks into `pip list`,
+# into a wheel's METADATA and into every bug report.
+name = "ascend-ep-benchmark"
+version = "0.3.0"
+description = "Ascend EP (expert-parallel) L0-L4 benchmark suite for dispatch, combine, GMM and full MoE adapters"
 requires-python = ">=3.10"
 dependencies = ["PyYAML>=6", "numpy>=1.24"]
 
+# The suite runs from its own source tree: every resource it reads (`configs/`,
+# `dependencies/`, `operators/`, `schemas/`, `references/`, `docs/`) is resolved
+# relative to `common/registry.py::ROOT`, which is the scripts root.  An editable
+# install therefore works, and a built wheel is deliberately NOT a supported runtime:
+# a non-editable install would place the code under site-packages with none of those
+# directories.  See `docs/installation.md` and the repository README.
 [project.optional-dependencies]
 test = ["pytest>=8", "jsonschema>=4"]
 charts = ["matplotlib>=3.7"]
@@ -17,15 +26,22 @@ charts = ["matplotlib>=3.7"]
 ep-benchmark = "run_benchmark:main"
 
 [tool.setuptools]
-py-modules = ["run_benchmark"]
+py-modules = ["run_benchmark", "operator_checks"]
 
 [tool.setuptools.packages.find]
-include = ["analysis*", "baselines*", "benchmarks*", "common*", "metrics*", "operators*", "profiling*", "reporting*", "schemas*", "scripts*"]
+include = ["analysis*", "baselines*", "benchmarks*", "common*", "metrics*", "operators*",
+           "profiling*", "reporting*", "schemas*", "scripts*"]
 exclude = ["*.tests"]
 
+# Resource paths the code reads at run time, listed for the packages that own them.
+# `configs/`, `references/` and `docs/` are not importable packages: the suite reads
+# them from the source tree (see the note above), so they are not listed here and a
+# built wheel is not a supported runtime.
 [tool.setuptools.package-data]
-operators = ["registry.yaml", "smoke_profiles.yaml", "*/config.yaml"]
+operators = ["registry.yaml", "smoke_profiles.yaml", "capability_matrix.md", "README.md",
+             "*/config.yaml", "*/README.md"]
 schemas = ["*.json"]
+dependencies = ["*.yaml", "*.md", "python/*.txt", "system/*.yaml", "environments/*.yaml"]
 # The vendored ascendep adapters are a PEP 420 namespace package (`ep/` without
 # `__init__.py`), so setuptools does not discover them: list the files explicitly or
 # a wheel install would drop the tree and every ascendep-backed operator would
@@ -36,7 +52,6 @@ schemas = ["*.json"]
     "ep/*.py",
     "ep/*/demo.py",
 ]
-dependencies = ["*.yaml", "python/*.txt", "system/*.yaml"]
 
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib"

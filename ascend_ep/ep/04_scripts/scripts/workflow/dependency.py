@@ -21,6 +21,7 @@ from pathlib import Path
 import yaml
 
 from common.registry import ROOT
+from scripts import source_catalog
 from scripts.workflow.phases import PhaseOutcome
 
 
@@ -33,7 +34,7 @@ def load_manifest(root=None):
     return entries, data
 
 
-def classify(report, manifest=None):
+def classify(report, manifest=None, data=None):
     """Split the unsatisfied dependencies into actionable buckets.
 
     ``installable``  a wheel/module this process may install,
@@ -79,7 +80,7 @@ def classify(report, manifest=None):
             # A system package needs sudo; the request has to authorize it.
             buckets["host"].append(record)
         elif mode == "source":
-            record["source_present"] = _source_present(entry)
+            record["source_present"] = _source_present(entry, data)
             buckets["buildable"].append(record)
         elif mode == "pip":
             if status == "warn" and record.get("optional"):
@@ -91,14 +92,23 @@ def classify(report, manifest=None):
     return buckets
 
 
-def _source_present(entry):
-    """Whether the pinned checkout is already in the source cache."""
+def _source_present(entry, data=None):
+    """Whether the pinned checkout is in the source cache.
+
+    The same cache as ``fetch_third_party.py`` and ``dependency_plan.py``:
+    ``ascend_ep/third_party`` (the manifest's ``source_catalog.root``) unless
+    ``$EP_SOURCE_CACHE`` overrides it.  This only answers "is a checkout there"; whether it
+    is at the pinned commit is decided by the installer's plan, which never trusts the
+    directory's presence alone.
+    """
     source = ((entry.get("install_spec") or {}).get("source") or {})
     directory = source.get("directory")
     if not directory:
         return False
-    cache = os.getenv("EP_SOURCE_CACHE") or str(Path.home() / ".cache/ep-benchmark/deps")
-    return (Path(cache) / directory).exists()
+    if (source.get("pin") or {}).get("kind") == "in_repo":
+        return True
+    cache = Path(source_catalog.resolve_source_cache(None, data))
+    return (cache / directory).exists()
 
 
 def _blocking_groups(buckets):
@@ -114,8 +124,8 @@ def handler_check(ctx):
     if report is None:
         return PhaseOutcome.failed("the environment report is missing; "
                                    "`environment_discovery` did not run")
-    manifest = load_manifest(ctx.root)[0]
-    buckets = classify(report, manifest)
+    manifest, data = load_manifest(ctx.root)
+    buckets = classify(report, manifest, data)
     path = ctx.write_json("dependency_report.json", {
         "schema_version": 1, "workflow_id": ctx.state.workflow_id,
         "policy": ctx.request.environment.dependency_policy,
@@ -215,7 +225,8 @@ def handler_install(ctx):
         return PhaseOutcome.failed(
             "the doctor re-check produced no JSON report after installing; the install "
             f"cannot be proven (exit {recheck.exit_code})")
-    buckets_after = classify(report, load_manifest(ctx.root)[0])
+    entries_after, data_after = load_manifest(ctx.root)
+    buckets_after = classify(report, entries_after, data_after)
     path = ctx.write_json("dependency_after_install.json", {
         "schema_version": 1, "before": buckets, "after": buckets_after,
         "install_exit_code": install.exit_code,

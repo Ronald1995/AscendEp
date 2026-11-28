@@ -41,8 +41,14 @@ from common.transport import IDS as L0_MECHANISMS  # noqa: E402  (single registr
 L0_ACCELERATORS = ("default", "host_ts", "aicpu_ts", "aiv", "aiv_only", "ccu_ms",
                    "ccu_sched", "aicpu", "ccu_ms_only", "ccu_sched_only")
 PEER_POLICIES = ("ring", "same_server", "cross_server")
+#: The host hardware block.  It records *what the plan was generated for*; it never
+#: selects a device (``device`` stays ``cpu``/``npu``).  ``soc`` is the only field
+#: capability resolution reads (see ``common.registry.capabilities_for``); a null
+#: value means "unknown host", which falls back to the adapter's baseline set.
+HARDWARE_FIELDS = ("soc", "cann_version", "device_count")
 DEFAULT = {
     "schema_version": 1, "device": "npu", "suite_id": "baseline",
+    "hardware": {"soc": None, "cann_version": None, "device_count": None},
     "distributed": {"ep_size": 1, "tp_size": 1, "timeout_seconds": 180},
     "model": {"hidden_size": 128, "intermediate_size": 64, "num_experts": 8,
               "top_k": 2, "dtype": "bfloat16", "swiglu_limit": 10.0},
@@ -83,6 +89,52 @@ def merge(base, changes):
     return result
 
 
+def hardware_values(hardware=None):
+    """Normalise a hardware declaration to ``{field: value}`` for the declared fields.
+
+    ``hardware`` may be a mapping with any of :data:`HARDWARE_FIELDS` or a bare SoC
+    string (the CLI form).  Only non-null fields survive, so a probe that did not read
+    the CANN version cannot erase one an EP environment declared.  An unknown field is
+    an error: a typo must not be recorded as host hardware.
+    """
+    if hardware is None:
+        return {}
+    if isinstance(hardware, str):
+        hardware = {"soc": hardware}
+    if not isinstance(hardware, dict):
+        raise ValueError(f"hardware must be a mapping or a SoC string, got {type(hardware).__name__}")
+    unknown = set(hardware) - set(HARDWARE_FIELDS)
+    if unknown:
+        raise ValueError(f"unknown hardware field(s) {sorted(unknown)}; "
+                         f"expected a subset of {list(HARDWARE_FIELDS)}")
+    values = {}
+    for key in HARDWARE_FIELDS:
+        value = hardware.get(key)
+        if value is None:
+            continue
+        if key == "device_count":
+            if type(value) is not int or value < 0:
+                raise ValueError("hardware.device_count must be a non-negative integer")
+        elif not isinstance(value, str) or not value.strip():
+            raise ValueError(f"hardware.{key} must be a non-empty string")
+        values[key] = value.strip() if isinstance(value, str) else value
+    return values
+
+
+def apply_hardware(config, hardware=None):
+    """Return ``config`` with the host hardware block merged in.
+
+    Only the host description changes: ``device`` and every other section are left
+    untouched, so this cannot turn a formal NPU plan into a CPU one (or back).  The
+    input configuration is not mutated.
+    """
+    values = hardware_values(hardware)
+    if not values:
+        return config
+    block = {**(config.get("hardware") or {}), **values}
+    return {**config, "hardware": block}
+
+
 # ---------------------------------------------------------------------------
 # Field schema: what a configuration file may declare
 # ---------------------------------------------------------------------------
@@ -114,10 +166,11 @@ OPTIONAL_FIELDS = {
 }
 #: Sections that describe the EP environment.  A suite or a ``matrix`` point may
 #: not set them: they belong to the environment layer, and ``distributed.ep_size``
-#: is the one exception (it *routes* a scaling point to an EP size).
+#: is the one exception (it *routes* a scaling point to an EP size).  ``hardware``
+#: is the host the plan was generated for, so it is environment, not scenario.
 ENVIRONMENT_SECTIONS = frozenset({
     "schema_version", "extends", "matrix", "device", "distributed", "model",
-    "topology", "launch",
+    "topology", "launch", "hardware",
 })
 #: ``matrix`` entries may vary a scenario.  ``model`` keeps only the expert count,
 #: because strong/weak scaling are defined in terms of it.
@@ -125,9 +178,9 @@ MATRIX_MODEL_OVERRIDES = frozenset({"num_experts"})
 #: Top-level keys accepted in a configuration file (``extends``/``matrix`` are
 #: consumed by the loader, ``suite_id``/``operators``/``backends`` are selectors).
 TOP_LEVEL_FIELDS = frozenset({
-    "schema_version", "device", "suite_id", "distributed", "model", "workload",
-    "benchmark", "topology", "profiling", "load_balance", "dedup", "operators",
-    "backends", "scaling",
+    "schema_version", "device", "suite_id", "hardware", "distributed", "model",
+    "workload", "benchmark", "topology", "profiling", "load_balance", "dedup",
+    "operators", "backends", "scaling",
 })
 
 
@@ -167,6 +220,14 @@ def validate(config):
     d, m, w, b = (config[key] for key in ("distributed", "model", "workload", "benchmark"))
     if config["schema_version"] != 1 or config["device"] not in ("cpu", "npu"):
         raise ValueError("unsupported configuration schema or device")
+    # The host block is descriptive: it must stay a mapping, and it must never be
+    # read as a device selector (``device`` above is the only selector).
+    hardware = config.get("hardware")
+    if hardware is not None:
+        if not isinstance(hardware, dict):
+            raise ValueError("hardware must be a mapping describing the host "
+                             "(soc, cann_version, device_count)")
+        hardware_values(hardware)
     for section, keys in ((d, ("ep_size", "tp_size", "timeout_seconds")),
                           (m, ("hidden_size", "intermediate_size", "num_experts", "top_k")),
                           (b, ("iterations", "task_timeout_seconds")),

@@ -8,6 +8,16 @@ MEGATRON = "baf94af3c667248865f23df73b9fb8e2395e6fd0"
 
 
 class MindSpeedHierarchicalBackend(EPBackend):
+    """The MindSpeed hierarchical AllGather/AllToAllV overlap layer.
+
+    Entry points: ``moe_forward`` -- the native overlap layer drives the router,
+    the hierarchical communication and the expert MLP, so it carries the router
+    layer capability and every training gradient as well.
+    """
+
+    CAPABILITIES = ("moe_forward", "moe_backward", "router_weight_grad",
+                    "expert_weight_grad", "router_layer")
+
     def initialize(self, ctx):
         super().initialize(ctx)
         self.parallel_state = None

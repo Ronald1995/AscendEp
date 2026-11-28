@@ -1,10 +1,10 @@
 """Materialise and verify the pinned third-party checkouts.
 
-The A5 host has no route to GitHub or GitCode, so sources have to arrive as bytes
-and then be *verified*.  This tool is the only supported way to do either:
+The A5 host has no route to GitHub or GitCode, so sources have to arrive as bytes and then
+be *verified*.  This tool is the only supported way to do either:
 
     # on a machine with network (e.g. the Windows workstation)
-    python scripts/fetch_third_party.py --fetch [--only fsdp-turbo,shmem]
+    python scripts/fetch_third_party.py --fetch [--only shmem,deep-ep]
 
     # on the target host, after copying ascend_ep/third_party/
     python scripts/fetch_third_party.py --check [--json]
@@ -14,13 +14,21 @@ and then be *verified*.  This tool is the only supported way to do either:
 
 Design rules:
 
-* A short SHA is never enough.  ``--check`` reads ``git rev-parse HEAD`` and
-  compares the full object id, and a tag-pinned entry is resolved to the commit the
-  checkout actually holds.
-* The tool never downloads during a benchmark run: ``--fetch`` is an explicit
-  preparation step, and the benchmark only ever calls ``--check``.
-* Nothing is invented.  A missing checkout, an unpinned entry and an unread licence
-  each get their own status instead of a guess.
+* **The manifest is the authority.**  The catalogue this tool acts on is derived from
+  ``dependencies/manifest.yaml`` through ``scripts/source_catalog.build()``, so the pins
+  here and the pins the installer uses cannot disagree.  ``third_party/sources.yaml`` is a
+  generated copy: it is compared with the derived catalogue on every run, and a mismatch
+  is reported as ``STALE_CATALOG`` instead of silently trusting either copy.
+* **One cache.**  Checkouts live in ``ascend_ep/third_party`` (``source_catalog.root``, the
+  same default ``dependency_plan.py`` and ``install_deps.sh`` use); ``--source-cache`` or
+  ``$EP_SOURCE_CACHE`` overrides it for an air-gapped host.
+* A short SHA is never enough.  ``--check`` reads ``git rev-parse HEAD`` and compares the
+  full object id; a tag-pinned entry is resolved inside the checkout and the resolved
+  commit has to equal the recorded one.
+* The tool never downloads during a benchmark run: ``--fetch`` is an explicit preparation
+  step, and the benchmark only ever calls ``--check``.
+* Nothing is invented.  A missing checkout, an unpinned entry and an unread licence each
+  get their own status instead of a guess.
 """
 import argparse
 import json
@@ -29,6 +37,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+if __package__ in (None, ""):  # `python scripts/fetch_third_party.py`, not `-m scripts...`
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts import source_catalog  # noqa: E402  (path bootstrap must run first)
+
 ROOT = Path(__file__).resolve().parents[1]          # ascend_ep/ep/04_scripts
 PACKAGE = ROOT.parent.parent                        # ascend_ep
 CATALOGUE = PACKAGE / "third_party" / "sources.yaml"
@@ -36,18 +49,68 @@ CATALOGUE = PACKAGE / "third_party" / "sources.yaml"
 FOUND = "FOUND"
 MISSING = "MISSING"
 COMMIT_MISMATCH = "COMMIT_MISMATCH"
+TAG_UNRESOLVED = "TAG_UNRESOLVED"
 UNPINNED = "UNPINNED"
 NOT_A_REPOSITORY = "NOT_A_REPOSITORY"
+#: The checked-in ``third_party/sources.yaml`` no longer equals what the manifest derives.
+#: Neither copy is trusted: the manifest is re-derived and the file is reported as stale.
+STALE_CATALOG = source_catalog.STALE_CATALOG
 
 
-def load_catalogue(path=None):
-    import yaml
+def load_manifest(path=None):
+    """The dependency manifest, or ``None`` when this checkout has no manifest to read.
 
-    path = Path(path) if path else CATALOGUE
-    raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    if raw.get("schema_version") != 1:
-        raise ValueError(f"{path}: unsupported schema_version")
-    return raw
+    Only a *missing* file is tolerated (the tests drive the tool from a bare catalogue); a
+    manifest that exists but cannot be parsed is an error and must not be swallowed.
+    """
+    try:
+        return source_catalog.load_manifest(path)
+    except OSError:
+        return None
+
+
+def build_catalogue(manifest=None):
+    """The catalogue derived from the manifest: the single authority for every pin."""
+    return source_catalog.build(manifest)
+
+
+def load_catalogue(path=None, manifest=None):
+    """The catalogue this run acts on.
+
+    ``path`` is the escape hatch used by the tests and by a user inspecting a specific
+    file: it is read as-is (``schema_version`` 1).  Without it the catalogue is *derived*
+    from the manifest, never read back from the generated file.
+    """
+    if path is not None:
+        import yaml
+
+        raw = yaml.safe_load(Path(path).read_text(encoding="utf-8")) or {}
+        if raw.get("schema_version") != 1:
+            raise ValueError(f"{path}: unsupported schema_version")
+        return raw
+    data = load_manifest(manifest)
+    if data is None:
+        raise SystemExit(f"no dependency manifest at {manifest or source_catalog.MANIFEST}; "
+                         f"the catalogue is derived from it")
+    return build_catalogue(data)
+
+
+def catalogue_state(catalogue, path=None, manifest=None):
+    """Compare the derived catalogue with the checked-in one.
+
+    ``FRESH`` when they agree, ``STALE_CATALOG`` when they do not (with the fields that
+    differ), ``MISSING_CATALOG`` when the file is absent, ``UNCHECKED`` when an explicit
+    catalogue path was given or there is no manifest, so the comparison is not meaningful.
+    """
+    if path is not None:
+        return {"state": "UNCHECKED", "path": str(path),
+                "diffs": ["an explicit catalogue file was given; the manifest does not "
+                          "own this comparison"]}
+    if manifest is None:
+        return {"state": "UNCHECKED", "path": str(CATALOGUE),
+                "diffs": ["no manifest next to this tool; nothing to compare against"]}
+    record = source_catalog.check(manifest, CATALOGUE)
+    return {"state": record["state"], "path": record["path"], "diffs": record["diffs"]}
 
 
 def source_root(catalogue):
@@ -55,9 +118,10 @@ def source_root(catalogue):
     return (PACKAGE / base).resolve()
 
 
-def checkout_path(catalogue, name):
+def checkout_path(catalogue, name, cache=None):
     entry = catalogue["sources"][name]
-    return source_root(catalogue) / entry["directory"]
+    root = Path(cache).expanduser() if cache else source_root(catalogue)
+    return Path(root) / entry["directory"]
 
 
 def _git(path, *args, timeout=30):
@@ -73,6 +137,15 @@ def _git(path, *args, timeout=30):
 
 def head_commit(path):
     return _git(path, "rev-parse", "HEAD")
+
+
+def tag_commit(path, tag):
+    """The commit a tag holds *in this checkout*, or ``None`` when the tag is not there.
+
+    A tag is a name; resolving it inside the checkout is what makes the pin exact.  The
+    lookup is deliberately ``refs/tags/<tag>^{commit}`` so an annotated tag is peeled.
+    """
+    return _git(path, "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}")
 
 
 def read_license(path):
@@ -99,13 +172,16 @@ def read_license(path):
     return None, None
 
 
-def inspect(catalogue, name):
+def inspect(catalogue, name, cache=None):
     """Status of one catalogue entry, without touching the network."""
     entry = catalogue["sources"][name]
-    path = checkout_path(catalogue, name)
+    path = checkout_path(catalogue, name, cache)
+    expected = entry.get("commit")
+    tag = entry.get("tag")
     record = {"id": name, "dependency": entry.get("dependency"), "path": str(path),
-              "expected_commit": entry.get("commit"), "expected_tag": entry.get("tag")}
-    if entry.get("status") == "unpinned" or not (entry.get("commit") or entry.get("tag")):
+              "expected_commit": expected, "expected_tag": tag,
+              "dependencies": list(entry.get("dependencies") or [])}
+    if entry.get("status") == "unpinned" or not (expected or tag):
         record.update(status=UNPINNED, reason="no commit and no tag in the catalogue")
         return record
     if not path.is_dir():
@@ -118,37 +194,46 @@ def inspect(catalogue, name):
     if head is None:
         record.update(status=NOT_A_REPOSITORY, reason="git rev-parse HEAD failed")
         return record
-    expected = entry.get("commit")
+    if tag:
+        resolved = tag_commit(path, tag)
+        if resolved is None:
+            record.update(status=TAG_UNRESOLVED, actual_commit=head,
+                          reason=f"tag {tag} is not in {path}; the checkout cannot be "
+                                 f"verified against a name it does not contain")
+            return record
+        record["resolved_tag_commit"] = resolved
+        if expected and resolved != expected:
+            record.update(status=COMMIT_MISMATCH, actual_commit=head,
+                          reason=f"tag {tag} resolves to {resolved}, the manifest records "
+                                 f"{expected}")
+            return record
+        if not expected:
+            expected = resolved
     if expected and head != expected:
         record.update(status=COMMIT_MISMATCH, actual_commit=head,
                       reason=f"expected {expected}, found {head}")
         return record
     record.update(status=FOUND, actual_commit=head)
-    if entry.get("tag") and not expected:
-        record["resolved_tag_commit"] = head
-        record["note"] = (f"pinned by tag {entry['tag']}; the checkout holds {head} -- "
-                          f"record this commit to make the pin exact")
     spdx, licence_file = read_license(path)
     record["license"] = spdx
     record["license_file"] = licence_file
     return record
 
 
-def inspect_all(catalogue, only=None):
+def inspect_all(catalogue, only=None, cache=None):
     names = list(catalogue["sources"])
     if only:
         unknown = [item for item in only if item not in catalogue["sources"]]
         if unknown:
             raise SystemExit(f"unknown source(s): {', '.join(unknown)}")
         names = only
-    return [inspect(catalogue, name) for name in names]
+    return [inspect(catalogue, name, cache) for name in names]
 
 
 def resolve_ref(path, ref):
     """Turn a catalogue pin into a commit id inside the checkout.
 
-    A bare ``8.2.RC1`` is ambiguous to git: it looks like a path, and
-    ``git checkout --detach`` refuses it.  Resolve explicitly instead -- commit,
+    A bare tag such as ``v1.8.0`` is a name, not an object: resolve explicitly -- commit,
     then tag, then remote branch -- and return ``None`` when nothing matches, so the
     caller can report FETCH_FAILED with the ref it tried.
     """
@@ -160,22 +245,25 @@ def resolve_ref(path, ref):
     return None
 
 
-def fetch(catalogue, only=None, shallow=False):
+def fetch(catalogue, only=None, shallow=False, cache=None):
     """Clone the pinned checkouts.  Requires network; never called by a run."""
     names = list(catalogue["sources"])
     if only:
         names = only
+        unknown = [item for item in names if item not in catalogue["sources"]]
+        if unknown:
+            raise SystemExit(f"unknown source(s): {', '.join(unknown)}")
     results = []
-    root = source_root(catalogue)
+    root = Path(cache).expanduser() if cache else source_root(catalogue)
     root.mkdir(parents=True, exist_ok=True)
     for name in names:
         entry = catalogue["sources"][name]
-        path = checkout_path(catalogue, name)
+        path = checkout_path(catalogue, name, cache)
         ref = entry.get("commit") or entry.get("tag")
         if path.is_dir() and (path / ".git").exists() and ref:
             commit = resolve_ref(path, ref)
             if commit:
-                results.append(inspect(catalogue, name))
+                results.append(inspect(catalogue, name, cache))
                 continue
             print(f"{name}: present checkout does not contain {ref}, re-cloning", flush=True)
             shutil.rmtree(path, ignore_errors=True)
@@ -205,7 +293,7 @@ def fetch(catalogue, only=None, shallow=False):
         if subprocess.run(checkout, timeout=1800).returncode != 0:
             results.append({"id": name, "status": "FETCH_FAILED", "reason": "git checkout"})
             continue
-        results.append(inspect(catalogue, name))
+        results.append(inspect(catalogue, name, cache))
     return results
 
 
@@ -229,18 +317,42 @@ def main(argv=None):
     parser.add_argument("--only", type=lambda value: [v.strip() for v in value.split(",") if v.strip()])
     parser.add_argument("--shallow", action="store_true", help="with --fetch: --depth 1")
     parser.add_argument("--json", action="store_true")
-    parser.add_argument("--catalogue", type=Path)
+    parser.add_argument("--catalogue", type=Path,
+                        help="read this catalogue file instead of deriving it from the manifest")
+    parser.add_argument("--manifest", type=Path,
+                        help="dependency manifest to derive the catalogue from")
+    parser.add_argument("--source-cache", type=Path,
+                        help="where the checkouts live (default: the manifest's "
+                             "source_catalog.root, i.e. ascend_ep/third_party; $EP_SOURCE_CACHE "
+                             "also works)")
     args = parser.parse_args(argv)
 
-    catalogue = load_catalogue(args.catalogue)
+    manifest = load_manifest(args.manifest)
+    catalogue = load_catalogue(args.catalogue, args.manifest)
+    # One cache: an explicit --source-cache wins, then $EP_SOURCE_CACHE, then the
+    # repository's own third_party/ (source_catalog.root).  A bare --catalogue keeps the
+    # root that file declares, which is what the tests rely on.
+    cache = None if args.catalogue else Path(
+        source_catalog.resolve_source_cache(args.source_cache, manifest))
+    state = catalogue_state(catalogue, args.catalogue, manifest)
+
     if args.fetch:
-        records = fetch(catalogue, args.only, args.shallow)
+        records = fetch(catalogue, args.only, args.shallow, cache)
     else:
-        records = inspect_all(catalogue, args.only)
+        records = inspect_all(catalogue, args.only, cache)
 
     if args.json:
-        print(json.dumps({"sources": records, "counts": summarise(records)}, indent=2))
+        print(json.dumps({"catalog": state, "sources": records,
+                          "counts": summarise(records)}, indent=2))
     else:
+        if state["state"] == STALE_CATALOG:
+            print(f"STALE_CATALOG: {state['path']} is not what the manifest derives:")
+            for line in state["diffs"]:
+                print(f"  {line}")
+            print("  fix: python scripts/source_catalog.py --write")
+        elif state["state"] == source_catalog.MISSING:
+            print(f"MISSING_CATALOG: {state['path']} does not exist "
+                  f"(fix: python scripts/source_catalog.py --write)")
         width = max(len(record["id"]) for record in records) + 2
         print(f"{'source':{width}s} {'status':18s} commit / reason")
         for record in records:
@@ -256,9 +368,11 @@ def main(argv=None):
                 print(f"{record['id']}: license={record.get('license')} "
                       f"file={record.get('license_file')}")
 
-    # A check is a gate: a missing or mismatched checkout is not a warning.
+    # A check is a gate: a missing or mismatched checkout is not a warning, and neither is
+    # a generated catalogue that no longer matches the manifest it claims to come from.
     if args.check:
-        return 0 if all(record["status"] in (FOUND, UNPINNED) for record in records) else 1
+        ok = all(record["status"] in (FOUND, UNPINNED) for record in records)
+        return 0 if ok and state["state"] in (source_catalog.FRESH, "UNCHECKED") else 1
     return 0
 
 

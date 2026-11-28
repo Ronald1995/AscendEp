@@ -118,11 +118,25 @@ def test_no_dependency_uses_a_floating_reference(entries):
 
 
 def test_shmem_has_a_cann_to_tag_mapping(manifest, entries):
+    """The CANN -> SHMEM tag map is `shmem_compatibility`, keyed by real upstream tags.
+
+    `compatibility.shmem_tags` used to hold the CANN release names themselves as if they
+    were tags (`8.2.RC1: 8.2.RC1`), which upstream does not have.  It is now a pointer to
+    the block that carries the evidence; `tests/dependencies/test_shmem_mapping.py` checks
+    the mapping itself against upstream.
+    """
     entry = entries["shmem"]
     assert entry["pin"]["kind"] == "release_tag"
-    mapping = manifest["compatibility"]["shmem_tags"]
-    assert entry["pin"]["value"] in mapping
-    assert mapping["note"]
+    pointer = manifest["compatibility"]["shmem_tags"]
+    assert pointer["authority"] == "shmem_compatibility"
+    assert pointer["note"]
+    # No key of the pointer block is a CANN release pretending to be a tag.
+    tag_like = {key for key in pointer if key not in ("note", "authority")}
+    assert tag_like == set(), tag_like
+    mapping = manifest["shmem_compatibility"]
+    assert entry["pin"]["value"] in mapping["tags"]
+    assert entry["pin"]["value"] in mapping["by_cann"].values()
+    assert entry["commit"] == mapping["tags"][entry["pin"]["value"]]["commit"]
 
 
 # --------------------------------------------------------- no checkout dep ---

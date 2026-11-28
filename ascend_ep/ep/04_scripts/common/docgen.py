@@ -66,6 +66,34 @@ def _configs():
     return load_configs(REFERENCE_CONFIG)
 
 
+_PROFILE_CACHE = {}
+
+
+def _configs_for(operator):
+    """The configuration the documentation describes for one operator.
+
+    The operator's own smoke profile wins: it is the configuration the adapter is
+    *declared* to run with, so the matrix describes a real measurement instead of a
+    generic EP8 workload the adapter rejects on capacity grounds (``mc2_dispatch_cann_v3``
+    documents a 512-token ceiling, so against the reference workload every one of its
+    rows would read "tokens per rank exceeds adapter capacity" and the matrix would claim
+    nothing about it).  The table is loaded once per process; the reference config stays
+    the fallback, and a broken profile table must never stop documentation generation.
+    """
+    if "table" not in _PROFILE_CACHE:
+        try:
+            from common import smoke_profile
+
+            _PROFILE_CACHE["table"] = smoke_profile.load()
+        except Exception:  # noqa: BLE001 - documentation must not crash on a bad profile
+            _PROFILE_CACHE["table"] = None
+    table = _PROFILE_CACHE["table"]
+    profile = table.get(operator) if table is not None else None
+    if profile is not None:
+        return [profile.config]
+    return _configs()
+
+
 def _merge(base, patch):
     merged = dict(base)
     for key, value in patch.items():
@@ -76,7 +104,7 @@ def _merge(base, patch):
 
 def plan_for(operator, configs=None):
     """Every case for one operator, as ``{case_id: (status, reason)}``."""
-    configs = configs or _configs()
+    configs = configs or _configs_for(operator)
     base = configs[0]
     spec = registry()[operator]
     planned = {}
@@ -302,3 +330,200 @@ def render_unsupported(plans):
                 continue
             lines.append(f"| `{operator}` | {case_id} | {case.level} | {reason or '—'} |")
     return lines
+
+
+# ---------------------------------------------------------------------------
+# the operator matrix
+# ---------------------------------------------------------------------------
+#
+# `operators/README.md` used to be a hand-written table of operator + API + level.
+# That is not enough to decide whether a row may be quoted as evidence, so the
+# generated matrix now also carries the backend family, the SoC/EP-size/dtype range
+# the adapter declares, its numeric contract, its isolated Python environment, the
+# dependencies that must be installed for it, and — separately — the *evidence class*
+# behind its status.
+
+#: Dependency ids each operator needs, from the manifest's own ``required_by``.
+MANIFEST = ROOT / "dependencies" / "manifest.yaml"
+#: The backend family an operator belongs to is declared once, by its smoke profile.
+SMOKE_PROFILES = ROOT / "operators" / "smoke_profiles.yaml"
+
+#: Where smoke runs write their reports; the latest one is the only NPU evidence
+#: class a generated document can cite without a device.
+SMOKE_ROOT = ROOT / "05_results" / "smoke"
+
+
+def backend_families(path=None):
+    """``{operator: backend family}`` from the smoke profile table."""
+    import yaml
+
+    path = Path(path) if path else SMOKE_PROFILES
+    if not path.is_file():
+        return {}
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return {operator: (entry or {}).get("family") or operator
+            for operator, entry in (data.get("operators") or {}).items()}
+
+
+def dependency_map(path=None):
+    """``{operator: sorted dependency ids}`` derived from the manifest."""
+    import yaml
+
+    path = Path(path) if path else MANIFEST
+    if not path.is_file():
+        return {}
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    mapping = {}
+    for entry in data.get("dependencies") or ():
+        for consumer in entry.get("required_by") or ():
+            if isinstance(consumer, str) and consumer.startswith("operator:"):
+                mapping.setdefault(consumer.split(":", 1)[1], set()).add(entry["id"])
+    return {operator: sorted(ids) for operator, ids in mapping.items()}
+
+
+def smoke_verdicts(root=None):
+    """``{operator: {...}}`` from the newest ``smoke_report.json`` on disk, if any.
+
+    Only a **real** smoke run leaves one of these files, so the evidence column can
+    distinguish "an NPU run passed this operator" from "the registry says it is
+    integrated".  A missing file yields an empty mapping, never a synthetic pass.
+    """
+    import json
+
+    root = Path(root) if root else SMOKE_ROOT
+    if not root.is_dir():
+        return {}
+    reports = sorted(root.glob("*/smoke_report.json"), key=lambda item: item.stat().st_mtime)
+    if not reports:
+        return {}
+    path = reports[-1]
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    verdicts = {}
+    for row in ((report.get("coverage") or {}).get("operators") or ()):
+        operator = row.get("operator")
+        if operator:
+            verdicts[operator] = {"run_id": report.get("run_id") or path.parent.name,
+                                  "bucket": row.get("bucket"),
+                                  "case": row.get("case"),
+                                  "at": report.get("finished_at") or report.get("started_at")}
+    return verdicts
+
+
+#: Evidence classes, weakest first.  A document must never let a stronger class be
+#: implied by a weaker one: a static declaration is not a CPU run, a CPU run is not
+#: an NPU run, and a historical report is not evidence for this revision.
+EVIDENCE_CLASSES = ("none", "static", "historical", "npu_smoke", "npu_benchmark")
+
+
+def evidence_for(operator, spec, smoke=None):
+    """The strongest evidence class available for one operator in this revision."""
+    smoke = smoke if smoke is not None else {}
+    verdict = smoke.get(operator)
+    if verdict and verdict.get("bucket") == "PASSED":
+        return "npu_smoke", f"{verdict.get('run_id')} {verdict.get('case') or ''}".strip()
+    if verdict:
+        return "npu_smoke", (f"{verdict.get('run_id')}: {verdict.get('bucket')}")
+    if spec.status == "historical_verified":
+        return "historical", "ascendep reference revision; not re-run here"
+    return "static", "declaration only"
+
+
+def _declared(value, fallback="—"):
+    if not value:
+        return fallback
+    if isinstance(value, (list, tuple)):
+        return ", ".join(str(item) for item in value) or fallback
+    return str(value)
+
+
+#: Human labels for the level buckets.  The bucket keys are internal (`L2S`/`L2N`
+#: distinguish the serial composition from the native fused API); a reader needs
+#: that distinction spelled out.
+LEVEL_LABELS = {"L1": "L1", "L2S": "L2 串行", "L2N": "L2 原生", "L3": "L3", "L4": "L4"}
+
+
+def _soc_range(spec):
+    """The SoC range an adapter declares, without inventing one it did not state."""
+    families = sorted(spec.hardware_overrides())
+    hardware = (spec.constraints or {}).get("hardware")
+    parts = []
+    if families:
+        parts.append("按 SoC 细分：" + ", ".join(families))
+    if hardware:
+        parts.append("; ".join(str(item) for item in hardware))
+    return "；".join(parts) if parts else "未声明（跟随依赖支持的 SoC）"
+
+
+def _numeric(spec):
+    contract = (spec.constraints or {}).get("numeric_contract")
+    if not contract:
+        return "bf16（默认路径）"
+    if isinstance(contract, str):                      # a pre-refactor string claim
+        return contract
+    parts = [contract.get("path_class") or "custom"]
+    for key in ("activation_dtype", "weight_dtype", "scale_format"):
+        if contract.get(key):
+            parts.append(f"{key.replace('_dtype', '')}={contract[key]}")
+    return ", ".join(parts)
+
+
+def _levels_for(planned):
+    can = {key: runnable(planned, bucket) for key, _, bucket in BUCKETS}
+    labels = [LEVEL_LABELS[key] for key, _, _ in BUCKETS if can[key]]
+    return ", ".join(labels) if labels else "—"
+
+
+def _l2_split(planned):
+    serial = _levels(runnable(planned, BUCKETS[1][2]))
+    native = _levels(runnable(planned, BUCKETS[2][2]))
+    return f"串行 {serial} / 原生 {native}"
+
+
+def render_operator_matrix(specs, plans, dependencies=None, smoke=None, families=None):
+    """The operator matrix: one row per adapter, with its evidence class."""
+    dependencies = dependencies or {}
+    families = families or {}
+    lines = ["| 算子 | Backend | 入口 API | 可执行层次 | L2 串行 / 原生 | SoC 范围 | EP Size | "
+             "Dtype | 数值契约 | Python 环境 | 依赖 | 实现状态 | 证据 |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for operator in sorted(plans):
+        spec = specs[operator]
+        planned = plans[operator]
+        level, detail = evidence_for(operator, spec, smoke)
+        limits = spec.constraints or {}
+        cells = [
+            f"[`{operator}`]({operator}/README.md)",
+            families.get(operator, "—"),
+            f"`{spec.api}`",
+            _levels_for(planned),
+            _l2_split(planned),
+            _soc_range(spec),
+            _declared(limits.get("ep_sizes"), "every planned EP size"),
+            _declared(limits.get("dtypes"), "bfloat16"),
+            _numeric(spec),
+            f"`{spec.environment}`",
+            _declared(dependencies.get(operator)),
+            f"`{spec.status}`",
+            f"`{level}`" + (f" ({detail})" if detail else ""),
+        ]
+        lines.append("| " + " | ".join(cells) + " |")
+    return lines
+
+
+#: The legend the generated matrix must carry: it is what makes the evidence column
+#: readable, and what stops "integrated" from being read as "verified on this commit".
+EVIDENCE_LEGEND = [
+    "| 证据等级 | 含义 |",
+    "|---|---|",
+    "| `none` | 没有任何证据；只在注册表里出现。 |",
+    "| `static` | 只有静态声明：YAML/Python 结构存在，计划可展开，**不含任何执行**。 |",
+    "| `historical` | 继承 ascendep 参考版本的实测结论；**不是本 commit 的证据**。 |",
+    "| `npu_smoke` | 本仓库在真实 NPU 上跑过该算子的 Smoke 用例（`05_results/smoke/*/smoke_report.json`）。 |",
+    "| `npu_benchmark` | 本仓库在真实 NPU 上跑过完整 Benchmark 矩阵（`05_results/raw/*/`）。 |",
+    "",
+    "CPU/Gloo 双卡测试只证明框架接线，**不等于** NPU 算子测试通过；历史报告不能作为本次代码版本的实测证据。",
+]
+

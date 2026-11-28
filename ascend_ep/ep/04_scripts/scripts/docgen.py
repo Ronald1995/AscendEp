@@ -19,10 +19,45 @@ from common.registry import registry                             # noqa: E402
 
 OPERATORS = ROOT / "operators"
 MATRIX = OPERATORS / "capability_matrix.md"
+#: The operator matrix.  Generated for the same reason the per-operator READMEs are:
+#: a hand-written table of 36 adapters drifts, and a drifted table that names SoC,
+#: dtype or evidence class is worse than no table at all.
+OPERATOR_MATRIX = OPERATORS / "README.md"
 
 
 def readme_path(operator):
     return OPERATORS / operator / "README.md"
+
+
+def operator_matrix_text(plans, specs=None):
+    """The generated ``operators/README.md``."""
+    specs = specs or registry()
+    lines = [
+        "# EP 算子矩阵（自动生成）",
+        "",
+        "此文件由 `python scripts/docgen.py --write` 生成，请勿手工编辑。",
+        "数据来源：`operators/registry.yaml` 的能力与约束声明 + `operators/smoke_profiles.yaml`",
+        "的 Backend Family + `common/case_spec.py` 的 Case 定义 + `common/scheduler.py` 的实际判定",
+        "+ `dependencies/manifest.yaml` 的 `required_by`。",
+        "",
+        "`历史验证状态` 仅在没有任何本次运行证据时出现；它不是本 commit 的实测结论。",
+        "",
+        "## 算子矩阵",
+        "",
+    ]
+    lines += docgen.render_operator_matrix(
+        specs, plans,
+        dependencies=docgen.dependency_map(),
+        smoke=docgen.smoke_verdicts(),
+        families=docgen.backend_families(),
+    )
+    lines += ["", "## 证据等级", ""]
+    lines += docgen.EVIDENCE_LEGEND
+    lines += ["", "## 层次总表", ""]
+    lines += docgen.render_matrix(plans)
+    lines += ["", "## 不支持原因", ""]
+    lines += docgen.render_unsupported(plans)
+    return "\n".join(lines) + "\n"
 
 
 def matrix_text(plans):
@@ -57,6 +92,7 @@ def main(argv=None):
 
     plans = {name: docgen.plan_for(name) for name in operators}
     matrix = matrix_text(plans)
+    operator_matrix = operator_matrix_text(plans, specs)
 
     changed, stale = [], []
     if not args.matrix_only:
@@ -78,9 +114,15 @@ def main(argv=None):
     if args.write and matrix_changed:
         MATRIX.write_text(matrix, encoding="utf-8")
 
+    current_matrix = OPERATOR_MATRIX.read_text(encoding="utf-8") if OPERATOR_MATRIX.is_file() else ""
+    operator_matrix_changed = current_matrix != operator_matrix
+    if args.write and operator_matrix_changed:
+        OPERATOR_MATRIX.write_text(operator_matrix, encoding="utf-8")
+
     if args.write:
         print(f"updated {len(changed)} README(s): {', '.join(changed) or 'none'}")
         print(f"capability matrix: {'rewritten' if matrix_changed else 'unchanged'}")
+        print(f"operator matrix: {'rewritten' if operator_matrix_changed else 'unchanged'}")
         return 0
 
     problems = list(stale)
@@ -88,6 +130,8 @@ def main(argv=None):
         problems.append(f"{len(changed)} README(s) out of date: {', '.join(changed)}")
     if matrix_changed:
         problems.append("operators/capability_matrix.md is out of date")
+    if operator_matrix_changed:
+        problems.append("operators/README.md is out of date")
     if problems:
         for problem in problems:
             print(f"STALE: {problem}", file=sys.stderr)

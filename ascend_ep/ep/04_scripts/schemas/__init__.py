@@ -134,6 +134,12 @@ def result(manifest, task, status="not_run", reason=None):
         "environment": manifest["environment"], "topology": task["config"]["topology"],
         "source_versions": task["source_versions"], "config": task["config"],
         "workload": None, "routing_trace_hash": None, "correctness": None,
+        # The numeric path the task was *planned* to measure, carried from the task
+        # so a failed or unexecuted point still describes the arithmetic it stood
+        # for.  `None` means "no declared contract" (an L0 baseline or a bf16
+        # adapter), which the comparability module keeps distinct from any concrete
+        # path: a bf16 result and an mxfp8 result are not one comparison group.
+        "numeric_contract": task.get("numeric_contract"),
         "raw_samples": [], "latency": None, "bandwidth": None, "throughput": None,
         "compute": None, "overlap": None, "memory": None, "load_balance": None,
         "profiling_artifacts": [], "logs": [], "error_reason": reason,

@@ -65,6 +65,9 @@ def execute_worker(manifest_path, task_id, output, profile=False):
         status = status_for_error(exc)
         write_json(output / f"rank-{rank}-error.json", {
             "rank": rank, "status": status, "reason": str(exc), "traceback": traceback.format_exc(),
+            # Whatever the task had established before it failed -- for an unmet
+            # correctness contract this is the record's `required`/`checked`/`missing`.
+            "correctness": record.get("correctness"),
         })
         print(f"rank {rank}: {status}: {exc}", flush=True)
         return 1
@@ -154,6 +157,94 @@ def observe(ctx, task, backend, prepared, volume):
     return observation
 
 
+# ------------------------------------------------------- numeric contract ----
+
+def numeric_contract(task, backend=None):
+    """The numeric path this task was *planned* to measure.
+
+    The plan is authoritative: the contract is stamped on the task by
+    :func:`common.scheduler.make_plan`, so a record describes what was planned even
+    when the adapter's declaration changes later.  The adapter constraint is only
+    read for a task written before the field existed.
+    """
+    if "numeric_contract" in task:
+        return task["numeric_contract"]
+    constraints = (getattr(getattr(backend, "spec", None), "constraints", None) or {})
+    return constraints.get("numeric_contract")
+
+
+# ------------------------------------------------------------ correctness ----
+
+def correctness_requirements(task, case=None, variant=None):
+    """The tokens a task must actually prove, narrowed to the variant that ran.
+
+    ``task["correctness_requirements"]`` is the case-level *union*: a fixed-owner
+    variant of a planner case measures the plain MoE path and cannot prove the
+    planner stages, so the union is intersected with the declaration for the
+    variant.  Without a per-variant declaration this is the task's own list.
+    """
+    declared = list(task.get("correctness_requirements") or ())
+    if case is None:
+        return declared
+    try:
+        per_variant = tuple(case.correctness_for(variant))
+    except (AttributeError, TypeError):
+        return declared
+    if not per_variant:
+        return declared
+    allowed = set(per_variant)
+    return [token for token in declared if token in allowed]
+
+
+def correctness_summary(required, checked, checks=None, ranks=None):
+    """The ``correctness`` block of a result record.
+
+    ``passed`` is true only when every enforceable token was produced by the
+    handler's own validator.  A handler that declares no token list (the L0
+    baselines prove their check through the verification ladder instead) cannot have
+    tokens required of it: requiring them would fail every L0 task for a check it did
+    run, and passing them silently would claim a token nobody produced.  Its catalog
+    requirement stays visible in ``declared`` and ``token_source`` says the token
+    list is unavailable.
+    """
+    declared = list(required or ())
+    checked = list(checked or ())
+    produced = set(checked)
+    enforceable = declared if checked else []
+    missing = [token for token in enforceable if token not in produced]
+    summary = {
+        "passed": not missing,
+        "required": enforceable,
+        "declared": declared,
+        "checked": checked,
+        "missing": missing,
+        "checks": dict(checks or {}),
+        "token_source": "handler" if checked else "undeclared",
+    }
+    if ranks is not None:
+        # Kept for the existing report/evidence readers (correctness.json, the
+        # per-rank failure names).  It is the per-rank detail of `checks`.
+        summary["ranks"] = list(ranks)
+    return summary
+
+
+def correctness_failure(summary):
+    """The failure reason for an unmet correctness contract, or ``None``."""
+    if summary.get("missing"):
+        return ("correctness contract not met: the handler produced "
+                f"{summary.get('checked') or []}, missing required token(s) "
+                f"{summary['missing']}")
+    return None
+
+
+def _rank_checks(item):
+    """One rank's validation payload, tagged with its rank."""
+    payload = item.get("correctness")
+    if not isinstance(payload, dict):
+        payload = {"checks": payload}
+    return {"rank": item["rank"], **payload}
+
+
 # ----------------------------------------------------------------- execution --
 
 def run_task(ctx, task, record, output, profile):
@@ -163,6 +254,7 @@ def run_task(ctx, task, record, output, profile):
     from common.cases import catalog
     from common.routing import Routing, summarize, summarize_local
     from common.timer import measure
+    from common.validation import CorrectnessError
     from common.workload import make_workload, router
     from metrics.summary import bandwidth, compute, latency, throughput, traffic
 
@@ -242,11 +334,26 @@ def run_task(ctx, task, record, output, profile):
                 backend.prepare(works[0])
             if case.level == "L1" or operation in {"serial_dispatch_gmm", "serial_gmm_combine"}:
                 backend.prepare_communication(works[0])
+        # The planned numeric path travels with the result, so the analysis and the
+        # report describe the contract that was planned rather than whatever the
+        # adapter advertises by the time the report runs.
+        record["numeric_contract"] = numeric_contract(task, backend)
         prepared = prepare_case(request, output)
         planner_used = (not is_hw) and uses_planner(request)
         ctx.synchronize()
         initialization = perf_counter_ns() - initialization_start
         correctness = prepared.validate()
+        required = correctness_requirements(task, case, request.variant)
+        checked = list((prepared.metadata or {}).get("correctness") or ())
+        contract = correctness_summary(required, checked, {str(ctx.rank): correctness})
+        reason = correctness_failure(contract)
+        if reason is not None:
+            # The handler proved fewer tokens than the task requires: the checks it
+            # did run cannot be reported as a pass, and the task fails with the
+            # missing tokens named in the reason.
+            record.update(status="correctness_failed", error_reason=reason,
+                          correctness=contract)
+            raise CorrectnessError(reason)
         if profile:
             from profiling.collect_profile import collect
             collect(ctx, prepared, output / f"rank-{ctx.rank}")
@@ -306,17 +413,20 @@ def run_task(ctx, task, record, output, profile):
         timings = latency(ranks) if any(item["samples"] for item in ranks) else None
         timing_is_performance = settings["timing"] not in {"host_api", "cold_start"}
         p50 = timings["p50"] if (timings and timing_is_performance) else None
-        record.update(status="passed", correctness={"passed": True, "ranks": [
-            {"rank": item["rank"], **item["correctness"]} for item in ranks
-        ]}, raw_samples=ranks, latency=timings,
-            memory={"ranks": [item["memory"] for item in ranks], "unit": "bytes", "scope": "per rank"},
-            overlap={"internal_overlap_ratio": None, "reason": "requires separate profiling and internal instrumentation"})
+        rank_checks = [_rank_checks(item) for item in ranks]
+        record.update(status="passed",
+                      correctness=correctness_summary(
+                          required, checked,
+                          {str(item["rank"]): item["correctness"] for item in ranks},
+                          rank_checks),
+                      raw_samples=ranks, latency=timings,
+                      memory={"ranks": [item["memory"] for item in ranks], "unit": "bytes", "scope": "per rank"},
+                      overlap={"internal_overlap_ratio": None, "reason": "requires separate profiling and internal instrumentation"})
         if traces:
             tokens = works[0].route.tokens
             record["workload"] = {**cfg["model"], "tokens_per_rank": tokens,
                                   "global_source_tokens": sum(tokens), "steps": [list(w.route.tokens) for w in works],
-                                  "trace_hashes": [t["trace_hash"] for t in traces],
-                                  "numeric_contract": None if is_hw else backend.spec.constraints.get("numeric_contract")}
+                                  "trace_hashes": [t["trace_hash"] for t in traces]}
             record["routing_trace_hash"] = (traces[0]["trace_hash"] if len(traces) == 1
                                             else fingerprint([t["trace_hash"] for t in traces]))
             record["load_balance"] = {**traces[0], "source": "routing_trace", "scope": "ep_group",

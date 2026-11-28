@@ -112,14 +112,16 @@
 | `deep-ep-v2` | https://gitcode.com/lishaoxun/DeepEP_9283 | 69090a1 | 否 | 否 | 是（build.sh + pip） |
 | `deep-ep-experimental` | 同上 fork 的 experiments 子目录 | 83252a5 | 否 | 否 | 是（子目录 pip） |
 | `fsdp-turbo` | https://gitcode.com/Ascend/FSDPTurbo | 474a39a | 否 | 否 | 是（editable；950 需实测） |
-| `npu-patch / npu-patch-dedup` | https://gitcode.com/Ascend/MoonEP | b4127ba / d8495c4 | 否 | 否 | 是（pip install ./npu_patch） |
-| `moonep-runtime / moonep-dedup-runtime` | https://gitcode.com/Ascend/MoonEP | b4127ba / d8495c4 | 否 | 否 | 是（editable） |
+| `npu-patch / npu-patch-dedup` | https://gitcode.com/Ascend/MoonEP | b4127ba (`MoonEP_dev_npu`) / d8495c4 (`MoonEP_dev_server_dedup`) | 否 | 否 | 是（pip install ./npu_patch） |
+| `moonep-runtime / moonep-dedup-runtime` | https://gitcode.com/Ascend/MoonEP | b4127ba (`MoonEP_dev_npu`) / d8495c4 (`MoonEP_dev_server_dedup`) | 否 | 否 | 是（editable） |
 | `deepgemm-ascend` | https://github.com/deepseek-ai/DeepGEMM-Ascend | 3a35326 | 有同名 deep-gemm 1.0.0 sdist | 否（非 DeepGEMM-Ascend） | 是（pip install .） |
 | `cann-ops-transformer` | https://gitcode.com/cann/ops-transformer | 68a67e1 | 否 | 否 | 是（pip install --no-build-isolation .） |
 | `vllm-ascend` | https://github.com/vllm-project/vllm-ascend | 0f63cfa | 有 0.21.0rc1 aarch64 wheel | 否（版本与 pin 不同） | 否（容器已带 dev 构建） |
-| `mega-moe` | https://gitcode.com/jzhoujg/Mega-MoE-TD | 41d4793 | 否 | 否 | 是（editable；950 需实测） |
-| `shmem` | https://gitcode.com/cann/shmem | tag 8.2.RC1 | 否 | 否 | 是（build.sh + wheel） |
+| `mega-moe` | https://gitcode.com/jzhoujg/Mega-MoE-TD | `08873a62feb09f56dd41f5c812aec31375206a58` | 否 | 否 | 是（editable；950 需实测） |
+| `shmem` | https://gitcode.com/cann/shmem | release tag `v1.8.0` = `ed07fa687d1ca30e636b5a86e1e6ceba82d88535` | 否 | 否 | 是（`bash scripts/build.sh -python_extension` + `dist/cann_shmem-*.whl`） |
 | `triton-distributed-ascend` | https://gitcode.com/Ascend/Triton-distributed-ascend | 未固定 | 否 | 否 | 未确定 |
+
+> 过时 pin 说明：`mega-moe` 曾记录 `41d479374004696e21f69f9c72094b1d29941987`，上游已无该对象，现 pin 为 `08873a62feb09f56dd41f5c812aec31375206a58`；`shmem` 曾把 CANN 版本 `8.2.RC1` 当作 release tag 记录，上游没有该 tag，现 pin 为 `v1.8.0`；`mindspeed` 的分支 `master` / `core_r0.8.0` 只是候选，仓库 pin 的是 commit。以上 pin 均可在 `dependencies/manifest.yaml` 中核对，`third_party/sources.yaml` 由该清单生成。
 
 已 vendored，无需下载：`vendored-ascendep`（`operators/vendor/ascendep`，23 文件，commit 24ff84d，`python scripts/vendor_ascendep.py --check` 在 A5 上 exit 0）。
 
@@ -130,7 +132,7 @@
 | `asc-comm-kernels` | `kernels/asc_comm` | `bash kernels/asc_comm/build.sh --soc Ascend950` | cmake + g++ + CANN ASC-COMM | 是（A5 已构建成功，manifest 记录 AIV/CCU `built:false`，设备源缺失） |
 | `l0-native-bridges` | `baselines/l0/transport/native` | `bash baselines/l0/transport/native/build.sh` | g++ | 是（未构建，LINK-001 因此 unsupported） |
 | `cann-ops-transformer` | gitcode 源码 | `pip install --no-build-isolation .` | CANN + ccec | 是 |
-| `shmem` | gitcode 源码 | `bash build.sh` + wheel | CANN | 是 |
+| `shmem` | gitcode 源码 | `bash scripts/build.sh -python_extension` + `pip install --no-build-isolation ./dist/cann_shmem-*.whl` | CANN | 是 |
 | `deep-ep` / `deep-ep-v2` | fork 源码 | `bash build.sh` + `pip install .` | CANN + C++ | 是 |
 | `npu_patch` | MoonEP 源码 | `pip install --no-build-isolation ./npu_patch` | CANN | 是 |
 | `deepgemm-ascend` | DeepGEMM-Ascend | `pip install --no-build-isolation .` | CANN | 是 |
@@ -186,18 +188,18 @@ HCCL 与 HCOMM 均由 CANN 提供：本轮未把它们计入第三方源码，�
 | `jsonschema` | A | TUNA wheel; container already at pin |
 | `l0-native-bridges` | C | in-repo baselines/l0/transport/native/build.sh |
 | `matplotlib` | A | TUNA wheel; optional, not installed |
-| `mega-moe` | C | gitcode Mega-MoE-TD @41d4793; release notes omit 950, confirm with a real run |
+| `mega-moe` | C | gitcode Mega-MoE-TD @08873a62feb09f56dd41f5c812aec31375206a58（旧 pin 41d4793 上游已无该对象）; release notes omit 950, confirm with a real run |
 | `megatron` | C | NVIDIA Megatron-LM @baf94af; PyPI 'megatron-core' is a different distribution |
-| `mindspeed` | C | gitcode MindSpeed @3f2fb37; TUNA 'mindspeed 0.0.1.dev1' is an unrelated stub |
-| `moonep-dedup-runtime` | C | gitcode MoonEP dev_server_dedup @d8495c4; not on TUNA |
-| `moonep-runtime` | C | gitcode MoonEP @b4127ba; not on TUNA |
+| `mindspeed` | C | gitcode MindSpeed @3f2fb3701ea26507b739ee4c8ae5f04aea7fa556（commit pin；分支 master / core_r0.8.0 只是候选）; TUNA 'mindspeed 0.0.1.dev1' is an unrelated stub |
+| `moonep-dedup-runtime` | C | gitcode MoonEP dev_server_dedup @d8495c4，目录 `MoonEP_dev_server_dedup`，环境 `moonep_dedup`; not on TUNA |
+| `moonep-runtime` | C | gitcode MoonEP dev_npu @b4127ba，目录 `MoonEP_dev_npu`，环境 `moonep_npu`; not on TUNA |
 | `mpi` | E | system package manager needs sudo; offline bundle when there is no network |
-| `npu-patch` | C | gitcode MoonEP @b4127ba; not on TUNA |
-| `npu-patch-dedup` | C | gitcode MoonEP dev_server_dedup @d8495c4; not on TUNA |
+| `npu-patch` | C | gitcode MoonEP dev_npu @b4127ba，目录 `MoonEP_dev_npu`，环境 `moonep_npu`; not on TUNA |
+| `npu-patch-dedup` | C | gitcode MoonEP dev_server_dedup @d8495c4，目录 `MoonEP_dev_server_dedup`，环境 `moonep_dedup`; not on TUNA |
 | `numpy` | A | TUNA wheel, but container has 1.26.4 vs pin 2.2.6 |
 | `pandas` | A | TUNA wheel; optional dep, pins differ (3.0.6 vs 2.2.3) |
 | `pyyaml` | A | TUNA wheel; container 6.0.3 vs pin 6.0.4 |
-| `shmem` | C | not on TUNA; gitcode.com/cann/shmem tag 8.2.RC1, needs build.sh |
+| `shmem` | C | not on TUNA; gitcode.com/cann/shmem release tag `v1.8.0` = `ed07fa68…`, needs `scripts/build.sh -python_extension` |
 | `torch` | D | container/CANN stack owns it; TUNA wheel exists but must not replace it |
 | `torch-npu` | D | container owns it; pin post4 vs container post7 |
 | `triton-distributed-ascend` | E | no dist metadata in container, not on TUNA, unpinned |
@@ -232,4 +234,55 @@ HCCL 与 HCOMM 均由 CANN 提供：本轮未把它们计入第三方源码，�
 **依赖可获取 ≠ 算子能运行**：以本次 A5 实测为例，`megamoe_cann` 的依赖（`cann_ops_transformer`）已就绪，运行仍因 `dispatch_quant_out_dtype` 不支持而失败；`mc2_dispatch_cann_v1` 依赖齐备但返回元组 arity 不符。反之 `deepep_cann` 依赖齐备且真机通过。依赖盘点只能回答前者。
 
 现存最大缺口不是平台能力，而是**获取渠道**：29 个算子需要 GitHub/gitcode 源码，而 A5 无法访问外网（只能预置 source-cache 走 `--offline`）；另有 11 个算子的依赖发布说明尚未覆盖 950DT，装完后必须用真机跑一次才能定性；真正的平台阻塞只有 2 个（`dispatch_ffn_combine_sglang`、`dispatch_ffn_combine_vllm_ascend` 仅声明 Atlas A3）。
+
+## 11. 依赖管理治理结论（本轮）
+
+**唯一权威**：`dependencies/manifest.yaml`。`ascend_ep/third_party/sources.yaml` 由它**生成**：
+`python scripts/source_catalog.py --write` 重写，`--check` 在其漂移时 exit 1 并打印字段级 diff。
+`fetch_third_party.py` 走 `source_catalog.build()`（即从清单派生），并额外比对磁盘上的
+`sources.yaml`，不一致时报 `STALE_CATALOG`，不再默默相信任一份。
+
+**唯一 source cache**：`ascend_ep/third_party`（清单 `source_catalog.root`），
+`--source-cache` / `$EP_SOURCE_CACHE` 可整体改到如 `/data/ep-sources`；不再有 `~/.cache/ep-benchmark/deps`
+这个第二份缓存。
+
+```
+联网机器:  python scripts/fetch_third_party.py --fetch
+           -> ascend_ep/third_party/<directory>（一个 commit 一个目录，逐目录校验）
+           -> 整目录拷贝到 A5
+离线机器:  bash scripts/install_deps.sh --offline [--source-cache <dir>]
+           -> python scripts/dependency_plan.py --offline   # 不 clone / 不 fetch / 不 pip download
+           -> python -m scripts.doctor --profile <p>        # 判定属于 doctor
+           -> run_benchmark.py ...
+```
+
+`--offline` 下缺失或 commit 不符的 checkout 会作为 **blocked 依赖**报出，带依赖 id、期望 commit
+和实际 commit；校验失败时不会继续 `pip install` 那棵树。commit 校验比较 `git rev-parse HEAD`
+的完整 40 位；`release_tag` 先在 checkout 内解析 `refs/tags/<tag>^{commit}` 再比较，短 SHA 一律失败。
+
+**MoonEP 目录拆分**（此前两个 commit 共用一个可写目录，`pip install -e` 会指向最后一次 checkout）：
+
+| manifest id | 分支 | commit | 目录 | 环境 | source_id |
+| --- | --- | --- | --- | --- | --- |
+| `npu-patch` | dev_npu | `b4127baa…` | `MoonEP_dev_npu` | `moonep_npu` | `moonep-dev-npu` |
+| `moonep-runtime` | dev_npu | `b4127baa…` | `MoonEP_dev_npu` | `moonep_npu` | `moonep-dev-npu` |
+| `npu-patch-dedup` | dev_server_dedup | `d8495c47…` | `MoonEP_dev_server_dedup` | `moonep_dedup` | `moonep-dev-server-dedup` |
+| `moonep-dedup-runtime` | dev_server_dedup | `d8495c47…` | `MoonEP_dev_server_dedup` | `moonep_dedup` | `moonep-dev-server-dedup` |
+
+**SHMEM：CANN 版本决定 release tag**（`manifest.yaml` → `shmem_compatibility`，证据：
+<https://gitcode.com/cann/shmem/blob/v1.8.0/docs/quickstart.md> §4.3.1「CANN 版本说明」；
+`git ls-remote --tags --refs https://gitcode.com/cann/shmem` 于 2026-11-28 核对）：
+
+| CANN | SHMEM release tag | HDK |
+| --- | --- | --- |
+| 9.1.0+ | `v1.8.0` = `ed07fa68…` | 25.5.6+ |
+| 9.0.0+ | `v1.8.0` | 25.5.1+ |
+| 8.5.0+ | `v1.8.0` | 25.5.1+ |
+| 8.3.RC1+ | `v1.8.0` | 25.2.3+ |
+| 8.2.RC1 | **无**（blocked） | — |
+
+安装器按 `CANN -> tag -> commit -> checkout HEAD` 逐级校验；映射为 `null` 的 CANN（8.2.RC1）与
+映射表里没有的 CANN 都报 **blocked** 并写明该 CANN 版本，绝不回落到最新 tag。构建命令改为上游文档的
+`bash scripts/build.sh`（A2/A3）、`bash scripts/build.sh -soc_type Ascend950`（950）、
+`bash scripts/build.sh -python_extension` 产出 `dist/cann_shmem-*.whl`。
 

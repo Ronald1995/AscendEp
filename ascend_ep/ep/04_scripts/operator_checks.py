@@ -5,8 +5,11 @@ which says nothing about whether the adapter can run or produce a correct tensor
 The contract every operator is held to now has four parts:
 
 1. **registration** -- the adapter is in the registry with an API and a source;
-2. **capability correctness** -- the backend reports exactly the capabilities the
-   registry declares, and requires no more than it claims;
+2. **capability correctness** -- the adapter's *own* declaration is compared with the
+   registry's claim, and each declared capability has to be backed by an entry point
+   the adapter class actually overrides.  The assertion used to compare the registry
+   with itself (``backend.capabilities()`` returned ``spec.capabilities``), which
+   could never catch an over-declaring registry entry;
 3. **native initialisation** -- ``initialize()`` either succeeds or fails with a
    *typed, honest* error (``BenchmarkUnavailable`` with a benchmark status, or a
    missing native module).  A bare ``AttributeError``/``TypeError`` would mean the
@@ -24,7 +27,7 @@ from pathlib import Path
 
 from common.backend import EPBackend
 from common.config import load_configs
-from common.registry import ROOT, registry
+from common.registry import ROOT, capabilities_for, declared_hardware_families, registry
 from common.scheduler import make_plan
 
 #: Statuses a backend may legitimately report when it cannot initialise here.
@@ -84,13 +87,54 @@ def stub_context():
     return StubContext(representative_config())
 
 
+def registry_claim(spec):
+    """Every capability the registry claims for ``spec``, on any hardware.
+
+    For an adapter whose ability does not depend on the silicon this is exactly
+    ``spec.capabilities``.  A hardware-conditional adapter (``mc2_dispatch_cann_v3``:
+    dispatch on both families, combine and the MoE forward on Atlas A3 only) declares
+    the split in ``capabilities_by_hardware``, so its *code* covers the union of the
+    per-family sets while the baseline list is what every family provides.  Comparing
+    against the union keeps one declaration per adapter and still catches a claim the
+    code cannot back.
+
+    The per-hardware answer for a running adapter is
+    :meth:`common.backend.EPBackend.capabilities_for_hardware`.
+    """
+    claim = set(spec.capabilities)
+    for family in declared_hardware_families(spec):
+        claim |= set(capabilities_for(spec, family))
+    return claim
+
+
 def check_capabilities(operator_id):
-    """Parts 1 and 2 of the operator contract."""
+    """Parts 1 and 2 of the operator contract.
+
+    The capability assertion is the whole point of the refactor: it compares the
+    registry's claim with what the adapter class *implements*, so it fails for an
+    over-declaring registry entry (the adapter has no entry point for it) and for an
+    adapter that under-declares.  ``implemented_capabilities()`` raises
+    :class:`common.backend.CapabilityContractError` when a declared capability has no
+    overridden entry point, so a wrong declaration is reported, not trimmed.
+    """
     spec = registry()[operator_id]
     assert spec.api and spec.source.startswith("https://")
     backend = spec.create()
     assert isinstance(backend, EPBackend)
-    assert backend.capabilities() == spec.capabilities
+    implemented = set(backend.implemented_capabilities())
+    claim = registry_claim(spec)
+    assert implemented == claim, (
+        f"{operator_id}: the registry claims {sorted(claim)} but "
+        f"{type(backend).__name__} implements {sorted(implemented)} "
+        f"(claimed without an entry point: {sorted(claim - implemented)}; "
+        f"implemented without a claim: {sorted(implemented - claim)})")
+    assert set(spec.capabilities) <= implemented, (
+        f"{operator_id}: baseline capabilities {sorted(set(spec.capabilities) - implemented)} "
+        f"are not implemented by {type(backend).__name__}")
+    assert backend.capabilities() == backend.implemented_capabilities(), (
+        f"{operator_id}: capabilities() must report the adapter's implementation "
+        f"({sorted(backend.implemented_capabilities())}), not echo the registry spec "
+        f"({sorted(backend.declared_capabilities())})")
     assert spec.capabilities or spec.reason
     return spec
 

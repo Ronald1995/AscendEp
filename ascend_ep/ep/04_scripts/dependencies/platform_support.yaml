@@ -47,7 +47,7 @@ dependencies:
         project and must not be substituted.
   mega-moe:
     upstream: https://gitcode.com/jzhoujg/Mega-MoE-TD
-    commit: 41d479374004696e21f69f9c72094b1d29941987
+    commit: 08873a62feb09f56dd41f5c812aec31375206a58
     Ascend950:
       status: undocumented
       validation_required: true
@@ -55,7 +55,7 @@ dependencies:
         `megamoe_td` also needs triton-distributed-ascend, whose version is not
         pinned yet; prepare both and record what actually happens.
   moonep-runtime:
-    upstream: https://gitcode.com/Ascend/MoonEP/tree/dev_npu
+    upstream: https://gitcode.com/Ascend/MoonEP.git
     commit: b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f
     Ascend950:
       status: undocumented

@@ -15,6 +15,11 @@ Buckets (delivery vocabulary)
                           device generation; running it elsewhere will not help
     ``BLOCKED_ENVIRONMENT`` the platform can, but the environment could not be
                           prepared (device unreachable, runtime error, licence)
+    ``BLOCKED_TOPOLOGY``  the point is legal for the adapter but the declared
+                          rank-to-server layout cannot carry it (e.g. server dedup
+                          needs whole eight-rank boards).  It is a blocker: never a
+                          pass, never a plain failure, and not fixed by retrying on
+                          the same layout.
     ``BUILD_FAILED``      a kernel/extension build was attempted and failed
     ``SKIPPED_BY_USER``   excluded by the request, not by the environment
     ``UNKNOWN``           not classifiable; treated as "not passed" everywhere
@@ -25,38 +30,19 @@ BLOCKED_DEPENDENCY = "BLOCKED_DEPENDENCY"
 BLOCKED_HARDWARE = "BLOCKED_HARDWARE"
 BLOCKED_PLATFORM = "BLOCKED_PLATFORM"
 BLOCKED_ENVIRONMENT = "BLOCKED_ENVIRONMENT"
+BLOCKED_TOPOLOGY = "BLOCKED_TOPOLOGY"
 BUILD_FAILED = "BUILD_FAILED"
 SKIPPED_BY_USER = "SKIPPED_BY_USER"
 UNKNOWN = "UNKNOWN"
 
 BUCKETS = (PASSED, FAILED, BLOCKED_DEPENDENCY, BLOCKED_HARDWARE, BLOCKED_PLATFORM,
-           BLOCKED_ENVIRONMENT, BUILD_FAILED, SKIPPED_BY_USER, UNKNOWN)
+           BLOCKED_ENVIRONMENT, BLOCKED_TOPOLOGY, BUILD_FAILED, SKIPPED_BY_USER, UNKNOWN)
 
 #: Buckets that are a delivery result ("the task was attempted").
 ATTEMPTED = (PASSED, FAILED)
 #: Buckets that mean "the point could not be run here, for a recorded reason".
 BLOCKED = (BLOCKED_DEPENDENCY, BLOCKED_HARDWARE, BLOCKED_PLATFORM,
-           BLOCKED_ENVIRONMENT, BUILD_FAILED, UNKNOWN)
-
-#: Raw statuses and the bucket they map to when no stronger evidence exists.
-_STATUS_BUCKET = {
-    "passed": PASSED,
-    "correctness_failed": FAILED,
-    "runtime_failed": FAILED,
-    "timeout": FAILED,
-    "oom": FAILED,
-    "unverified": FAILED,
-    "dependency_missing": BLOCKED_DEPENDENCY,
-    "not_implemented": BLOCKED_DEPENDENCY,
-    "build_failed": BUILD_FAILED,
-    "environment_unavailable": BLOCKED_ENVIRONMENT,
-    "blocked_topology": BLOCKED_ENVIRONMENT,
-    "unsupported": BLOCKED_PLATFORM,
-    "not_applicable": BLOCKED_PLATFORM,
-    "skipped_by_user": SKIPPED_BY_USER,
-    "missing": UNKNOWN,
-    "not_run": UNKNOWN,
-}
+           BLOCKED_ENVIRONMENT, BLOCKED_TOPOLOGY, BUILD_FAILED, UNKNOWN)
 
 #: Raw statuses and the bucket they map to when no stronger evidence exists.
 _STATUS_BUCKET = {
@@ -74,7 +60,9 @@ _STATUS_BUCKET = {
     "not_implemented": BLOCKED_DEPENDENCY,
     "build_failed": BUILD_FAILED,
     "environment_unavailable": BLOCKED_ENVIRONMENT,
-    "blocked_topology": BLOCKED_ENVIRONMENT,
+    # The declared rank-to-server map cannot carry the point.  The hardware may be
+    # perfectly healthy, so this is neither environment nor platform.
+    "blocked_topology": BLOCKED_TOPOLOGY,
     # The adapter declares the capability absent, or the built artifact targets
     # other silicon: running it here again cannot help.
     "unsupported": BLOCKED_PLATFORM,

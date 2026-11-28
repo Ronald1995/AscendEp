@@ -1,8 +1,8 @@
 # Autonomous benchmark workflow
 
-The skill (`SKILL.md`) interprets an instruction; `scripts/benchmark_workflow.py` executes
-it. This document records the architecture, the change it made to the previous procedure and
-two recorded runs.
+The skill (`.agents/skills/ascend-ep-benchmark/SKILL.md`, at the repository root)
+interprets an instruction; `scripts/benchmark_workflow.py` executes it. This document records
+the architecture, the change it made to the previous procedure and two recorded runs.
 
 ## 1. Before and after
 
@@ -11,7 +11,7 @@ two recorded runs.
 ```
 human
   |
-  +-- reads SKILL.md (ten steps, ten commands)
+  +-- reads SKILL.md (steps, commands)
   +-- decides which profile, which plan, which EP size
   +-- runs doctor -> install_deps -> capabilities -> build -> plan -> run
   |          -> validate -> profile -> analyze -> report, by hand
@@ -75,8 +75,8 @@ and gates; it contains no scheduler, runner, timer, case catalog or metric defin
 |---|---|---|
 | `run_benchmark.py` | `capabilities --plan ... --runtime --json` now actually probes (it returned before the probe); `--ep-size` accepts a list; `profile` accepts `--ep-size`, `--operators`, `--task-ids` | the workflow needs a runtime verdict, a multi-EP plan and a precise profiling selection |
 | `common/controller.py` | `profile_selected(task, args)` | profiling a 20k-task matrix is never the goal |
-| `SKILL.md` | rewritten as an agent contract (trigger, interpretation, defaults, phases, safety, recovery, delivery) | it was a manual operating procedure |
-| `references/*.md` | seven policy documents | keep SKILL.md short while stating the rules precisely |
+| `SKILL.md` | rewritten as an agent contract (trigger, interpretation, defaults, phases, safety, recovery, delivery); later moved to the repository root as `.agents/skills/ascend-ep-benchmark/SKILL.md` so an agent discovers it from anywhere in the repository | it was a manual operating procedure, and a skill buried in `04_scripts/` was invisible to repository-wide discovery |
+| `references/*.md` | seven policy documents | keep the skill short while stating the rules precisely |
 
 Nothing in `common/plan.py`, `common/scheduler.py`, `common/runner.py`, `common/timer.py`,
 `analysis/` or `reporting/` changed for this feature.

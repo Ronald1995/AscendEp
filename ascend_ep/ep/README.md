@@ -38,7 +38,7 @@
 
 - [脚本目录、配置和入口](04_scripts/README.md)
 - [36 个算子接入矩阵](04_scripts/operators/README.md)
-- [Agent Benchmark Skill](04_scripts/SKILL.md)
+- [Agent Benchmark Skill](../../.agents/skills/ascend-ep-benchmark/SKILL.md) — 仓库根目录的 Agent Skill 入口（`.agents/skills/ascend-ep-benchmark/SKILL.md`）。
 
 ## 05 测试结果
 

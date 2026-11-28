@@ -2,6 +2,16 @@ schema_version: 2
 maintained_by: scripts/doctor.py (probes) + scripts/install_deps.sh (installs, via scripts/dependency_plan.py)
   + common/registry.py (operator -> environment)
 matrix_owner: common/registry.py (operator ids must stay in sync)
+# The source catalogue.  `third_party/sources.yaml` is GENERATED from this manifest by
+# `python scripts/source_catalog.py --write`, and `--check` fails when the checked-in copy
+# drifts.  There is exactly one checkout cache: fetch_third_party.py writes here,
+# dependency_plan.py reads here, and install_deps.sh executes that plan.  $EP_SOURCE_CACHE
+# (or --source-cache) overrides the directory for an air-gapped host.
+source_catalog:
+  root: third_party        # relative to the repository package dir (ascend_ep/)
+  artifacts: packages/native
+  wheelhouse: packages/wheelhouse
+  generated: third_party/sources.yaml
 vocabulary:
   check_status:
   - pass
@@ -487,10 +497,46 @@ compatibility:
     blocks every npu capability group.
   - A triple that matches no row is skip, never pass.
   shmem_tags:
-    note: The SHMEM pin is a release tag, resolved to a commit at install time and recorded as evidence.
-      A CANN row without a tag is not installable.
-    8.2.RC1: 8.2.RC1
-    8.3.RC1: 8.3.RC1
+    note: >-
+      Removed on purpose.  This map used to list CANN releases (8.2.RC1, 8.3.RC1) as if they
+      were SHMEM release tags; upstream has no such tags, so the pin resolved to nothing.
+      The authoritative CANN -> SHMEM Release Tag map is the top-level `shmem_compatibility`
+      block below, keyed by the real tags (v1.8.0 = ed07fa68).  A CANN release that maps to
+      null there has no supported SHMEM release and must be reported blocked, never resolved
+      to the newest tag.
+    authority: shmem_compatibility
+
+# ---------------------------------------------------------------------------
+# SHMEM upstream Release Tag -> the CANN releases that tag is documented for.
+#
+# Evidence (fetched 2026-11-28):
+#   * `git ls-remote --tags --refs https://gitcode.com/cann/shmem` lists v1.0.0 ... v1.8.0;
+#     the newest is v1.8.0 = ed07fa687d1ca30e636b5a86e1e6ceba82d88535.  No tag is named
+#     after a CANN release (there is no 8.2.RC1 and no 8.3.RC1 tag).
+#   * https://gitcode.com/cann/shmem/blob/v1.8.0/docs/quickstart.md section 4.3.1
+#     ("CANN 版本说明") documents v1.8.0 for CANN 9.1.0+/HDK 25.5.6+, 9.0.0+/HDK 25.5.1+,
+#     8.5.0+/HDK 25.5.1+ and 8.3.RC1+/HDK 25.2.3+.  So the floor is CANN 8.3.RC1.
+#
+# `by_cann` is the map the installer reads: current CANN -> release tag -> commit -> the
+# checkout HEAD.  A CANN release with a null tag has NO supported SHMEM release; the
+# installer reports the dependency blocked with that CANN version and never falls forward
+# to the newest tag.
+# ---------------------------------------------------------------------------
+shmem_compatibility:
+  tags:
+    v1.8.0:
+      commit: ed07fa687d1ca30e636b5a86e1e6ceba82d88535
+      cann_min: 8.3.RC1
+      cann: [8.3.RC1, 8.5.0, 9.0.0, 9.1.0]
+      hdk_min: 25.2.3
+      channels: {MTE: true, RDMA: true, SDMA: {A2: true, A3: true, Ascend950: "CMO only"}, UDMA: {Ascend950: true}}
+      evidence: https://gitcode.com/cann/shmem/blob/v1.8.0/docs/quickstart.md (§4.3.1 CANN 版本说明)
+  by_cann:
+    8.2.RC1: null      # no released SHMEM tag documents CANN 8.2.RC1 (v1.8.0 needs >= 8.3.RC1)
+    8.3.RC1: v1.8.0
+    8.5.0: v1.8.0
+    9.0.0: v1.8.0
+    9.1.0: v1.8.0
 dependencies:
 - id: python
   category: A
@@ -1067,6 +1113,7 @@ dependencies:
       stack; this repository verifies the observed versions and never installs or upgrades them'
   provisioned_by: container
 - id: cann-ops-transformer
+  source_id: cann-ops-transformer
   category: B
   kind: native_build
   version: 68a67e1
@@ -1352,6 +1399,7 @@ dependencies:
       stack; this repository verifies the observed versions and never installs or upgrades them'
   provisioned_by: container
 - id: shmem
+  source_id: shmem
   category: C
   kind: native_build
   version: v1.8.0
@@ -1359,7 +1407,11 @@ dependencies:
   - l0_transport
   - l0_overlap
   source_url: https://gitcode.com/cann/shmem
-  commit: null
+  # Resolved from the release tag v1.8.0; `git ls-remote --tags --refs
+  # https://gitcode.com/cann/shmem` returns exactly this object id for refs/tags/v1.8.0
+  # (checked 2026-11-28).  The tag is a name, the commit is what the run depends on.
+  commit: ed07fa687d1ca30e636b5a86e1e6ceba82d88535
+  commit_source: release_tag
   license: CANN Open Software License Agreement v2.0
   optional: false
   installable: true
@@ -1368,8 +1420,8 @@ dependencies:
   install:
   - git clone https://gitcode.com/cann/shmem <source-cache>/shmem
   - git -C <source-cache>/shmem checkout ed07fa687d1ca30e636b5a86e1e6ceba82d88535
-  - bash build.sh
-  - pip install --no-build-isolation ./build/*.whl
+  - bash scripts/build.sh -python_extension
+  - pip install --no-build-isolation ./dist/cann_shmem-*.whl
   check:
     type: python_module
     module: shmem
@@ -1386,21 +1438,32 @@ dependencies:
   - Ascend910_93
   - Ascend950
   supported_cann:
-  - 8.2.RC1
   - 8.3.RC1
-  notes: 'commit is null on purpose: this repository has not recorded a SHMEM revision, and inventing
-    one would be worse than asking for the release tag that matches the CANN row.  The build needs the
-    CANN toolkit plus a C++17 compiler, and the runtime needs a bootstrap/rendezvous configuration that
-    baselines/l0/shmem/runtime.py reads from the config.'
+  - 8.5.0
+  - 9.0.0
+  - 9.1.0
+  notes: 'Release-tag pinned to v1.8.0 and resolved to commit ed07fa68 (see shmem_compatibility, which
+    also records the CANN releases the tag is documented for).  Build commands are upstream''s
+    docs/quickstart.md: `bash scripts/build.sh` on A2/A3, `bash scripts/build.sh -soc_type Ascend950`
+    on Ascend950, and `bash scripts/build.sh -python_extension` to produce dist/cann_shmem-*.whl for
+    the Python binding (the wheel needs torch-npu, so install the CANN/torch_npu stack first).  At
+    install time the plan resolves installed CANN -> release tag -> commit -> checkout HEAD, and
+    reports the dependency blocked when the CANN release maps to no tag (8.2.RC1 has no supported
+    SHMEM release: v1.8.0 needs >= 8.3.RC1).  The build needs the CANN toolkit plus a C++17 compiler,
+    and the runtime needs a bootstrap/rendezvous configuration that baselines/l0/shmem/runtime.py
+    reads from the config.'
   ownership: external
   environment: base
   modules:
   - shmem
   pin:
     kind: release_tag
-    value: 8.2.RC1
-    resolve: git ls-remote --tags --refs <url> <tag>
-    verify: python -c 'import shmem; print(shmem.__file__)'
+    value: v1.8.0
+    resolve: git ls-remote --tags --refs <url> v1.8.0
+    verify: git -C <source-cache>/shmem rev-parse HEAD
+  # The release tag a CANN release is documented for lives in shmem_compatibility.by_cann; the
+  # installer must resolve it (never assume the newest tag) and compare the commit it names.
+  cann_tag_source: shmem_compatibility
   conflicts: []
   install_spec:
     mode: source
@@ -1410,14 +1473,16 @@ dependencies:
       submodules: false
       pin:
         kind: release_tag
-        value: 8.2.RC1
+        value: v1.8.0
+        commit: ed07fa687d1ca30e636b5a86e1e6ceba82d88535
     steps:
-    - run: bash build.sh
-    - run: pip install --no-build-isolation ./build/*.whl
+    - run: bash scripts/build.sh -python_extension
+    - run: pip install --no-build-isolation ./dist/cann_shmem-*.whl
     verify:
     - python -c "import shmem; print(shmem.__file__)"
     - python -c "import ctypes.util; assert ctypes.util.find_library('shmem')"
 - id: npu-patch
+  source_id: moonep-dev-npu
   category: C
   kind: native_build
   version: b4127ba
@@ -1431,9 +1496,11 @@ dependencies:
   installable: true
   install_reason: null
   manual_step: null
+  # <source-cache>/MoonEP_dev_npu, not <source-cache>/MoonEP: the dev_server_dedup branch is a
+  # different commit and needs its own mutable directory (see npu-patch-dedup).
   install:
-  - git clone https://gitcode.com/Ascend/MoonEP <source-cache>/MoonEP
-  - git -C <source-cache>/MoonEP checkout b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f
+  - git clone https://gitcode.com/Ascend/MoonEP <source-cache>/MoonEP_dev_npu
+  - git -C <source-cache>/MoonEP_dev_npu checkout b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f
   - pip install --no-build-isolation ./npu_patch
   check:
     type: python_module
@@ -1452,7 +1519,11 @@ dependencies:
   - 8.2.RC1
   - 8.3.RC1
   notes: 'AOT-compiles Ascend C kernels on the target, so it needs ccec and a CANN release that matches
-    torch_npu.  The MoonEP branches are separate: dev_npu is pinned at b4127ba, dev_server_dedup at d8495c4.'
+    torch_npu.  The MoonEP branches are separate revisions of one repository and never share a mutable
+    directory: dev_npu (b4127ba) is checked out in <source-cache>/MoonEP_dev_npu for environment
+    moonep_npu, dev_server_dedup (d8495c4) in <source-cache>/MoonEP_dev_server_dedup for environment
+    moonep_dedup.  One directory for both would make `pip install -e` follow whichever `git checkout`
+    ran last.'
   ownership: external
   environment: moonep_npu
   modules:
@@ -1467,7 +1538,7 @@ dependencies:
     mode: source
     source:
       url: https://gitcode.com/Ascend/MoonEP
-      directory: MoonEP
+      directory: MoonEP_dev_npu
       submodules: false
       pin:
         kind: commit
@@ -1502,10 +1573,13 @@ dependencies:
   supported_cann:
   - 8.2.RC1
   - 8.3.RC1
-  notes: The dev_server_dedup branch of the same MoonEP repository. It installs the same `npu_patch` module
-    name as the dev_npu branch, so it lives in its own environment and never shadows the planner family.
+  notes: The dev_server_dedup branch of the same MoonEP repository, checked out in its own directory
+    <source-cache>/MoonEP_dev_server_dedup because it is a different commit from dev_npu (b4127ba).
+    It installs the same `npu_patch` module name as the dev_npu branch, so it lives in its own
+    environment and never shadows the planner family.
   manual_step_owner: null
   id: npu-patch-dedup
+  source_id: moonep-dev-server-dedup
   ownership: external
   environment: moonep_dedup
   modules:
@@ -1520,7 +1594,7 @@ dependencies:
     mode: source
     source:
       url: https://gitcode.com/Ascend/MoonEP
-      directory: MoonEP
+      directory: MoonEP_dev_server_dedup
       submodules: false
       pin:
         kind: commit
@@ -1532,10 +1606,11 @@ dependencies:
   required_by:
   - operator:moonep_server_dedup
   install:
-  - git clone https://gitcode.com/Ascend/MoonEP <source-cache>/MoonEP
-  - git -C <source-cache>/MoonEP checkout d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d
+  - git clone https://gitcode.com/Ascend/MoonEP <source-cache>/MoonEP_dev_server_dedup
+  - git -C <source-cache>/MoonEP_dev_server_dedup checkout d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d
   - pip install --no-build-isolation ./npu_patch
 - id: deep-ep
+  source_id: deep-ep
   category: C
   kind: native_build
   version: 83252a5
@@ -1603,6 +1678,7 @@ dependencies:
     verify:
     - python -c "import deep_ep; print(deep_ep.__file__)"
 - id: deep-ep-v2
+  source_id: deep-ep-v2
   category: C
   kind: native_build
   version: 69090a1
@@ -1662,14 +1738,18 @@ dependencies:
     verify:
     - python -c "import deep_ep; print(deep_ep.__file__)"
 - id: deep-ep-experimental
+  source_id: deep-ep
   category: C
   kind: python_import
-  version: 24ff84d
+  version: 83252a5
   required_by:
   - operator:ep_gmm_fused_lueelu
   - operator:megamoe_lueelu
-  source_url: https://github.com/penn513/ascendep
-  commit: 24ff84d3ab8c01e1e2071802465173e624e1f89d
+  source_url: https://github.com/lueelu/DeepEP
+  # Same checkout and same commit as deep-ep: this dependency installs two subdirectories of it,
+  # it is not a second source.  (The old commit here, 24ff84d3, was the vendored ascendep tree --
+  # a copy/paste from `vendored-ascendep`, and wrong: see the notes.)
+  commit: 83252a54d2363734a706a7dd8368bebc3094af5a
   license: Not declared upstream (ascendep research checkout)
   optional: false
   installable: true
@@ -1723,6 +1803,7 @@ dependencies:
     - experiments/ep_gmm_fused/python
     - experiments/megamoe/python
 - id: moonep-runtime
+  source_id: moonep-dev-npu
   category: C
   kind: python_import
   version: b4127ba
@@ -1736,8 +1817,8 @@ dependencies:
   install_reason: null
   manual_step: null
   install:
-  - git clone https://gitcode.com/Ascend/MoonEP <source-cache>/MoonEP
-  - git -C <source-cache>/MoonEP checkout b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f
+  - git clone https://gitcode.com/Ascend/MoonEP <source-cache>/MoonEP_dev_npu
+  - git -C <source-cache>/MoonEP_dev_npu checkout b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f
   - pip install --no-build-isolation -e .
   check:
     type: python_module
@@ -1751,8 +1832,10 @@ dependencies:
   - Ascend910_93
   supported_cann:
   - 8.2.RC1
-  notes: 'One checkout serves one branch: dev_npu (b4127ba) for the planner and the UDMA buffer, dev_server_dedup
-    (d8495c4) for the dedup buffer.'
+  notes: 'One checkout serves one branch: dev_npu (b4127ba) is checked out in
+    <source-cache>/MoonEP_dev_npu for the planner and the UDMA buffer, dev_server_dedup (d8495c4) in
+    <source-cache>/MoonEP_dev_server_dedup for the dedup buffer.  They are two commits of one
+    repository, so they must never share a mutable directory.'
   ownership: external
   environment: moonep_npu
   modules:
@@ -1767,7 +1850,7 @@ dependencies:
     mode: source
     source:
       url: https://gitcode.com/Ascend/MoonEP
-      directory: MoonEP
+      directory: MoonEP_dev_npu
       submodules: false
       pin:
         kind: commit
@@ -1799,10 +1882,13 @@ dependencies:
   supported_cann:
   - 8.2.RC1
   - 8.3.RC1
-  notes: 'One checkout serves one branch: dev_server_dedup (d8495c4) for the dedup buffer, dev_npu (b4127ba)
-    for the planner. They install the same module name.'
+  notes: 'One checkout serves one branch: dev_server_dedup (d8495c4) is checked out in
+    <source-cache>/MoonEP_dev_server_dedup for the dedup buffer, dev_npu (b4127ba) in
+    <source-cache>/MoonEP_dev_npu for the planner.  They install the same module name from two
+    different commits, so they cannot share a directory or an interpreter.'
   manual_step_owner: null
   id: moonep-dedup-runtime
+  source_id: moonep-dev-server-dedup
   ownership: external
   environment: moonep_dedup
   modules:
@@ -1817,7 +1903,7 @@ dependencies:
     mode: source
     source:
       url: https://gitcode.com/Ascend/MoonEP
-      directory: MoonEP
+      directory: MoonEP_dev_server_dedup
       submodules: false
       pin:
         kind: commit
@@ -1829,10 +1915,11 @@ dependencies:
   required_by:
   - operator:moonep_server_dedup
   install:
-  - git clone https://gitcode.com/Ascend/MoonEP <source-cache>/MoonEP
-  - git -C <source-cache>/MoonEP checkout d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d
+  - git clone https://gitcode.com/Ascend/MoonEP <source-cache>/MoonEP_dev_server_dedup
+  - git -C <source-cache>/MoonEP_dev_server_dedup checkout d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d
   - pip install --no-build-isolation -e .
 - id: fsdp-turbo
+  source_id: fsdp-turbo
   category: C
   kind: python_import
   version: 474a39a
@@ -1896,6 +1983,7 @@ dependencies:
     verify:
     - python -c "import fsdp_turbo; print(fsdp_turbo.__file__)"
 - id: mega-moe
+  source_id: mega-moe-td
   category: C
   kind: python_import
   version: 08873a6
@@ -2052,6 +2140,7 @@ dependencies:
     the pin is part of the measurement.
   manual_step_owner: null
   id: megatron
+  source_id: megatron-lm
   ownership: external
   environment: base
   modules:
@@ -2106,10 +2195,15 @@ dependencies:
   supported_cann:
   - 8.2.RC1
   - 8.3.RC1
-  notes: The commit is the one operators/hierarchical_alltoallv_mindspeed records; MindSpeed core_r0.8.0
-    pairs with the pinned Megatron revision.
+  notes: 'The pin is a commit (3f2fb370), because a branch is not a version: `master` and the release
+    branch `core_r0.8.0` are candidates that move, and they are recorded here as alternatives only --
+    changing which revision an operator runs is a version decision, not an install detail.  The commit
+    is the one operators/hierarchical_alltoallv_mindspeed records; MindSpeed core_r0.8.0 pairs with the
+    pinned Megatron revision.  Upstream no longer contains the earlier pin c68e201, which is why the
+    candidate branches exist at all.'
   manual_step_owner: null
   id: mindspeed
+  source_id: mindspeed
   ownership: external
   environment: base
   modules:
@@ -2166,6 +2260,7 @@ dependencies:
     so the build needs the CANN toolkit plus ccec.
   manual_step_owner: null
   id: deepgemm-ascend
+  source_id: deepgemm-ascend
   ownership: external
   environment: base
   modules:
@@ -2220,6 +2315,7 @@ dependencies:
   notes: Provides the fused dispatch/FFN/combine entry point used by dispatch_ffn_combine_vllm_ascend.
   manual_step_owner: null
   id: vllm-ascend
+  source_id: vllm-ascend
   ownership: external
   environment: base
   modules:
@@ -2312,6 +2408,7 @@ dependencies:
     verify:
     - echo 'manual step required; see manual_step'
 - id: l0-native-bridges
+  source_id: l0-native-bridges
   category: C
   kind: native_build
   version: in-repo
@@ -2762,6 +2859,7 @@ dependencies:
     verify:
     - echo 'manual step required; see manual_step'
 - id: triton-distributed-ascend
+  source_id: triton-distributed-ascend
   category: C
   kind: native_build
   version: unpinned
@@ -2791,6 +2889,16 @@ dependencies:
   install_spec:
     mode: manual
     manual: deployment-provided; see manual_step
+    # No pin kind: the catalogue still records the intended checkout directory so the
+    # unpinned state is visible (`fetch_third_party.py --check` reports UNPINNED rather than
+    # pretending the source is present).
+    source:
+      url: https://gitcode.com/Ascend/Triton-distributed-ascend
+      directory: Triton-distributed-ascend
+      submodules: false
+      pin:
+        kind: none
+        value: null
     verify:
     - python -c "import triton_dist; print(triton_dist.__file__)"
   install:

@@ -4,6 +4,16 @@ from operators.expanded_deepep import ExpandedDeepEPBackend
 
 
 class AscendV2Backend(ExpandedDeepEPBackend):
+    """The Ascend DeepEP V2 elastic-buffer path.
+
+    Entry points: ``moe_forward`` (one dispatch/combine round trip around the
+    reference experts), and the inherited ``dispatch``/``combine`` plus the
+    ``issue_dispatch``/``issue_combine`` submit-only pair.
+    """
+
+    CAPABILITIES = ("moe_forward", "dispatch", "combine", "cached_dispatch",
+                    "async_dispatch", "async_combine")
+
     def initialize(self, context):
         EPBackend.initialize(self, context)
         self.layer = None

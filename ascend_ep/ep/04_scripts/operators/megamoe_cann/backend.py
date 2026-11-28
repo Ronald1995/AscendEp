@@ -3,6 +3,14 @@ from common.backend import BenchmarkUnavailable, EPBackend
 
 
 class CANNMegaMoEBackend(EPBackend):
+    """The CANN ``mega_moe`` A16W16 kernel on a symmetric buffer.
+
+    Entry point: ``moe_forward`` -- dispatch, both grouped matmuls and combine are
+    one native call, and the adapter exposes no separate communication path.
+    """
+
+    CAPABILITIES = ("moe_forward",)
+
     def initialize(self, context):
         super().initialize(context)
         from cann_ops_transformer.ops import get_symm_buffer_for_mega_moe, mega_moe

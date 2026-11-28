@@ -84,14 +84,22 @@ cd hccl && bash build.sh      # flags: docs/zh/build/build.md in that repository
 
 ```sh
 git clone <this repository>
-cd infra/ascend_ep/ep/04_scripts
+cd ascend_ep/ep/04_scripts
 python -m venv .venv && . .venv/bin/activate     # or use the host's python
-python -m pip install -e '.[test,charts]'        # the framework itself
+python -m pip install -e '.[test,charts]'        # the framework itself (editable)
 ```
 
 The framework install is separate from the dependency install: `pip install -e .` gives you
-`run_benchmark.py`, `common/`, `operators/`, `baselines/`, and the vendored adapter tree.
-Nothing else is required to run the CPU smoke path.
+the `ep-benchmark` console script (`run_benchmark.py main`), `common/`, `operators/`,
+`baselines/`, and the vendored adapter tree. Nothing else is required to run the CPU smoke
+path.
+
+**Source tree is the supported runtime.** Every resource the suite reads (`configs/`,
+`dependencies/`, `operators/`, `schemas/`, `references/`, `docs/`) is resolved relative to
+`common/registry.py::ROOT`, which is this directory. An editable install therefore works; a
+**non-editable wheel is not a supported runtime**, because it would install the code under
+`site-packages` without those directories. Build a wheel only for inspection, never as the
+deployment artifact.
 
 ## 2. Look before you install
 
@@ -127,17 +135,24 @@ python -m pip download -d /data/ep-wheels -r dependencies/python/base.txt \
 The installer refuses to fall back to PyPI for `torch_npu`: a silent substitution would
 change the measurement.
 
-**Sources.** Source builds are cloned once into `$EP_SOURCE_CACHE`
-(default `~/.cache/ep-benchmark/deps`) and reused afterwards. For an air-gapped host, copy
-that directory (or clone the repos there yourself) and pass `--offline`:
+**Sources.** Source builds live in **one** source cache — the repository's own
+`ascend_ep/third_party/` — which is the directory `fetch_third_party.py` populates and
+`dependency_plan.py` reads. `--source-cache` / `$EP_SOURCE_CACHE` overrides it, and both
+tools then use the same override, so a tree prepared on a networked machine is directly
+usable as the offline payload:
 
 ```sh
-export EP_SOURCE_CACHE=/data/ep-sources
-ls $EP_SOURCE_CACHE      # DeepEP/ MoonEP/ ops-transformer/ shmem/ Megatron-LM/ ...
+python scripts/fetch_third_party.py --fetch          # on a host with network
+# copy ascend_ep/third_party/ to the air-gapped host, then:
+export EP_SOURCE_CACHE=/data/ep-sources              # optional override, both tools honour it
+ls $EP_SOURCE_CACHE      # MoonEP_dev_npu/ MoonEP_dev_server_dedup/ DeepEP/ ops-transformer/ shmem/ …
 ```
 
 `--offline` never runs `git fetch` or `git clone`: a missing or drifted checkout becomes a
-`BLOCKED` line naming the expected commit.
+`BLOCKED` line naming the dependency, the expected commit and the commit actually found.
+Two dependencies that pin *different* commits never share a checkout directory
+(`MoonEP_dev_npu` vs `MoonEP_dev_server_dedup`), and every checkout is compared by its full
+40-hex commit id — a release tag is resolved to a commit first.
 
 ## 4. Install the declared dependencies
 

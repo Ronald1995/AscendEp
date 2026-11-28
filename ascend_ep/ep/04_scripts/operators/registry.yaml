@@ -431,10 +431,7 @@
       "commit": "68a67e130417593f37ea3cece1ebfb4be366b95f",
       "api": "MoeDistributeBuffer / context-based aclnnMoeDistributeDispatchV5 and CombineV5",
       "capabilities": [
-        "dispatch",
-        "combine",
-        "moe_forward",
-        "quantized_dispatch"
+        "dispatch"
       ],
       "dependencies": [
         "cann_ops_transformer context Torch extension",
@@ -453,8 +450,8 @@
         "equal_tokens": true,
         "contiguous_placement": true,
         "hardware": [
-          "Ascend 950DT dispatch",
-          "Atlas A3 dispatch/combine"
+          "Ascend 950DT：仅 dispatch（V5 dispatch）+ 量化 dispatch",
+          "Atlas A3 (ascend910_93)：dispatch、combine 与完整 MoE forward；INT8 route-label 路径仅 950DT"
         ],
         "hidden_size_range": [
           1024,
@@ -467,6 +464,17 @@
         "num_experts_range": [
           2,
           2048
+        ]
+      },
+      "capabilities_by_hardware": {
+        "Ascend950": [
+          "dispatch",
+          "quantized_dispatch"
+        ],
+        "Ascend910_93": [
+          "dispatch",
+          "combine",
+          "moe_forward"
         ]
       }
     },
@@ -565,7 +573,19 @@
           128,
           256
         ],
-        "numeric_contract": "mxfp8_activations_and_weights"
+        "numeric_contract": {
+          "activation_dtype": "mxfp8_e4m3",
+          "weight_dtype": "mxfp8_e4m3",
+          "accumulation_dtype": null,
+          "output_dtype": "bfloat16",
+          "quantization": "blockwise",
+          "block_size": 32,
+          "scale_format": "e8m0",
+          "shared_expert": false,
+          "reference": "fp32_dequantized_gmm",
+          "path_class": "mxfp8",
+          "evidence": "operators/alltoallv_quant_gmm_cann/backend.py: npu_dynamic_mx_quant(block_size=32, dst_type=float8_e4m3fn, scale=float8_e8m0fnu), gmm output dtype = hidden_states.dtype"
+        }
       }
     },
     "mc2_fsdpturbo": {
@@ -1015,7 +1035,20 @@
         "min_tokens": 1,
         "equal_tokens": true,
         "contiguous_placement": true,
-        "numeric_contract": "mxfp8_activations_mxfp4_weights_no_shared_expert"
+        "numeric_contract": {
+          "activation_dtype": "mxfp8_e4m3",
+          "weight_dtype": "mxfp4_e2m1",
+          "accumulation_dtype": null,
+          "output_dtype": "bfloat16",
+          "quantization": "blockwise",
+          "block_size": 32,
+          "scale_format": "e8m0",
+          "shared_expert": false,
+          "projection_dtype": "bfloat16",
+          "reference": "mxfp_dequantized_two_stage_moe",
+          "path_class": "mxfp8_mxfp4",
+          "evidence": "operators/megamoe_deepgemm_ascend/backend.py: fp8_fp4_mega_moe, npu_dynamic_mx_quant(block_size=32) with float8_e4m3fn activations and float4_e2m1fn_x2 weights, gate_up projection in bfloat16"
+        }
       }
     },
     "moonep": {
@@ -1153,7 +1186,18 @@
         "hardware": [
           "Atlas A3"
         ],
-        "numeric_contract": "w8a8_integer"
+        "numeric_contract": {
+          "activation_dtype": "int8",
+          "weight_dtype": "int8",
+          "accumulation_dtype": "fp32",
+          "output_dtype": "bfloat16",
+          "quantization": "dynamic_symmetric_per_token_activation_per_channel_weight",
+          "scale_format": "fp32",
+          "shared_expert": false,
+          "reference": "dequantized_int8_reference",
+          "path_class": "w8a8",
+          "evidence": "operators/sglang_fused.py: int8 mode uses npu_dynamic_quant for activations and amax/127 per-output-channel symmetric int8 weights; the reference dequantizes to fp32"
+        }
       }
     },
     "fused_deep_moe_sglang": {
@@ -1181,7 +1225,19 @@
         "hardware": [
           "Ascend 950"
         ],
-        "numeric_contract": "mxfp8_activations_and_weights"
+        "numeric_contract": {
+          "activation_dtype": "mxfp8_e4m3",
+          "weight_dtype": "mxfp8_e4m3",
+          "accumulation_dtype": null,
+          "output_dtype": "bfloat16",
+          "quantization": "blockwise",
+          "block_size": 32,
+          "scale_format": "e8m0",
+          "shared_expert": false,
+          "reference": "mxfp8_dequantized_reference",
+          "path_class": "mxfp8",
+          "evidence": "operators/sglang_fused.py: mxfp8 mode uses npu_dynamic_mx_quant(block_size=32) with float8_e4m3fn and float8_e8m0fnu scales for both activations and weights"
+        }
       }
     }
   }

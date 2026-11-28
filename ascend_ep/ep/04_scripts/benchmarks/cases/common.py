@@ -22,7 +22,8 @@ from baselines.reference.collectives import CollectiveBackend
 from baselines.reference.experts import activate, gmm1, gmm2
 from common.case_spec import FIXED_OWNER
 from common.prepared import Operation, PreparedCase
-from common.validation import error, opaque_row_order, operation_gradients, validate_dispatch, validate_moe
+from common.validation import (error, moe_correctness_tokens, opaque_row_order,
+                               operation_gradients, validate_dispatch, validate_moe)
 from common.workload import router
 
 #: Cases whose measurement is the planner-driven training step rather than a
@@ -133,6 +134,15 @@ def gmm_reference(work, layout, ctx):
     return gmm1(work, layout.expert_input, layout.expert_token_counts, ctx)
 
 
+#: Extra checks :func:`moe_case` validates on top of the shared MoE block, by
+#: operation.  Declared here because the same ``op`` selects the branch inside the
+#: validator, so the token list and the code path cannot disagree.
+EXTRA_CORRECTNESS = {
+    "recompute": ("recompute_gradient",),
+    "multilayer": ("multilayer_output",),
+}
+
+
 def moe_case(request, *, forward_only=None, router_gate=None):
     """The generic MoE block shared by L3 forward/backward and L4 router cases.
 
@@ -205,7 +215,13 @@ def moe_case(request, *, forward_only=None, router_gate=None):
 
     return PreparedCase(setup=setup, run=call, wait=lambda value: value, validate=validate,
                         metadata={"operation": op, "use_router": use_router,
-                                  "use_backward": use_backward})
+                                  "use_backward": use_backward,
+                                  # Exactly what `validate` above proves, from the same
+                                  # helper the validator uses, so this list cannot drift.
+                                  "correctness": [
+                                      *moe_correctness_tokens(use_router=use_router,
+                                                              backward=use_backward),
+                                      *EXTRA_CORRECTNESS.get(op, ())]})
 
 
 def as_operation(prepared):
@@ -215,9 +231,9 @@ def as_operation(prepared):
 
 
 __all__ = [
-    "CaseRequest", "Operation", "PLANNER_TRAINING", "PreparedCase", "activate",
-    "as_operation", "combine", "combine_weights", "dispatch", "error", "gmm1", "gmm2",
-    "gmm_reference", "moe_case", "opaque_row_order", "preset_expert_output",
-    "reference_dispatch", "router", "threshold_for", "uses_planner", "validate_dispatch",
-    "validate_moe",
+    "CaseRequest", "EXTRA_CORRECTNESS", "Operation", "PLANNER_TRAINING", "PreparedCase",
+    "activate", "as_operation", "combine", "combine_weights", "dispatch", "error", "gmm1",
+    "gmm2", "gmm_reference", "moe_case", "moe_correctness_tokens", "opaque_row_order",
+    "preset_expert_output", "reference_dispatch", "router", "threshold_for", "uses_planner",
+    "validate_dispatch", "validate_moe",
 ]

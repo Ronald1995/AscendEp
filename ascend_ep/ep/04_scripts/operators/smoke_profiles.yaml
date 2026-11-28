@@ -277,8 +277,17 @@ operators:
     family: moonep
     level: L1
     case: COMM-010
+    ep_size: 8
     dedup:
       mode: server
+    topology:
+      server_ids: [0, 0, 0, 0, 0, 0, 0, 0]
+      source: user_provided
+    note: >-
+      EP8 on one eight-card board.  The map is declared, not inferred; the adapter
+      re-checks at run time that each 8-rank dedup group really is one physical host.
+      Cross-server dedup (EP16, two boards) is a separate scenario and is NOT verified
+      by this profile on a single-board host.
 
   # ------------------------------------------------------- framework-fused ops
   dispatch_ffn_combine_vllm_ascend:

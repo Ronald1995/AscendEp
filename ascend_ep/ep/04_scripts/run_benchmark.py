@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import sys
 
-from common.config import LEVELS, load_configs
+from common.config import LEVELS, apply_hardware, load_configs
 from common.controller import DEFAULT_OUTPUT, checked_id, create_manifest, execute, results, wait_for
 from common.plan import expand as expand_plan, load_plan, matrix_metadata
 from common.registry import CAPABILITIES, registry
@@ -58,6 +58,19 @@ def add_scope(parser):
     parser.add_argument("--cases", type=csv_values)
     parser.add_argument("--ep-size", type=csv_ints, metavar="N[,N...]",
                         help="select one or more points of an EP scaling matrix")
+    parser.add_argument("--soc", default=None,
+                        help="the host SoC this plan is generated for (e.g. Ascend950, "
+                             "Ascend910_93, Ascend950DT_9582).  Omit when the host is "
+                             "unknown: capability resolution then uses the adapter's "
+                             "baseline set, never a guess")
+    parser.add_argument("--cann-version", default=None, metavar="VERSION",
+                        help="the CANN version of the host; recorded with --soc")
+
+
+def hardware_of(args):
+    """The host hardware a plan command declares (``None`` stays ``None``)."""
+    return {"soc": getattr(args, "soc", None),
+            "cann_version": getattr(args, "cann_version", None)}
 
 
 def build_parser():
@@ -146,8 +159,17 @@ def _require_source(args):
 
 
 def build_tasks(args):
-    """Expand either a benchmark plan or a single configuration."""
+    """Expand either a benchmark plan or a single configuration.
+
+    ``--soc``/``--cann-version`` are written into every resolved configuration
+    *before* planning, so the manifest records the host the plan was generated for
+    and every capability verdict is resolved against it.  They never select a
+    device: ``device`` stays ``cpu``/``npu``.  Without ``--soc`` nothing is
+    recorded, which resolves the baseline capability set -- an unknown host must
+    not be turned into a guessed SoC.
+    """
     _require_source(args)
+    host = hardware_of(args)
     sizes = getattr(args, "ep_size", None) or None
     if args.plan:
         plan = load_plan(args.plan)
@@ -159,6 +181,7 @@ def build_tasks(args):
             cases=args.cases,
             operators=args.operators,
             profile=getattr(args, "execution_profile", None),
+            hardware=host,
         )
         matrix = run.metadata()
         matrix["selected_ep_sizes"] = sorted({task["ep_size"] for task in run.tasks})
@@ -169,6 +192,7 @@ def build_tasks(args):
         configs = [{**config, "suite_id": suite_id} for config in configs]
     if sizes:
         configs = [cfg for cfg in configs if cfg["distributed"]["ep_size"] in sizes]
+    configs = [apply_hardware(config, host) for config in configs]
     if args.command != "plan" and getattr(args, "nnodes", 1) > 1 and len({
         (cfg["distributed"]["ep_size"], cfg["distributed"]["tp_size"]) for cfg in configs
     }) > 1:
@@ -232,6 +256,11 @@ def plan_summary(tasks, matrix):
     sizes = matrix.get("selected_ep_sizes") or matrix.get("ep_sizes") or []
     print(f"plan: {matrix.get('name')}  mode: {matrix.get('mode', 'catalog')}  "
           f"EP sizes: {', '.join(map(str, sizes))}")
+    socs = sorted({(task["config"].get("hardware") or {}).get("soc") or "unknown"
+                   for task in tasks})
+    if socs:
+        print(f"hardware: {', '.join(socs)} "
+              f"(capability verdicts resolved for this host)")
     print(f"suites ({len(matrix.get('suites') or [])}): {', '.join(matrix.get('suites') or [])}")
     print(f"cases: {len({task['case_id'] for task in tasks})}  tasks: {len(tasks)}")
     for size in sizes:
