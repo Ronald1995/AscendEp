@@ -141,7 +141,7 @@ sources:
       (CANN, Triton-distributed, ACLSHMEM) is deployment-provided by design. The adapters import `_moe_testkit`
       as a top-level module, so the launcher must also put <checkout>/tests on PYTHONPATH (env_vars.MEGAMOE_TESTS_PATH).
     submodules:
-      third-party/bigop: 68ca4cb68dca41ca8960e6aedc38bd224b08a2af
+      3rdparty/bigop: 68ca4cb68dca41ca8960e6aedc38bd224b08a2af
   megatron-lm:
     dependency: megatron
     dependencies:
@@ -285,16 +285,13 @@ sources:
     notes: Pinned to a7b51aa4 for the Mega-MoE (megamoe_td) pairing.  The Python package is `python/`
       (pyproject.toml + setup.py); the repository root has no build entry, so the install command names
       the subdirectory.  The Ascend backend is selected by the TRITON_USE_ASCEND / TRITON_BUILD_* variables
-      on the command line.  `3rdparty/shmem` comes from GitCode and is pinned above; `triton-ascend`,
-      `triton`, `mori` and `rocshmem` still point at github.com in the upstream `.gitmodules`, so an offline
-      host needs those mirrors staged separately -- fetch initialises only the GitCode submodule, and
-      build/runtime verification on an NPU host is still pending.
+      on the command line.  `3rdparty/shmem` comes from GitCode and is pinned above.  The remaining submodules
+      still point at github.com in the upstream `.gitmodules` -- 3rdparty/triton-ascend, 3rdparty/triton,
+      3rdparty/mori and 3rdparty/rocshmem -- so an offline host needs those mirrors staged separately;
+      fetch initialises only the GitCode submodule, and build/runtime verification on an NPU host is still
+      pending.
     submodules:
-      third-party/mori: f07a21c926e827bf1a5c24bb5338b14be88b6702
-      third-party/rocshmem: 7b5765ec0e137db04b50d657ed83ea239be8dd58
-      third-party/shmem: 9b89371494a9d002a9a83b86761951e9316ef721
-      third-party/triton: cea556dfce97932fe49260060f5b03eaf93c92db
-      third-party/triton-ascend: cd2354d2d2c7ec89679c1a836c3fd8ff01ef5416
+      3rdparty/shmem: 9b89371494a9d002a9a83b86761951e9316ef721
   vllm-ascend:
     dependency: vllm-ascend
     dependencies:

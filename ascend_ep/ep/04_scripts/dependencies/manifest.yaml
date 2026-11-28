@@ -1944,10 +1944,10 @@ dependencies:
   install:
   - git clone https://gitcode.com/jzhoujg/Mega-MoE-TD <source-cache>/Mega-MoE-TD
   - git -C <source-cache>/Mega-MoE-TD checkout ce559af3f65adeb1ed268f7bfbc7e26d99f8821b
-  - git -C <source-cache>/Mega-MoE-TD submodule update --init --recursive 3rdparty/bigop
+  - git -C <source-cache>/Mega-MoE-TD submodule update --init 3rdparty/bigop
   - pip install -e . --no-deps
   submodules:
-    third-party/bigop: 68ca4cb68dca41ca8960e6aedc38bd224b08a2af
+    3rdparty/bigop: 68ca4cb68dca41ca8960e6aedc38bd224b08a2af
   check:
     type: python_module
     module: mega_moe
@@ -2831,12 +2831,12 @@ dependencies:
   - git -C <source-cache>/Triton-distributed-ascend checkout a7b51aa42f4000f9a47e66e66ea296431517a098
   - git -C <source-cache>/Triton-distributed-ascend submodule update --init --recursive 3rdparty/shmem
   - bash -c 'TRITON_USE_ASCEND=ON TRITON_BUILD_WITH_CLANG_LLD=ON TRITON_BUILD_PROTON=OFF TRITON_BUILD_LITTLE_KERNEL=OFF python -m pip install --no-build-isolation ./python'
+  # Only the submodule that GitCode serves is recorded, so `--check` can prove it.
+  # 3rdparty/triton-ascend (cd2354d2), 3rdparty/triton (cea556df), 3rdparty/mori
+  # (f07a21c9) and 3rdparty/rocshmem (7b5765ec) still point at github.com; they are a
+  # recorded offline blocker (see notes), not a silent omission.
   submodules:
-    third-party/shmem: 9b89371494a9d002a9a83b86761951e9316ef721
-    third-party/triton-ascend: cd2354d2d2c7ec89679c1a836c3fd8ff01ef5416
-    third-party/triton: cea556dfce97932fe49260060f5b03eaf93c92db
-    third-party/mori: f07a21c926e827bf1a5c24bb5338b14be88b6702
-    third-party/rocshmem: 7b5765ec0e137db04b50d657ed83ea239be8dd58
+    3rdparty/shmem: 9b89371494a9d002a9a83b86761951e9316ef721
   check:
     type: python_module
     module: triton_dist
@@ -2852,9 +2852,10 @@ dependencies:
     `python/` (pyproject.toml + setup.py); the repository root has no build entry, so the
     install command names the subdirectory.  The Ascend backend is selected by the
     TRITON_USE_ASCEND / TRITON_BUILD_* variables on the command line.  `3rdparty/shmem`
-    comes from GitCode and is pinned above; `triton-ascend`, `triton`, `mori` and `rocshmem`
-    still point at github.com in the upstream `.gitmodules`, so an offline host needs those
-    mirrors staged separately -- fetch initialises only the GitCode submodule, and
+    comes from GitCode and is pinned above.  The remaining submodules still point at
+    github.com in the upstream `.gitmodules` -- 3rdparty/triton-ascend,
+    3rdparty/triton, 3rdparty/mori and 3rdparty/rocshmem -- so an offline host needs those
+    mirrors staged separately; fetch initialises only the GitCode submodule, and
     build/runtime verification on an NPU host is still pending.
   pin:
     kind: commit

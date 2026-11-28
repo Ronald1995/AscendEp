@@ -14,10 +14,13 @@ FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
 #: Submodules whose upstream `.gitmodules` still points at github.com.  They are pinned in
 #: the manifest (so the commit is reproducible) but an offline host needs the mirrors
 #: staged separately; adding a name here is a conscious, reviewable exception.
-GITHUB_SUBMODULES = {
+#: Submodules that still point at github.com and are therefore *not* recorded: the
+#: catalogue only pins what GitCode can serve.  They are an offline blocker, documented in
+#: the entry's notes.
+GITHUB_ONLY_SUBMODULES = {
     "triton-distributed-ascend": {
-        "third-party/triton-ascend", "third-party/triton",
-        "third-party/mori", "third-party/rocshmem",
+        "3rdparty/triton-ascend", "3rdparty/triton",
+        "3rdparty/mori", "3rdparty/rocshmem",
     },
 }
 
@@ -62,9 +65,12 @@ def test_submodules_are_recorded_at_full_shas():
             assert FULL_SHA.match(commit), (name, path, commit)
 
 
-def test_github_submodules_are_declared_exceptions_only():
+def test_github_only_submodules_are_documented_not_pinned():
     catalogue = source_catalog.build()
-    declared = {name: set((entry.get("submodules") or {}))
-                for name, entry in catalogue["sources"].items()}
-    for name, paths in GITHUB_SUBMODULES.items():
-        assert paths <= declared.get(name, set()), (name, paths - declared.get(name, set()))
+    entries = {name: entry for name, entry in catalogue["sources"].items()}
+    for name, paths in GITHUB_ONLY_SUBMODULES.items():
+        entry = entries[name]
+        recorded = set(entry.get("submodules") or {})
+        assert recorded.isdisjoint(paths), (name, recorded & paths)
+        for path in paths:
+            assert path in str(entry.get("notes") or ""), (name, path)
