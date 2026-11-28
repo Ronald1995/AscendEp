@@ -36,7 +36,8 @@ def _plain(request):
         return validate_dispatch(work, run(None), request.ctx, request.trace)
 
     return PreparedCase(run=run, validate=validate,
-                        metadata={"operation": "dispatch", "correctness": ["dispatch_rows"]},
+                        metadata={"operation": "dispatch",
+                                  "correctness": ["dispatch_rows", "dispatch_counts"]},
                         **_completion(backend))
 
 
@@ -52,7 +53,7 @@ def _cached(request):
 
     return PreparedCase(run=run, validate=validate,
                         metadata={"operation": "cached_dispatch",
-                                  "correctness": ["dispatch_rows"]},
+                                  "correctness": ["dispatch_rows", "dispatch_counts"]},
                         **_completion(backend))
 
 
@@ -72,7 +73,8 @@ def _combine(request):
 
     return PreparedCase(run=run, validate=validate,
                         metadata={"operation": "combine",
-                                  "correctness": ["dispatch_rows", "combine_output"]},
+                                  "correctness": ["dispatch_rows", "dispatch_counts",
+                                                  "combine_output"]},
                         **_completion(backend))
 
 
@@ -95,7 +97,8 @@ def _dispatch_combine(request):
 
     return PreparedCase(run=run, validate=validate,
                         metadata={"operation": "dispatch_combine",
-                                  "correctness": ["dispatch_rows", "combine_output"]},
+                                  "correctness": ["dispatch_rows", "dispatch_counts",
+                                                  "combine_output"]},
                         **_completion(backend))
 
 
@@ -116,7 +119,7 @@ def _async_dispatch(request):
                         completion="local_complete",
                         completion_detail="adapter deferred completion callback",
                         metadata={"operation": "async_dispatch",
-                                  "correctness": ["dispatch_rows"]})
+                                  "correctness": ["dispatch_rows", "dispatch_counts"]})
 
 
 def _async_combine(request):
@@ -140,7 +143,8 @@ def _async_combine(request):
                         completion="local_complete",
                         completion_detail="adapter deferred completion callback",
                         metadata={"operation": "async_combine",
-                                  "correctness": ["dispatch_rows", "combine_output"]})
+                                  "correctness": ["dispatch_rows", "dispatch_counts",
+                                                  "combine_output"]})
 
 
 def _combine_add_rmsnorm(request):
@@ -167,7 +171,8 @@ def _combine_add_rmsnorm(request):
 
     return PreparedCase(run=run, validate=validate,
                         metadata={"operation": "combine_add_rmsnorm",
-                                  "correctness": ["dispatch_rows", "fused_output"]},
+                                  "correctness": ["dispatch_rows", "dispatch_counts",
+                                                  "fused_output"]},
                         **_completion(backend))
 
 

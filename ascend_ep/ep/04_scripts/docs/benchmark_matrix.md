@@ -71,7 +71,7 @@ L0 在每个 EP Size 下都完整执行一次；共享单卡基线不会被算�
 EP Size × Case × Operator × Parameter Variant
 ```
 
-36 个已注册 operator 全部参与能力检查。是否可运行由 Case 的 `requires`、operator 的
+35 个已注册 operator 全部参与能力检查。是否可运行由 Case 的 `requires`、operator 的
 `capabilities/constraints` 和参数约束共同决定。不支持的组合仍然生成 task，并写入
 `status` 与 `reason`。
 

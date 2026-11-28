@@ -54,7 +54,9 @@ def _serial_dispatch_gmm(request):
 
     return PreparedCase(run=run, validate=validate,
                         metadata={"operation": "serial_dispatch_gmm",
-                                  "timing_includes": ["dispatch", "gmm1"]})
+                                  "timing_includes": ["dispatch", "gmm1"],
+                                  "correctness": ["dispatch_rows", "dispatch_counts",
+                                                  "gmm_output"]})
 
 
 def _dispatch_gmm(request):
@@ -70,7 +72,8 @@ def _dispatch_gmm(request):
 
     return PreparedCase(run=run, validate=validate,
                         metadata={"operation": "dispatch_gmm",
-                                  "timing_includes": ["dispatch", "gmm1"]})
+                                  "timing_includes": ["dispatch", "gmm1"],
+                                  "correctness": ["gmm_output"]})
 
 
 def _serial_gmm_combine(request):
@@ -98,7 +101,8 @@ def _serial_gmm_combine(request):
 
     return PreparedCase(run=run, validate=validate,
                         metadata={"operation": "serial_gmm_combine",
-                                  "timing_includes": ["gmm2", "combine"]})
+                                  "timing_includes": ["gmm2", "combine"],
+                                  "correctness": ["combine_output"]})
 
 
 def _gmm_combine(request):
@@ -117,7 +121,8 @@ def _gmm_combine(request):
 
     return PreparedCase(run=run, validate=validate,
                         metadata={"operation": "gmm_combine",
-                                  "timing_includes": ["gmm2", "combine"]})
+                                  "timing_includes": ["gmm2", "combine"],
+                                  "correctness": ["combine_output"]})
 
 
 def _chunk_pipeline(request):
@@ -129,7 +134,8 @@ def _chunk_pipeline(request):
             return backend.chunk_forward(work, chunks)
 
     return PreparedCase(run=run, validate=lambda: validate_moe(request.ctx, work, run(None), None),
-                        metadata={"operation": "chunk_pipeline", "chunks": chunks})
+                        metadata={"operation": "chunk_pipeline", "chunks": chunks,
+                                  "correctness": ["moe_forward_output"]})
 
 
 def _tuned(request):
@@ -153,7 +159,8 @@ def _tuned(request):
                         validate=lambda: {"relative_l2": error(run(None), expected,
                                                                threshold_for(work))},
                         metadata={"operation": request.operation,
-                                  "variant_tunes": request.variant})
+                                  "variant_tunes": request.variant,
+                                  "correctness": ["gmm_output"]})
 
 
 def _quantized_fusion(request):
@@ -165,7 +172,8 @@ def _quantized_fusion(request):
 
     return PreparedCase(
         run=run, validate=lambda: backend.validate_quantized_fusion(work, run(None)),
-        metadata={"operation": "quantized_fusion", "timing_includes": ["dispatch", "gmm1"]})
+        metadata={"operation": "quantized_fusion", "timing_includes": ["dispatch", "gmm1"],
+                  "correctness": ["fused_output"]})
 
 
 def _fused_backward(request):

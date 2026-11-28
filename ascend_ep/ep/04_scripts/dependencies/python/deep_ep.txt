@@ -13,11 +13,9 @@
 #   deep_ep        83252a5   github.com/lueelu/DeepEP
 #                            build for operator:deepep_ascend / deepep_lueelu /
 #                            deepep_sglang / deepep_direct_lueelu
-#   deep_ep        69090a1   gitcode.com/lishaoxun/DeepEP_9283
-#                            build for operator:deepep_v2_ascend
 #
-# The two forks both install the module name `deep_ep`; install one per
-# environment.  Two checkouts cannot coexist on sys.path.
+# Only one DeepEP build may be importable at a time: every DeepEP checkout ships the
+# module name `deep_ep`, so a second checkout on sys.path would shadow the first.
 #
 # Build steps (documentation, executed by install_deps.sh only after the
 # toolchain probe passes):

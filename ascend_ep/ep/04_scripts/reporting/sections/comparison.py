@@ -7,7 +7,13 @@ that module established:
 * ``actual_comparison`` -- ranked, with speedup and difference percentages;
 * ``single_measurement`` -- shown as a measured value, explicitly not an advantage;
 * ``repeated_measurement`` -- repeat samples of one backend, never a comparison.
+
+Two things the section must never blur: the **numeric path** a row was computed in
+(shown next to the backend when the record declares one) and a **non-strict**
+cross-numeric group, which is the only sanctioned way to put two different numeric
+paths side by side and is printed as such.
 """
+from analysis import comparability
 from reporting import formatting as F
 from reporting import empty
 from reporting.sections import common
@@ -21,8 +27,9 @@ TITLE = "Backend Comparison"
 INTRO = ("The comparison rule is stated once, in `analysis/comparability.py`: two results "
          "are comparable only when case, benchmark level, operation, case parameters, "
          "device/NPU/CANN environment, topology, EP/TP size, model, per-rank workload, "
-         "routing trace, timing boundary, dedup/load-balance state and **completion "
-         "semantics** all match. Speedups are computed only inside such a group.")
+         "routing trace, timing boundary, dedup/load-balance state, **completion "
+         "semantics** and the **numeric path** all match. Speedups are computed only "
+         "inside such a group.")
 
 
 def render(ctx):
@@ -31,6 +38,7 @@ def render(ctx):
 
 def body(ctx):
     lines = [INTRO, ""]
+    records = {row.get("task_id"): row for row in ctx.rows}
     comparisons = ctx.comparison_groups("actual_comparison")
     singles = ctx.comparison_groups("single_measurement")
     repeats = ctx.comparison_groups("repeated_measurement")
@@ -42,17 +50,33 @@ def body(ctx):
                                                                item["ep_size"] or 0))):
             if index >= MAX_GROUPS:
                 break
-            lines += _group_block(group, index)
+            lines += _group_block(group, index, records)
         if len(comparisons) > MAX_GROUPS:
             lines += [f"_{len(comparisons) - MAX_GROUPS} further comparison group(s) are listed "
                       f"in `operator_comparison.md`._", ""]
     else:
         lines += _no_comparison(ctx, singles, repeats)
+    lines += _cross_numeric(ctx.rows)
     lines += ["### Single measurements", ""]
-    lines += _single_table(singles)
+    lines += _single_table(singles, records)
     lines += ["### Repeat measurements of one backend", ""]
-    lines += _repeat_table(repeats)
+    lines += _repeat_table(repeats, records)
     return lines
+
+
+def _numeric_tag(record):
+    """`` [mxfp8]`` for a record that declares a numeric path, else ``""``."""
+    contract = comparability.numeric_dimensions(record or {})
+    if isinstance(contract, dict) and contract.get("path_class"):
+        return f" [{F.escape(contract['path_class'])}]"
+    return ""
+
+
+def _backend_cell(member, records=None):
+    label = str(member["backend"])
+    if records:
+        return label + _numeric_tag(records.get(member.get("task_id")))
+    return label
 
 
 def _conditions(group):
@@ -82,13 +106,14 @@ def _samples_text(group):
     return ", ".join(f"{backend}={count}" for backend, count in group["samples"].items())
 
 
-def _group_block(group, index):
+def _group_block(group, index, records=None):
     title = (f"#### Group {index + 1}: `{group['case_id']}` · variant `{group['variant']}` · "
              f"EP{group['ep_size']} · {group['timing']} timing")
     lines = [title, "", "Conditions: " + _conditions(group) + ".", ""]
     rows = []
     for member in group["members"]:
-        rows.append([member["backend"], F.number(member["p50_ms"]), F.number(member["p95_ms"]),
+        rows.append([_backend_cell(member, records), F.number(member["p50_ms"]),
+                     F.number(member["p95_ms"]),
                      F.text(member["tokens_per_second"]) if member["has_throughput"]
                      else F.na("no throughput model for this case"),
                      _payload(member), _tflops(member), F.count(member["iterations"]),
@@ -155,12 +180,39 @@ def _no_comparison(ctx, singles, repeats):
                    "measured values are kept as single measurements instead.")
 
 
-def _single_table(groups):
+def _cross_numeric(rows):
+    """The non-strict marker for groups that cross two numeric paths.
+
+    Nothing is printed when every group is a same-condition comparison, which is
+    the normal case: a cross-numeric group is an explicit, marked decision.
+    """
+    groups = comparability.cross_numeric_groups(rows)
+    if not groups:
+        return []
+    lines = ["### Non-strict cross-numeric-path comparisons", "",
+             "The groups below put **different numeric paths** side by side. They are "
+             "marked `strict: false`: the numbers were not measured under the same "
+             "arithmetic, so this is not a same-condition comparison and no speedup is "
+             "claimed from it.", ""]
+    rows = [[group["case_id"], F.text(group["level"]),
+             ", ".join(_numeric_path_label(name) for name in group["numeric_paths"]),
+             F.join(group["backends"]), F.text(group["reason"])] for group in groups]
+    lines += F.table(("Case", "Level", "Numeric paths", "Backends", "Non-strict reason"),
+                     rows)
+    return lines
+
+
+def _numeric_path_label(value):
+    return "undeclared" if value is None else str(value)
+
+
+def _single_table(groups, records=None):
     rows = []
     for group in groups:
         member = group["members"][0]
         rows.append([group["case_id"], F.text(group["variant"]), f"EP{group['ep_size']}",
-                     F.text(group["timing"]), member["backend"], F.number(member["p50_ms"]),
+                     F.text(group["timing"]), _backend_cell(member, records),
+                     F.number(member["p50_ms"]),
                      F.number(member["tokens_per_second"]),
                      F.number(member["payload_GBps"]),
                      "Single Measurement"])
@@ -173,11 +225,17 @@ def _single_table(groups):
     return lines
 
 
-def _repeat_table(groups):
+def _repeat_table(groups, records=None):
     rows = []
     for group in groups:
+        # One label per backend, tagged with its numeric path when it declares one;
+        # the distinct-backend list is the same one the section always printed.
+        labels = []
+        for backend in group["backends"]:
+            member = next((item for item in group["members"] if item["backend"] == backend), None)
+            labels.append(_backend_cell(member, records) if member else str(backend))
         rows.append([group["case_id"], F.text(group["variant"]), f"EP{group['ep_size']}",
-                     F.text(group["timing"]), F.join(group["backends"]),
+                     F.text(group["timing"]), F.join(labels),
                      F.count(len(group["members"])),
                      F.number(common.median([member["p50_ms"] for member in group["members"]])),
                      "Repeated Measurement"])

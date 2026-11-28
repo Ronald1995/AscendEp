@@ -22,15 +22,31 @@ Three invariants make the manifest comparable across EP sizes:
 
 Every task carries its EP size, suite membership, effective configuration
 fingerprint and resolved status, so the manifest itself is the coverage record.
+
+## The capability verdict is per host, and it is decided here
+
+``common.registry.capabilities_for`` resolves the adapter's capability set for the
+SoC recorded on the configuration, and :func:`status_for` compares the case's
+requirement against *that* set.  An adapter that implements a capability on another
+SoC family but not on this one is reported ``unsupported`` with a reason naming the
+hardware, so a plan can never schedule a case that would only be discovered as
+impossible after launch.  ``common.smoke_profile`` and ``scripts/npu_smoke.py`` build
+their tasks through this module for exactly that reason.
+
+Server dedup adds a second planning-time gate (:func:`topology_verdict`): the
+rank-to-server layout the adapter re-checks at run time is validated against
+:func:`common.topology.server_map`, and a bad map is ``blocked_topology``.
 """
 from copy import deepcopy
 
 from common.case_spec import (APPLICABILITY_RULES, ApplicabilityContext, FIXED_OWNER,
                               TRANSFORMS, canonical_specs, catalog, l0_family,
                               owned_by, spec as case_spec)
-from common.registry import check_constraints, registry
+from common.registry import (capabilities_for, check_constraints, hardware_family,
+                             registry, soc_of)
 from common.suites import select as select_suite_cases, suite as suite_of
 from common.storage import fingerprint
+from common.topology import BLOCKED_TOPOLOGY, server_map
 from common.variants import (TRANSPORT_DISABLED, policy_problem, structural_problem,
                              task_parameters, transport_gate)
 
@@ -122,14 +138,98 @@ def _contract(spec, case, cfg, baseline):
     return {**cfg, "dedup": {"mode": "none"}, "load_balance": {"enabled": False}}
 
 
+def _declared_overrides(spec):
+    """``{soc family: capabilities}`` when ``spec`` declares per-family sets.
+
+    A real :class:`common.registry.Operator` always declares the method; a
+    duck-typed stand-in that only exposes ``capabilities`` (a test double, a
+    lightweight adapter description) is treated as having one capability set for
+    every host.  That keeps such a spec usable without weakening the real path,
+    which still resolves through :func:`common.registry.capabilities_for`.
+    """
+    declared = getattr(spec, "hardware_overrides", None)
+    if declared is None:
+        return {}
+    return dict(declared() or {})
+
+
+def available_capabilities(spec, config):
+    """The capabilities ``spec`` provides on the host ``config`` was planned for.
+
+    This is the one lookup the scheduler uses.  It delegates to
+    :func:`common.registry.capabilities_for`, which owns the two-level declaration
+    (baseline + per-SoC-family overrides) and the unknown-host fallback, so the
+    Full-Benchmark plan and the smoke plan cannot resolve a capability differently.
+    """
+    if not _declared_overrides(spec):
+        return frozenset(spec.capabilities)
+    return frozenset(capabilities_for(spec, soc_of(config)))
+
+
+def _capability_verdict(spec, config, missing, setup=False):
+    """``(status, reason)`` for capabilities the adapter lacks *on this host*.
+
+    A capability declared for another SoC family is the interesting case: the
+    adapter is capable elsewhere but not here, so the reason names both the host
+    and the family that does implement it.  That is what makes "950DT never
+    schedules a combine/MoE-forward case" verifiable from the manifest alone.
+    """
+    gaps = spec.constraints.get("unadapted", {})
+    known = [gaps[name] for name in missing if name in gaps]
+    if known:
+        return "not_implemented", "; ".join(known)
+    prefix = "case preparation requires" if setup else "operation requires"
+    suffix = " (setup only, not timed)" if setup else ""
+    family = hardware_family(soc_of(config))
+    elsewhere = {}
+    for declared_family, capabilities in _declared_overrides(spec).items():
+        wanted = sorted(set(missing) & set(capabilities))
+        if wanted and hardware_family(declared_family) != family:
+            elsewhere.setdefault(", ".join(wanted), []).append(declared_family)
+    if elsewhere:
+        declared = "; ".join(f"{names} declared for {', '.join(families)}"
+                             for names, families in sorted(elsewhere.items()))
+        where = family or "this host (SoC unknown)"
+        return ("unsupported",
+                f"{prefix} {', '.join(missing)}, which {spec.id} does not implement on "
+                f"{where} ({declared}){suffix}")
+    return "unsupported", f"{prefix} {', '.join(missing)}{suffix}"
+
+
+def topology_verdict(spec, case, config, baseline=False):
+    """``(status, reason)`` when the declared server-dedup layout cannot run, else None.
+
+    Server dedup is the one capability whose *precondition* is a declared layout
+    rather than code: the adapter will re-check it on the device.  Checking the same
+    static rule here means a Full-Benchmark plan and a smoke plan both record
+    ``blocked_topology`` instead of launching a job that is guaranteed to fail.
+
+    The check uses the same *contract* the capability check uses: a baseline run and
+    the fixed-owner variant measure the plain path with the scenario state
+    neutralised, so a fixed-owner LAYER-006 task on an adapter without server dedup
+    is not blocked by a dedup mode it never exercises.
+    """
+    contract = _contract(spec, case, config, baseline)
+    uses_server_dedup = (
+        (contract.get("dedup") or {}).get("mode") == "server"
+        or "server_dedup" in set(required_capabilities(case, spec.id)))
+    if not uses_server_dedup:
+        return None
+    _server_ids, reason = server_map(contract)
+    if reason:
+        return BLOCKED_TOPOLOGY, reason
+    return None
+
+
 def status_for(spec, case, cfg, baseline=False):
     """Return ``(status, reason)`` for one (operator, case, configuration).
 
     The decision is made per *case*: an adapter capability is only accepted when
-    the case's own requirement is present, so a README that claims a level does
-    not make every case of that level runnable.  All case-specific conditions are
-    named applicability rules declared on the ``CaseSpec``; this function only
-    applies them in order and then evaluates the generic adapter contract.
+    the case's own requirement is present **on the host this configuration targets**,
+    so a README that claims a level does not make every case of that level runnable.
+    All case-specific conditions are named applicability rules declared on the
+    ``CaseSpec``; this function only applies them in order and then evaluates the
+    generic adapter contract.
     """
     if spec.status not in EXECUTABLE_STATUSES:
         return spec.status, spec.reason
@@ -138,29 +238,26 @@ def status_for(spec, case, cfg, baseline=False):
         verdict = APPLICABILITY_RULES[name](case, context)
         if verdict:
             return verdict
-    bounds = check_constraints(spec, _contract(spec, case, cfg, baseline))
+    contract = _contract(spec, case, cfg, baseline)
+    bounds = check_constraints(spec, contract)
     if bounds:
         return "unsupported", bounds
-    missing = sorted(set(required_capabilities(case, spec.id)) - set(spec.capabilities))
+    # The layout gate is a property of the configuration, not of the adapter's
+    # code, so it is checked after the adapter contract and before the capability
+    # verdict: a point with no legal layout is blocked even if the code exists.
+    blocked = topology_verdict(spec, case, cfg, baseline)
+    if blocked:
+        return blocked
+    capabilities = available_capabilities(spec, cfg)
+    missing = sorted(set(required_capabilities(case, spec.id)) - capabilities)
     if missing:
-        gaps = spec.constraints.get("unadapted", {})
-        known = [gaps[name] for name in missing if name in gaps]
-        if known:
-            return "not_implemented", "; ".join(known)
-        return "unsupported", f"operation requires {', '.join(missing)}"
+        return _capability_verdict(spec, cfg, missing)
     # A case also needs whatever it takes to *build* its inputs -- the routing, the
     # forward graph, the handles.  Those are never timed, but an adapter that lacks
     # them cannot reach the timed call at all, so they gate the same way.
-    setup_missing = sorted({name for name in setup_capabilities(case, spec.id)}
-                           - set(spec.capabilities))
+    setup_missing = sorted(set(setup_capabilities(case, spec.id)) - capabilities)
     if setup_missing:
-        gaps = spec.constraints.get("unadapted", {})
-        known = [gaps[name] for name in setup_missing if name in gaps]
-        if known:
-            return "not_implemented", "; ".join(known)
-        return ("unsupported",
-                f"case preparation requires {', '.join(setup_missing)} "
-                f"(setup only, not timed)")
+        return _capability_verdict(spec, cfg, setup_missing, setup=True)
     return "not_run", None
 
 
@@ -298,6 +395,12 @@ def make_plan(configs, operators=None, levels=None, cases=None, baselines=False,
                         "parameters": params, "status": case_status, "reason": case_reason,
                         "source_versions": {"adapter_source": spec.source, "adapter_commit": spec.commit}
                         if spec else {},
+                        # The numerical path the adapter declares for this operator.
+                        # Carried on the task so the result, the comparability key and
+                        # the report all describe the same contract; a case that runs
+                        # a different numeric path must not be merged with this one.
+                        "numeric_contract": (spec.constraints or {}).get("numeric_contract")
+                        if spec else None,
                         "baseline": baselines or not spec,
                         "ep_size": ep_size,
                         "suite_ids": list(suite_ids),

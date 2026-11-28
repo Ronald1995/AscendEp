@@ -23,7 +23,6 @@
 | `deepep_direct_lueelu` | moe_forward, moe_backward, router_weight_grad, expert_weight_grad, dispatch, combine, cached_dispatch, async_dispatch, async_combine | COMM-001..008 | FUSE-001, FUSE-003 | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件 LAYER-007） | — | unknown（registry 未声明底层原语，需按源码补齐） |
 | `deepep_lueelu` | moe_forward, moe_backward, router_weight_grad, expert_weight_grad, dispatch, combine, cached_dispatch, async_dispatch, async_combine | COMM-001..008 | FUSE-001, FUSE-003 | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件 LAYER-007） | — | unknown（registry 未声明底层原语，需按源码补齐） |
 | `deepep_sglang` | moe_forward, moe_backward, router_weight_grad, expert_weight_grad | — | — | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件 LAYER-007） | — | unknown（registry 未声明底层原语，需按源码补齐） |
-| `deepep_v2_ascend` | dispatch, combine, cached_dispatch, async_dispatch, async_combine, moe_forward | — | — | — | — | — | unknown（registry 未声明底层原语，需按源码补齐） |
 | `dispatch_ffn_combine_sglang` | moe_forward | — | — | — | MOE-001, MOE-005, MOE-006, MOE-008（条件 LAYER-007） | — | unknown（registry 未声明底层原语，需按源码补齐） |
 | `dispatch_ffn_combine_vllm_ascend` | moe_forward | — | — | — | MOE-001, MOE-005, MOE-006, MOE-008（条件 LAYER-007） | — | unknown（registry 未声明底层原语，需按源码补齐） |
 | `domino_fsdpturbo` | moe_forward, moe_backward, router_weight_grad, expert_weight_grad | — | — | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件 LAYER-007） | — | unknown（registry 未声明底层原语，需按源码补齐） |
@@ -34,7 +33,7 @@
 | `mc2_combine_add_rmsnorm_cann` | dispatch, combine_add_rmsnorm | — | — | — | — | — | unknown（registry 未声明底层原语，需按源码补齐） |
 | `mc2_dispatch_cann` | moe_forward, moe_backward, router_weight_grad, expert_weight_grad, dispatch, combine, quantized_dispatch | — | FUSE-001, FUSE-003 | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件 LAYER-007） | — | unknown（registry 未声明底层原语，需按源码补齐） |
 | `mc2_dispatch_cann_v1` | dispatch, combine, moe_forward | — | — | — | — | — | unknown（registry 未声明底层原语，需按源码补齐） |
-| `mc2_dispatch_cann_v3` | dispatch, combine, moe_forward, quantized_dispatch | — | — | — | — | — | unknown（registry 未声明底层原语，需按源码补齐） |
+| `mc2_dispatch_cann_v3` | dispatch | — | — | — | — | — | unknown（registry 未声明底层原语，需按源码补齐） |
 | `mc2_fsdpturbo` | moe_forward, moe_backward, router_weight_grad, expert_weight_grad | — | — | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件 LAYER-007） | — | unknown（registry 未声明底层原语，需按源码补齐） |
 | `megamoe_cann` | moe_forward | — | — | — | MOE-001, MOE-005, MOE-006, MOE-008（条件 LAYER-007） | — | unknown（registry 未声明底层原语，需按源码补齐） |
 | `megamoe_deepgemm_ascend` | moe_forward | — | — | — | MOE-001, MOE-005, MOE-006, MOE-008（条件 LAYER-007） | — | unknown（registry 未声明底层原语，需按源码补齐） |
@@ -43,7 +42,7 @@
 | `megamoe_td` | moe_forward, moe_backward, router_weight_grad, expert_weight_grad | — | — | — | MOE-001..003, MOE-006, MOE-008 | — | unknown（registry 未声明底层原语，需按源码补齐） |
 | `moonep` | moe_forward, moe_backward, router_weight_grad, expert_weight_grad | — | — | — | MOE-001..003, MOE-006, MOE-008 | — | unknown（registry 未声明底层原语，需按源码补齐） |
 | `moonep_dynamic_planner` | planned_dispatch, dynamic_planner, router_weight_grad, expert_weight_grad | （条件 COMM-012） | — | — | — | （条件 LAYER-003, LAYER-004, LAYER-008） | unknown（registry 未声明底层原语，需按源码补齐） |
-| `moonep_server_dedup` | rank_dedup, server_dedup, dedup_training | （条件 COMM-010） | — | — | — | （条件 LAYER-005, LAYER-006） | unknown（registry 未声明底层原语，需按源码补齐） |
+| `moonep_server_dedup` | rank_dedup, server_dedup, dedup_training | — | — | — | — | （条件 LAYER-005） | unknown（registry 未声明底层原语，需按源码补齐） |
 
 ## 2. 逐 Case 判定
 
@@ -634,45 +633,6 @@
 | `deepep_sglang` | LAYER-007 | L3 | moe_forward | — | — | conditional（only when workload={'routing': 'real_trace_replay'}） |
 | `deepep_sglang` | LAYER-008 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `deepep_sglang` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（operation requires router_layer） |
-| `deepep_v2_ascend` | COMM-001 | L1 | dispatch | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-003 | L1 | dispatch, combine | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-004 | L1 | dispatch, combine | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-005 | L1 | dispatch, async_dispatch | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-006 | L1 | dispatch, combine, async_combine | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-007 | L1 | dispatch | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-008 | L1 | dispatch | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-010 | L1 | — | — | dedup.mode=rank → rank_dedup; dedup.mode=server → server_dedup | not_applicable（deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none） |
-| `deepep_v2_ascend` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-012 | L1 | planned_dispatch | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `deepep_v2_ascend` | FUSE-001 | L2 | dispatch | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-002 | L2 | dispatch_gmm | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-003 | L2 | dispatch, combine | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-004 | L2 | gmm_combine | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-005 | L2 | chunk_pipeline | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-006 | L2 | tile_schedule | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-007 | L2 | comm_resources | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-008 | L2 | quantized_fusion | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-009 | L2 | fused_backward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-001 | L3 | moe_forward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-002 | L3 | moe_backward | moe_forward | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-003 | L3 | moe_forward, moe_backward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-004 | L3 | moe_backward, recompute | moe_forward, moe_backward | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-005 | L3 | moe_forward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-006 | L3 | moe_forward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-007 | L3 | concurrent | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-008 | L3 | moe_forward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-009 | L3 | moe_forward, dynamic_shapes | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | LAYER-001 | L4 | router_layer | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | LAYER-002 | L4 | router_layer, moe_backward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | LAYER-003 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `deepep_v2_ascend` | LAYER-004 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `deepep_v2_ascend` | LAYER-005 | L4 | rank_dedup, dedup_training | — | — | not_applicable（this case measures rank dedup; the plan selects dedup.mode=none） |
-| `deepep_v2_ascend` | LAYER-006 | L4 | server_dedup, dedup_training | — | — | not_applicable（this case measures server dedup; the plan selects dedup.mode=none） |
-| `deepep_v2_ascend` | LAYER-007 | L3 | moe_forward | — | — | not_applicable（L3 replay needs a real_trace_replay workload; this configuration does not select one） |
-| `deepep_v2_ascend` | LAYER-008 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `deepep_v2_ascend` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
 | `dispatch_ffn_combine_sglang` | COMM-001 | L1 | dispatch | — | — | no（operation requires dispatch） |
 | `dispatch_ffn_combine_sglang` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（operation requires cached_dispatch, dispatch） |
 | `dispatch_ffn_combine_sglang` | COMM-003 | L1 | dispatch, combine | — | — | no（operation requires combine, dispatch） |
@@ -1423,7 +1383,7 @@
 | `moonep_server_dedup` | COMM-007 | L1 | dispatch | — | — | no（operation requires dispatch） |
 | `moonep_server_dedup` | COMM-008 | L1 | dispatch | — | — | no（operation requires dispatch） |
 | `moonep_server_dedup` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | no（operation requires dispatch, quantized_dispatch） |
-| `moonep_server_dedup` | COMM-010 | L1 | — | — | dedup.mode=rank → rank_dedup; dedup.mode=server → server_dedup | conditional（only when dedup={'mode': 'server'}） |
+| `moonep_server_dedup` | COMM-010 | L1 | — | — | dedup.mode=rank → rank_dedup; dedup.mode=server → server_dedup | not_applicable（deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none） |
 | `moonep_server_dedup` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | no（operation requires combine_add_rmsnorm） |
 | `moonep_server_dedup` | COMM-012 | L1 | planned_dispatch | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `moonep_server_dedup` | FUSE-001 | L2 | dispatch | — | — | no（operation requires dispatch） |
@@ -1449,7 +1409,7 @@
 | `moonep_server_dedup` | LAYER-003 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `moonep_server_dedup` | LAYER-004 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `moonep_server_dedup` | LAYER-005 | L4 | rank_dedup, dedup_training | — | — | conditional（only when dedup={'mode': 'rank'}） |
-| `moonep_server_dedup` | LAYER-006 | L4 | server_dedup, dedup_training | — | — | conditional（only when dedup={'mode': 'server'}） |
+| `moonep_server_dedup` | LAYER-006 | L4 | server_dedup, dedup_training | — | — | not_applicable（this case measures server dedup; the plan selects dedup.mode=none） |
 | `moonep_server_dedup` | LAYER-007 | L3 | moe_forward | — | — | not_applicable（L3 replay needs a real_trace_replay workload; this configuration does not select one） |
 | `moonep_server_dedup` | LAYER-008 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `moonep_server_dedup` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（operation requires moe_backward, router_layer） |
@@ -1882,45 +1842,6 @@
 | `deepep_sglang` | LAYER-006 | L4 | this case measures server dedup; the plan selects dedup.mode=none |
 | `deepep_sglang` | LAYER-008 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `deepep_sglang` | LAYER-009 | L4 | operation requires router_layer |
-| `deepep_v2_ascend` | COMM-001 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-002 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-003 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-004 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-005 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-006 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-007 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-008 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-009 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-010 | L1 | deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none |
-| `deepep_v2_ascend` | COMM-011 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-012 | L1 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | FUSE-001 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-002 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-003 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-004 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-005 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-006 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-007 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-008 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-009 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-001 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-002 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-003 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-004 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-005 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-006 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-007 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-008 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-009 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | LAYER-001 | L4 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | LAYER-002 | L4 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | LAYER-003 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | LAYER-004 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | LAYER-005 | L4 | this case measures rank dedup; the plan selects dedup.mode=none |
-| `deepep_v2_ascend` | LAYER-006 | L4 | this case measures server dedup; the plan selects dedup.mode=none |
-| `deepep_v2_ascend` | LAYER-007 | L3 | L3 replay needs a real_trace_replay workload; this configuration does not select one |
-| `deepep_v2_ascend` | LAYER-008 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | LAYER-009 | L4 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
 | `dispatch_ffn_combine_sglang` | COMM-001 | L1 | operation requires dispatch |
 | `dispatch_ffn_combine_sglang` | COMM-002 | L1 | operation requires cached_dispatch, dispatch |
 | `dispatch_ffn_combine_sglang` | COMM-003 | L1 | operation requires combine, dispatch |
@@ -2578,6 +2499,7 @@
 | `moonep_server_dedup` | COMM-007 | L1 | operation requires dispatch |
 | `moonep_server_dedup` | COMM-008 | L1 | operation requires dispatch |
 | `moonep_server_dedup` | COMM-009 | L1 | operation requires dispatch, quantized_dispatch |
+| `moonep_server_dedup` | COMM-010 | L1 | deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none |
 | `moonep_server_dedup` | COMM-011 | L1 | operation requires combine_add_rmsnorm |
 | `moonep_server_dedup` | COMM-012 | L1 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `moonep_server_dedup` | FUSE-001 | L2 | operation requires dispatch |
@@ -2602,6 +2524,7 @@
 | `moonep_server_dedup` | LAYER-002 | L4 | operation requires moe_backward, router_layer |
 | `moonep_server_dedup` | LAYER-003 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `moonep_server_dedup` | LAYER-004 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
+| `moonep_server_dedup` | LAYER-006 | L4 | this case measures server dedup; the plan selects dedup.mode=none |
 | `moonep_server_dedup` | LAYER-007 | L3 | L3 replay needs a real_trace_replay workload; this configuration does not select one |
 | `moonep_server_dedup` | LAYER-008 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `moonep_server_dedup` | LAYER-009 | L4 | operation requires moe_backward, router_layer |

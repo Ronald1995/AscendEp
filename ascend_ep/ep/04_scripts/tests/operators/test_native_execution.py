@@ -83,7 +83,7 @@ def summary(tmp_path_factory):
 def test_only_two_adapters_claim_the_cpu_device():
     """A guard on the harness: the CPU proof covers exactly the CPU-capable set."""
     assert cpu_capable() == ["allgather_hccl", "alltoall_hccl"]
-    assert len(registry()) == 36
+    assert len(registry()) == 35
 
 
 def test_every_representative_case_executes_and_passes(summary):
@@ -149,11 +149,16 @@ def test_completion_proves_the_transfer(summary):
 
 
 def test_npu_only_adapters_are_blocked_not_passed():
-    """34 adapters need an Ascend device; on a CPU configuration they are unsupported."""
+    """Every adapter except the CPU-capable collectives needs an Ascend device."""
     config = load_configs(ROOT / "configs/smoke_cpu.yaml")
-    npu_only = sorted(operator_id for operator_id, spec in registry().items()
+    specs = registry()
+    npu_only = sorted(operator_id for operator_id, spec in specs.items()
                       if "cpu" not in (spec.constraints.get("devices") or ()))
-    assert len(npu_only) == 34
+    # Derived, not pinned: the catalog may gain or lose an adapter, and the invariant
+    # that matters is "the NPU-only set is everything the CPU-capable ones do not cover".
+    assert len(npu_only) == len(specs) - len({operator_id for operator_id, spec in specs.items()
+                                             if "cpu" in (spec.constraints.get("devices") or ())})
+    assert {"allgather_hccl", "alltoall_hccl"} <= set(specs) - set(npu_only)
     tasks = make_plan(config, operators=npu_only, levels=["L1"], cases=["COMM-001"])
     assert tasks
     for task in tasks:

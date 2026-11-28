@@ -76,6 +76,58 @@ def operation_gradients(work, output, use_router=False):
     return torch.autograd.grad(output, values, work.grad_output, allow_unused=True)
 
 
+#: How each check field of :func:`validate_moe` names a vocabulary token.  The
+#: token names live in ``common.case_spec.CORRECTNESS_TOKENS``; this table is the
+#: only place that says which field proves which token, so a case declaration can
+#: never be a guess about what the validator checks.
+_CHECK_TOKENS = {
+    "output": "moe_forward_output",
+    "input_grad": "input_gradient",
+    "router_grad": "router_weight_gradient",
+    "gate_grad": "expert_weight_gradient",
+    "up_grad": "expert_weight_gradient",
+    "down_grad": "expert_weight_gradient",
+}
+
+
+def moe_check_names(*, use_router: bool, backward: bool) -> tuple[str, ...]:
+    """The check fields :func:`validate_moe` emits for one (router, gradient) shape.
+
+    ``validate_moe`` compares a fixed list of tensors; this function returns the
+    names of exactly the entries that are compared, so ``zip(names, actual)`` in the
+    validator and the token declaration below cannot disagree about the shape.
+    """
+    names = ["output"]
+    if backward:
+        names.extend(["input_grad",
+                      "router_grad" if use_router else "routing_weight_grad",
+                      "gate_grad", "up_grad", "down_grad"])
+    return tuple(names)
+
+
+def moe_correctness_tokens(*, use_router: bool, backward: bool) -> tuple[str, ...]:
+    """Exactly the correctness tokens :func:`validate_moe` produces for a shape.
+
+    This is the single source of truth shared by the validator and the handlers:
+
+    * the forward output is always checked;
+    * ``router_forward`` means the input was actually gated through the router layer
+      (``use_router``) and the result checked -- a forward-only router case proves
+      the gate, never a router *gradient*;
+    * ``input_gradient`` / ``expert_weight_gradient`` need a backward pass;
+    * ``router_weight_gradient`` needs a backward pass *through the router*: the
+      non-router path differentiates the routing weights, not the router matrix.
+    """
+    tokens = [_CHECK_TOKENS["output"]]
+    if use_router:
+        tokens.append("router_forward")
+    if backward:
+        tokens.extend([_CHECK_TOKENS["input_grad"], _CHECK_TOKENS["gate_grad"]])
+        if use_router:
+            tokens.append(_CHECK_TOKENS["router_grad"])
+    return tuple(tokens)
+
+
 def cpu_oracle(ctx, work, step, use_router, training):
     cfg = ctx.config
     dtype = work.hidden_states.dtype
@@ -136,8 +188,7 @@ def validate_moe(ctx, work, output, grads, step=0, use_router=False):
         if grads is not None:
             expected.extend(operation_gradients(work, ref_output, use_router))
         scope = "target_shape_collective_reference"
-    names = ["output", "input_grad", "router_grad" if use_router else "routing_weight_grad",
-             "gate_grad", "up_grad", "down_grad"]
+    names = list(moe_check_names(use_router=use_router, backward=grads is not None))
     threshold = 0.04 if shape["dtype"] == "bfloat16" else 0.012 if shape["dtype"] == "float16" else 2e-5
     actual = [output, *(grads if grads is not None else ())]
     errors = {}
@@ -146,4 +197,13 @@ def validate_moe(ctx, work, output, grads, step=0, use_router=False):
             errors[name] = error(got, want, threshold)
         except CorrectnessError as exc:
             raise CorrectnessError(f"{name}: {exc}") from exc
-    return {"scope": scope, "relative_l2": errors, "threshold": threshold}
+    result = {"scope": scope, "relative_l2": errors, "threshold": threshold,
+              # The tokens this run proved, derived from the same table the handlers
+              # declare against.  A caller can therefore report *what* was checked.
+              "correctness_tokens": list(moe_correctness_tokens(
+                  use_router=use_router, backward=grads is not None))}
+    if use_router:
+        # Recorded explicitly: the oracle re-derives the routing from the router
+        # matrix, so "the input was gated and checked" is a claim this run supports.
+        result["router_gate"] = "input gated through the router layer before the MoE block"
+    return result

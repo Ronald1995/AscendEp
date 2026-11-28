@@ -2,5 +2,14 @@
 from operators.sglang_fused import SGLangFusedBackend
 
 
+class SGLangFusedDeepMoeBackend(SGLangFusedBackend):
+    """The SGLang FuseEP FusedDeepMoe MXFP8 kernel.
+
+    Entry point: ``moe_forward``, one fused native call, so it is the only one.
+    """
+
+    CAPABILITIES = ("moe_forward",)
+
+
 def create(spec):
-    return SGLangFusedBackend(spec, "mxfp8")
+    return SGLangFusedDeepMoeBackend(spec, "mxfp8")

@@ -2,7 +2,8 @@
 
 Distributed expert-parallel benchmarks for Ascend plus the CPU validation path. Scope:
 operator survey (`../../ep.md`) and methodology (`../03_benchmark/ep_benchmark_methodology.md`);
-per-operator status: [capability matrix](operators/README.md); procedure: [SKILL.md](SKILL.md).
+per-operator status: [capability matrix](operators/README.md); procedure: the repository-root
+Agent Skill [`.agents/skills/ascend-ep-benchmark/SKILL.md`](../../../.agents/skills/ascend-ep-benchmark/SKILL.md).
 One plan file expands `EP Size x Suite x Case x Operator x Parameter Variant`.
 
 ## Layout
@@ -37,7 +38,8 @@ docs/            architecture, installation, execution flow, data plane, evidenc
 
 ## Autonomous workflow
 
-`SKILL.md` is the natural-language entry point; one instruction runs the whole pipeline:
+`../../../.agents/skills/ascend-ep-benchmark/SKILL.md` is the natural-language entry point;
+one instruction runs the whole pipeline:
 
 ```sh
 python scripts/benchmark_workflow.py interpret "在 Ascend 950 上运行完整 EP Benchmark，EP8、EP64、EP128" \
@@ -245,7 +247,7 @@ and never reported as verified.
 | [docs/manifest_diff.md](docs/manifest_diff.md) | how to diff two manifests, and the numbers of this refactor |
 | [docs/blocked.md](docs/blocked.md) | **what is not done**, with the exact missing interface |
 | [docs/benchmark_matrix.md](docs/benchmark_matrix.md) | matrix design: layers, suites, variants, coverage reports |
-| [SKILL.md](SKILL.md) | the ten-step operating procedure with acceptance gates |
+| [../../../../.agents/skills/ascend-ep-benchmark/SKILL.md](../../../../.agents/skills/ascend-ep-benchmark/SKILL.md) | the repository-root Agent Skill: trigger rules, dependency preparation, L0-L4 execution, analysis and report acceptance gates |
 | [operators/README.md](operators/README.md) | capability matrix per adapter |
 | [dependencies/README.md](dependencies/README.md) | dependency catalog and profiles |
 | [kernels/asc_comm/README.md](kernels/asc_comm/README.md) | the ASC-COMM kernel project and its blockers |

@@ -12,8 +12,9 @@
 # fetched from PyPI: the public index has no Ascend build.
 #
 # Do not run `pip install --upgrade torch_npu`: pip would resolve torch to the
-# newest CPU wheel and break the pairing that manifest.yaml `compatibility`
-# records (cann 8.2.RC1 / torch 2.6.0 / torch_npu 2.6.0.post3).
+# newest CPU wheel and break the pairing that manifest.yaml `compatibility.rows`
+# records.  Read the pairing from that table instead of copying one here: a
+# version quoted in a comment is exactly the kind of duplicate fact that drifts.
 
 # Deliberately absent:
 #   cann-ops-transformer  -> source build (needs CANN + ccec), see dependencies/system/cann.yaml

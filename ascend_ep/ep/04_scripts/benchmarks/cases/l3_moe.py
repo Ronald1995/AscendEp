@@ -83,7 +83,10 @@ def concurrent(request):
                              validate_moe(request.ctx, second, second_output, None)]}
 
     return PreparedCase(run=run, wait=lambda value: value, validate=validate,
-                        metadata={"operation": "concurrent", "requests_per_sample": 2})
+                        metadata={"operation": "concurrent", "requests_per_sample": 2,
+                                  # validate() checks each request's forward output and
+                                  # that the pair really overlapped; it proves no gradient.
+                                  "correctness": ["concurrent_pair", "moe_forward_output"]})
 
 
 HANDLERS = {

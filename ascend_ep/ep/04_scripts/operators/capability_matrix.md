@@ -23,18 +23,17 @@ Case 定义 + `common/scheduler.py` 的实际判定。
 | `deepep_direct_lueelu` | COMM-001..008 | FUSE-001, FUSE-003 | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `deepep_lueelu` | COMM-001..008 | FUSE-001, FUSE-003 | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `deepep_sglang` | — | — | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
-| `deepep_v2_ascend` | — | — | — | — | — |
 | `dispatch_ffn_combine_sglang` | — | — | — | MOE-001, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `dispatch_ffn_combine_vllm_ascend` | — | — | — | MOE-001, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `domino_fsdpturbo` | — | — | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `ep_gmm_fused_lueelu` | — | — | FUSE-002, FUSE-004, FUSE-006, FUSE-007, FUSE-009 | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `fused_deep_moe_sglang` | — | — | — | MOE-001, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `fused_fsdpturbo` | — | — | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
-| `hierarchical_alltoallv_mindspeed` | — | — | — | — | — |
-| `mc2_combine_add_rmsnorm_cann` | — | — | — | — | — |
-| `mc2_dispatch_cann` | — | FUSE-001, FUSE-003 | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
-| `mc2_dispatch_cann_v1` | — | — | — | — | — |
-| `mc2_dispatch_cann_v3` | — | — | — | — | — |
+| `hierarchical_alltoallv_mindspeed` | — | — | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | LAYER-001, LAYER-002, LAYER-009 |
+| `mc2_combine_add_rmsnorm_cann` | COMM-001, COMM-007, COMM-008, COMM-011 | FUSE-001 | — | — | — |
+| `mc2_dispatch_cann` | COMM-001, COMM-003, COMM-004, COMM-007..009 | FUSE-001, FUSE-003 | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
+| `mc2_dispatch_cann_v1` | COMM-001, COMM-003, COMM-004, COMM-007, COMM-008 | FUSE-001, FUSE-003 | — | MOE-001, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
+| `mc2_dispatch_cann_v3` | COMM-001, COMM-007, COMM-008 | FUSE-001 | — | — | — |
 | `mc2_fsdpturbo` | — | — | — | MOE-001..003, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `megamoe_cann` | — | — | — | MOE-001, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
 | `megamoe_deepgemm_ascend` | — | — | — | MOE-001, MOE-005, MOE-006, MOE-008（条件：LAYER-007） | — |
@@ -42,8 +41,8 @@ Case 定义 + `common/scheduler.py` 的实际判定。
 | `megamoe_lueelu` | — | — | — | MOE-001..003, MOE-006, MOE-008 | — |
 | `megamoe_td` | — | — | — | MOE-001..003, MOE-006, MOE-008 | — |
 | `moonep` | — | — | — | MOE-001..003, MOE-006, MOE-008 | — |
-| `moonep_dynamic_planner` | （条件：COMM-012） | — | — | — | （条件：LAYER-003, LAYER-004, LAYER-008） |
-| `moonep_server_dedup` | （条件：COMM-010） | — | — | — | （条件：LAYER-005, LAYER-006） |
+| `moonep_dynamic_planner` | COMM-012 | — | — | — | LAYER-003, LAYER-004, LAYER-008 |
+| `moonep_server_dedup` | COMM-010 | — | — | — | LAYER-006（条件：LAYER-005） |
 
 ## Case 支持矩阵
 
@@ -634,45 +633,6 @@ Case 定义 + `common/scheduler.py` 的实际判定。
 | `deepep_sglang` | LAYER-007 | L3 | moe_forward | — | — | conditional（only when workload={'routing': 'real_trace_replay'}） |
 | `deepep_sglang` | LAYER-008 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `deepep_sglang` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（operation requires router_layer） |
-| `deepep_v2_ascend` | COMM-001 | L1 | dispatch | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-003 | L1 | dispatch, combine | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-004 | L1 | dispatch, combine | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-005 | L1 | dispatch, async_dispatch | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-006 | L1 | dispatch, combine, async_combine | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-007 | L1 | dispatch | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-008 | L1 | dispatch | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-010 | L1 | — | — | dedup.mode=rank → rank_dedup; dedup.mode=server → server_dedup | not_applicable（deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none） |
-| `deepep_v2_ascend` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | COMM-012 | L1 | planned_dispatch | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `deepep_v2_ascend` | FUSE-001 | L2 | dispatch | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-002 | L2 | dispatch_gmm | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-003 | L2 | dispatch, combine | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-004 | L2 | gmm_combine | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-005 | L2 | chunk_pipeline | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-006 | L2 | tile_schedule | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-007 | L2 | comm_resources | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-008 | L2 | quantized_fusion | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | FUSE-009 | L2 | fused_backward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-001 | L3 | moe_forward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-002 | L3 | moe_backward | moe_forward | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-003 | L3 | moe_forward, moe_backward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-004 | L3 | moe_backward, recompute | moe_forward, moe_backward | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-005 | L3 | moe_forward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-006 | L3 | moe_forward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-007 | L3 | concurrent | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-008 | L3 | moe_forward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | MOE-009 | L3 | moe_forward, dynamic_shapes | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | LAYER-001 | L4 | router_layer | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | LAYER-002 | L4 | router_layer, moe_backward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
-| `deepep_v2_ascend` | LAYER-003 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `deepep_v2_ascend` | LAYER-004 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `deepep_v2_ascend` | LAYER-005 | L4 | rank_dedup, dedup_training | — | — | not_applicable（this case measures rank dedup; the plan selects dedup.mode=none） |
-| `deepep_v2_ascend` | LAYER-006 | L4 | server_dedup, dedup_training | — | — | not_applicable（this case measures server dedup; the plan selects dedup.mode=none） |
-| `deepep_v2_ascend` | LAYER-007 | L3 | moe_forward | — | — | not_applicable（L3 replay needs a real_trace_replay workload; this configuration does not select one） |
-| `deepep_v2_ascend` | LAYER-008 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `deepep_v2_ascend` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（EP8 outside adapter's supported EP sizes [32, 64, 128]） |
 | `dispatch_ffn_combine_sglang` | COMM-001 | L1 | dispatch | — | — | no（operation requires dispatch） |
 | `dispatch_ffn_combine_sglang` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（operation requires cached_dispatch, dispatch） |
 | `dispatch_ffn_combine_sglang` | COMM-003 | L1 | dispatch, combine | — | — | no（operation requires combine, dispatch） |
@@ -907,95 +867,95 @@ Case 定义 + `common/scheduler.py` 的实际判定。
 | `fused_fsdpturbo` | LAYER-007 | L3 | moe_forward | — | — | conditional（only when workload={'routing': 'real_trace_replay'}） |
 | `fused_fsdpturbo` | LAYER-008 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `fused_fsdpturbo` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（operation requires router_layer） |
-| `hierarchical_alltoallv_mindspeed` | COMM-001 | L1 | dispatch | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | COMM-003 | L1 | dispatch, combine | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | COMM-004 | L1 | dispatch, combine | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | COMM-005 | L1 | dispatch, async_dispatch | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | COMM-006 | L1 | dispatch, combine, async_combine | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | COMM-007 | L1 | dispatch | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | COMM-008 | L1 | dispatch | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
+| `hierarchical_alltoallv_mindspeed` | COMM-001 | L1 | dispatch | — | — | no（operation requires dispatch） |
+| `hierarchical_alltoallv_mindspeed` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（operation requires cached_dispatch, dispatch） |
+| `hierarchical_alltoallv_mindspeed` | COMM-003 | L1 | dispatch, combine | — | — | no（operation requires combine, dispatch） |
+| `hierarchical_alltoallv_mindspeed` | COMM-004 | L1 | dispatch, combine | — | — | no（operation requires combine, dispatch） |
+| `hierarchical_alltoallv_mindspeed` | COMM-005 | L1 | dispatch, async_dispatch | — | — | no（operation requires async_dispatch, dispatch） |
+| `hierarchical_alltoallv_mindspeed` | COMM-006 | L1 | dispatch, combine, async_combine | — | — | no（operation requires async_combine, combine, dispatch） |
+| `hierarchical_alltoallv_mindspeed` | COMM-007 | L1 | dispatch | — | — | no（operation requires dispatch） |
+| `hierarchical_alltoallv_mindspeed` | COMM-008 | L1 | dispatch | — | — | no（operation requires dispatch） |
+| `hierarchical_alltoallv_mindspeed` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | no（operation requires dispatch, quantized_dispatch） |
 | `hierarchical_alltoallv_mindspeed` | COMM-010 | L1 | — | — | dedup.mode=rank → rank_dedup; dedup.mode=server → server_dedup | not_applicable（deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none） |
-| `hierarchical_alltoallv_mindspeed` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
+| `hierarchical_alltoallv_mindspeed` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | no（operation requires combine_add_rmsnorm） |
 | `hierarchical_alltoallv_mindspeed` | COMM-012 | L1 | planned_dispatch | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `hierarchical_alltoallv_mindspeed` | FUSE-001 | L2 | dispatch | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | FUSE-002 | L2 | dispatch_gmm | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | FUSE-003 | L2 | dispatch, combine | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | FUSE-004 | L2 | gmm_combine | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | FUSE-005 | L2 | chunk_pipeline | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | FUSE-006 | L2 | tile_schedule | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | FUSE-007 | L2 | comm_resources | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | FUSE-008 | L2 | quantized_fusion | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | FUSE-009 | L2 | fused_backward | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | MOE-001 | L3 | moe_forward | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | MOE-002 | L3 | moe_backward | moe_forward | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | MOE-003 | L3 | moe_forward, moe_backward | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | MOE-004 | L3 | moe_backward, recompute | moe_forward, moe_backward | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | MOE-005 | L3 | moe_forward | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | MOE-006 | L3 | moe_forward | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | MOE-007 | L3 | concurrent | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | MOE-008 | L3 | moe_forward | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | MOE-009 | L3 | moe_forward, dynamic_shapes | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | LAYER-001 | L4 | router_layer | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `hierarchical_alltoallv_mindspeed` | LAYER-002 | L4 | router_layer, moe_backward | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
+| `hierarchical_alltoallv_mindspeed` | FUSE-001 | L2 | dispatch | — | — | no（operation requires dispatch） |
+| `hierarchical_alltoallv_mindspeed` | FUSE-002 | L2 | dispatch_gmm | — | — | no（operation requires dispatch_gmm） |
+| `hierarchical_alltoallv_mindspeed` | FUSE-003 | L2 | dispatch, combine | — | — | no（operation requires combine, dispatch） |
+| `hierarchical_alltoallv_mindspeed` | FUSE-004 | L2 | gmm_combine | — | — | no（operation requires gmm_combine） |
+| `hierarchical_alltoallv_mindspeed` | FUSE-005 | L2 | chunk_pipeline | — | — | no（operation requires chunk_pipeline） |
+| `hierarchical_alltoallv_mindspeed` | FUSE-006 | L2 | tile_schedule | — | — | no（operation requires tile_schedule） |
+| `hierarchical_alltoallv_mindspeed` | FUSE-007 | L2 | comm_resources | — | — | no（operation requires comm_resources） |
+| `hierarchical_alltoallv_mindspeed` | FUSE-008 | L2 | quantized_fusion | — | — | no（operation requires quantized_fusion） |
+| `hierarchical_alltoallv_mindspeed` | FUSE-009 | L2 | fused_backward | — | — | no（operation requires fused_backward） |
+| `hierarchical_alltoallv_mindspeed` | MOE-001 | L3 | moe_forward | — | — | yes |
+| `hierarchical_alltoallv_mindspeed` | MOE-002 | L3 | moe_backward | moe_forward | — | yes |
+| `hierarchical_alltoallv_mindspeed` | MOE-003 | L3 | moe_forward, moe_backward | — | — | yes |
+| `hierarchical_alltoallv_mindspeed` | MOE-004 | L3 | moe_backward, recompute | moe_forward, moe_backward | — | no（operation requires recompute） |
+| `hierarchical_alltoallv_mindspeed` | MOE-005 | L3 | moe_forward | — | — | yes |
+| `hierarchical_alltoallv_mindspeed` | MOE-006 | L3 | moe_forward | — | — | yes |
+| `hierarchical_alltoallv_mindspeed` | MOE-007 | L3 | concurrent | — | — | no（operation requires concurrent） |
+| `hierarchical_alltoallv_mindspeed` | MOE-008 | L3 | moe_forward | — | — | yes |
+| `hierarchical_alltoallv_mindspeed` | MOE-009 | L3 | moe_forward, dynamic_shapes | — | — | no（operation requires dynamic_shapes） |
+| `hierarchical_alltoallv_mindspeed` | LAYER-001 | L4 | router_layer | — | — | yes |
+| `hierarchical_alltoallv_mindspeed` | LAYER-002 | L4 | router_layer, moe_backward | — | — | yes |
 | `hierarchical_alltoallv_mindspeed` | LAYER-003 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `hierarchical_alltoallv_mindspeed` | LAYER-004 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `hierarchical_alltoallv_mindspeed` | LAYER-005 | L4 | rank_dedup, dedup_training | — | — | not_applicable（this case measures rank dedup; the plan selects dedup.mode=none） |
 | `hierarchical_alltoallv_mindspeed` | LAYER-006 | L4 | server_dedup, dedup_training | — | — | not_applicable（this case measures server dedup; the plan selects dedup.mode=none） |
-| `hierarchical_alltoallv_mindspeed` | LAYER-007 | L3 | moe_forward | — | — | not_applicable（L3 replay needs a real_trace_replay workload; this configuration does not select one） |
+| `hierarchical_alltoallv_mindspeed` | LAYER-007 | L3 | moe_forward | — | — | conditional（only when workload={'routing': 'real_trace_replay'}） |
 | `hierarchical_alltoallv_mindspeed` | LAYER-008 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `hierarchical_alltoallv_mindspeed` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（native hierarchy requires at least two outer ranks, each with at least two inner ranks） |
-| `mc2_combine_add_rmsnorm_cann` | COMM-001 | L1 | dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | COMM-003 | L1 | dispatch, combine | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | COMM-004 | L1 | dispatch, combine | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | COMM-005 | L1 | dispatch, async_dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | COMM-006 | L1 | dispatch, combine, async_combine | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | COMM-007 | L1 | dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | COMM-008 | L1 | dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
+| `hierarchical_alltoallv_mindspeed` | LAYER-009 | L4 | router_layer, moe_backward | — | — | yes |
+| `mc2_combine_add_rmsnorm_cann` | COMM-001 | L1 | dispatch | — | — | yes |
+| `mc2_combine_add_rmsnorm_cann` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（operation requires cached_dispatch） |
+| `mc2_combine_add_rmsnorm_cann` | COMM-003 | L1 | dispatch, combine | — | — | no（operation requires combine） |
+| `mc2_combine_add_rmsnorm_cann` | COMM-004 | L1 | dispatch, combine | — | — | no（operation requires combine） |
+| `mc2_combine_add_rmsnorm_cann` | COMM-005 | L1 | dispatch, async_dispatch | — | — | no（operation requires async_dispatch） |
+| `mc2_combine_add_rmsnorm_cann` | COMM-006 | L1 | dispatch, combine, async_combine | — | — | no（operation requires async_combine, combine） |
+| `mc2_combine_add_rmsnorm_cann` | COMM-007 | L1 | dispatch | — | — | yes |
+| `mc2_combine_add_rmsnorm_cann` | COMM-008 | L1 | dispatch | — | — | yes |
+| `mc2_combine_add_rmsnorm_cann` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | no（operation requires quantized_dispatch） |
 | `mc2_combine_add_rmsnorm_cann` | COMM-010 | L1 | — | — | dedup.mode=rank → rank_dedup; dedup.mode=server → server_dedup | not_applicable（deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none） |
-| `mc2_combine_add_rmsnorm_cann` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | no（tokens per rank exceeds adapter capacity 512） |
+| `mc2_combine_add_rmsnorm_cann` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | yes |
 | `mc2_combine_add_rmsnorm_cann` | COMM-012 | L1 | planned_dispatch | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-001 | L2 | dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-002 | L2 | dispatch_gmm | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-003 | L2 | dispatch, combine | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-004 | L2 | gmm_combine | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-005 | L2 | chunk_pipeline | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-006 | L2 | tile_schedule | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-007 | L2 | comm_resources | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-008 | L2 | quantized_fusion | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-009 | L2 | fused_backward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | MOE-001 | L3 | moe_forward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | MOE-002 | L3 | moe_backward | moe_forward | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | MOE-003 | L3 | moe_forward, moe_backward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | MOE-004 | L3 | moe_backward, recompute | moe_forward, moe_backward | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | MOE-005 | L3 | moe_forward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | MOE-006 | L3 | moe_forward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | MOE-007 | L3 | concurrent | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | MOE-008 | L3 | moe_forward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | MOE-009 | L3 | moe_forward, dynamic_shapes | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | LAYER-001 | L4 | router_layer | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_combine_add_rmsnorm_cann` | LAYER-002 | L4 | router_layer, moe_backward | — | — | no（tokens per rank exceeds adapter capacity 512） |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-001 | L2 | dispatch | — | — | yes |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-002 | L2 | dispatch_gmm | — | — | no（operation requires dispatch_gmm） |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-003 | L2 | dispatch, combine | — | — | no（operation requires combine） |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-004 | L2 | gmm_combine | — | — | no（operation requires gmm_combine） |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-005 | L2 | chunk_pipeline | — | — | no（operation requires chunk_pipeline） |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-006 | L2 | tile_schedule | — | — | no（operation requires tile_schedule） |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-007 | L2 | comm_resources | — | — | no（operation requires comm_resources） |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-008 | L2 | quantized_fusion | — | — | no（operation requires quantized_fusion） |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-009 | L2 | fused_backward | — | — | no（operation requires fused_backward） |
+| `mc2_combine_add_rmsnorm_cann` | MOE-001 | L3 | moe_forward | — | — | no（operation requires moe_forward） |
+| `mc2_combine_add_rmsnorm_cann` | MOE-002 | L3 | moe_backward | moe_forward | — | no（operation requires moe_backward） |
+| `mc2_combine_add_rmsnorm_cann` | MOE-003 | L3 | moe_forward, moe_backward | — | — | no（operation requires moe_backward, moe_forward） |
+| `mc2_combine_add_rmsnorm_cann` | MOE-004 | L3 | moe_backward, recompute | moe_forward, moe_backward | — | no（operation requires moe_backward, recompute） |
+| `mc2_combine_add_rmsnorm_cann` | MOE-005 | L3 | moe_forward | — | — | no（operation requires moe_forward） |
+| `mc2_combine_add_rmsnorm_cann` | MOE-006 | L3 | moe_forward | — | — | no（operation requires moe_forward） |
+| `mc2_combine_add_rmsnorm_cann` | MOE-007 | L3 | concurrent | — | — | no（operation requires concurrent） |
+| `mc2_combine_add_rmsnorm_cann` | MOE-008 | L3 | moe_forward | — | — | no（operation requires moe_forward） |
+| `mc2_combine_add_rmsnorm_cann` | MOE-009 | L3 | moe_forward, dynamic_shapes | — | — | no（operation requires dynamic_shapes, moe_forward） |
+| `mc2_combine_add_rmsnorm_cann` | LAYER-001 | L4 | router_layer | — | — | no（operation requires router_layer） |
+| `mc2_combine_add_rmsnorm_cann` | LAYER-002 | L4 | router_layer, moe_backward | — | — | no（operation requires moe_backward, router_layer） |
 | `mc2_combine_add_rmsnorm_cann` | LAYER-003 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `mc2_combine_add_rmsnorm_cann` | LAYER-004 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `mc2_combine_add_rmsnorm_cann` | LAYER-005 | L4 | rank_dedup, dedup_training | — | — | not_applicable（this case measures rank dedup; the plan selects dedup.mode=none） |
 | `mc2_combine_add_rmsnorm_cann` | LAYER-006 | L4 | server_dedup, dedup_training | — | — | not_applicable（this case measures server dedup; the plan selects dedup.mode=none） |
 | `mc2_combine_add_rmsnorm_cann` | LAYER-007 | L3 | moe_forward | — | — | not_applicable（L3 replay needs a real_trace_replay workload; this configuration does not select one） |
 | `mc2_combine_add_rmsnorm_cann` | LAYER-008 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `mc2_combine_add_rmsnorm_cann` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann` | COMM-001 | L1 | dispatch | — | — | no（a single 950DT V2 invocation supports at most 512 tokens per rank） |
-| `mc2_dispatch_cann` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（a single 950DT V2 invocation supports at most 512 tokens per rank） |
-| `mc2_dispatch_cann` | COMM-003 | L1 | dispatch, combine | — | — | no（a single 950DT V2 invocation supports at most 512 tokens per rank） |
-| `mc2_dispatch_cann` | COMM-004 | L1 | dispatch, combine | — | — | no（a single 950DT V2 invocation supports at most 512 tokens per rank） |
-| `mc2_dispatch_cann` | COMM-005 | L1 | dispatch, async_dispatch | — | — | no（a single 950DT V2 invocation supports at most 512 tokens per rank） |
-| `mc2_dispatch_cann` | COMM-006 | L1 | dispatch, combine, async_combine | — | — | no（a single 950DT V2 invocation supports at most 512 tokens per rank） |
-| `mc2_dispatch_cann` | COMM-007 | L1 | dispatch | — | — | no（a single 950DT V2 invocation supports at most 512 tokens per rank） |
-| `mc2_dispatch_cann` | COMM-008 | L1 | dispatch | — | — | no（a single 950DT V2 invocation supports at most 512 tokens per rank） |
-| `mc2_dispatch_cann` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | no（a single 950DT V2 invocation supports at most 512 tokens per rank） |
+| `mc2_combine_add_rmsnorm_cann` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（operation requires moe_backward, router_layer） |
+| `mc2_dispatch_cann` | COMM-001 | L1 | dispatch | — | — | yes |
+| `mc2_dispatch_cann` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（operation requires cached_dispatch） |
+| `mc2_dispatch_cann` | COMM-003 | L1 | dispatch, combine | — | — | yes |
+| `mc2_dispatch_cann` | COMM-004 | L1 | dispatch, combine | — | — | yes |
+| `mc2_dispatch_cann` | COMM-005 | L1 | dispatch, async_dispatch | — | — | no（operation requires async_dispatch） |
+| `mc2_dispatch_cann` | COMM-006 | L1 | dispatch, combine, async_combine | — | — | no（operation requires async_combine） |
+| `mc2_dispatch_cann` | COMM-007 | L1 | dispatch | — | — | yes |
+| `mc2_dispatch_cann` | COMM-008 | L1 | dispatch | — | — | yes |
+| `mc2_dispatch_cann` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | yes |
 | `mc2_dispatch_cann` | COMM-010 | L1 | — | — | dedup.mode=rank → rank_dedup; dedup.mode=server → server_dedup | not_applicable（deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none） |
-| `mc2_dispatch_cann` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | no（a single 950DT V2 invocation supports at most 512 tokens per rank） |
+| `mc2_dispatch_cann` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | no（operation requires combine_add_rmsnorm） |
 | `mc2_dispatch_cann` | COMM-012 | L1 | planned_dispatch | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `mc2_dispatch_cann` | FUSE-001 | L2 | dispatch | — | — | yes |
 | `mc2_dispatch_cann` | FUSE-002 | L2 | dispatch_gmm | — | — | no（operation requires dispatch_gmm） |
@@ -1024,84 +984,84 @@ Case 定义 + `common/scheduler.py` 的实际判定。
 | `mc2_dispatch_cann` | LAYER-007 | L3 | moe_forward | — | — | conditional（only when workload={'routing': 'real_trace_replay'}） |
 | `mc2_dispatch_cann` | LAYER-008 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `mc2_dispatch_cann` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（operation requires router_layer） |
-| `mc2_dispatch_cann_v1` | COMM-001 | L1 | dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | COMM-003 | L1 | dispatch, combine | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | COMM-004 | L1 | dispatch, combine | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | COMM-005 | L1 | dispatch, async_dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | COMM-006 | L1 | dispatch, combine, async_combine | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | COMM-007 | L1 | dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | COMM-008 | L1 | dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
+| `mc2_dispatch_cann_v1` | COMM-001 | L1 | dispatch | — | — | yes |
+| `mc2_dispatch_cann_v1` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（operation requires cached_dispatch） |
+| `mc2_dispatch_cann_v1` | COMM-003 | L1 | dispatch, combine | — | — | yes |
+| `mc2_dispatch_cann_v1` | COMM-004 | L1 | dispatch, combine | — | — | yes |
+| `mc2_dispatch_cann_v1` | COMM-005 | L1 | dispatch, async_dispatch | — | — | no（operation requires async_dispatch） |
+| `mc2_dispatch_cann_v1` | COMM-006 | L1 | dispatch, combine, async_combine | — | — | no（operation requires async_combine） |
+| `mc2_dispatch_cann_v1` | COMM-007 | L1 | dispatch | — | — | yes |
+| `mc2_dispatch_cann_v1` | COMM-008 | L1 | dispatch | — | — | yes |
+| `mc2_dispatch_cann_v1` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | no（operation requires quantized_dispatch） |
 | `mc2_dispatch_cann_v1` | COMM-010 | L1 | — | — | dedup.mode=rank → rank_dedup; dedup.mode=server → server_dedup | not_applicable（deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none） |
-| `mc2_dispatch_cann_v1` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | no（tokens per rank exceeds adapter capacity 512） |
+| `mc2_dispatch_cann_v1` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | no（operation requires combine_add_rmsnorm） |
 | `mc2_dispatch_cann_v1` | COMM-012 | L1 | planned_dispatch | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `mc2_dispatch_cann_v1` | FUSE-001 | L2 | dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | FUSE-002 | L2 | dispatch_gmm | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | FUSE-003 | L2 | dispatch, combine | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | FUSE-004 | L2 | gmm_combine | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | FUSE-005 | L2 | chunk_pipeline | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | FUSE-006 | L2 | tile_schedule | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | FUSE-007 | L2 | comm_resources | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | FUSE-008 | L2 | quantized_fusion | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | FUSE-009 | L2 | fused_backward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | MOE-001 | L3 | moe_forward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | MOE-002 | L3 | moe_backward | moe_forward | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | MOE-003 | L3 | moe_forward, moe_backward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | MOE-004 | L3 | moe_backward, recompute | moe_forward, moe_backward | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | MOE-005 | L3 | moe_forward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | MOE-006 | L3 | moe_forward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | MOE-007 | L3 | concurrent | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | MOE-008 | L3 | moe_forward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | MOE-009 | L3 | moe_forward, dynamic_shapes | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | LAYER-001 | L4 | router_layer | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v1` | LAYER-002 | L4 | router_layer, moe_backward | — | — | no（tokens per rank exceeds adapter capacity 512） |
+| `mc2_dispatch_cann_v1` | FUSE-001 | L2 | dispatch | — | — | yes |
+| `mc2_dispatch_cann_v1` | FUSE-002 | L2 | dispatch_gmm | — | — | no（operation requires dispatch_gmm） |
+| `mc2_dispatch_cann_v1` | FUSE-003 | L2 | dispatch, combine | — | — | yes |
+| `mc2_dispatch_cann_v1` | FUSE-004 | L2 | gmm_combine | — | — | no（operation requires gmm_combine） |
+| `mc2_dispatch_cann_v1` | FUSE-005 | L2 | chunk_pipeline | — | — | no（operation requires chunk_pipeline） |
+| `mc2_dispatch_cann_v1` | FUSE-006 | L2 | tile_schedule | — | — | no（operation requires tile_schedule） |
+| `mc2_dispatch_cann_v1` | FUSE-007 | L2 | comm_resources | — | — | no（operation requires comm_resources） |
+| `mc2_dispatch_cann_v1` | FUSE-008 | L2 | quantized_fusion | — | — | no（operation requires quantized_fusion） |
+| `mc2_dispatch_cann_v1` | FUSE-009 | L2 | fused_backward | — | — | no（operation requires fused_backward） |
+| `mc2_dispatch_cann_v1` | MOE-001 | L3 | moe_forward | — | — | yes |
+| `mc2_dispatch_cann_v1` | MOE-002 | L3 | moe_backward | moe_forward | — | no（operation requires moe_backward） |
+| `mc2_dispatch_cann_v1` | MOE-003 | L3 | moe_forward, moe_backward | — | — | no（operation requires moe_backward） |
+| `mc2_dispatch_cann_v1` | MOE-004 | L3 | moe_backward, recompute | moe_forward, moe_backward | — | no（operation requires moe_backward, recompute） |
+| `mc2_dispatch_cann_v1` | MOE-005 | L3 | moe_forward | — | — | yes |
+| `mc2_dispatch_cann_v1` | MOE-006 | L3 | moe_forward | — | — | yes |
+| `mc2_dispatch_cann_v1` | MOE-007 | L3 | concurrent | — | — | no（operation requires concurrent） |
+| `mc2_dispatch_cann_v1` | MOE-008 | L3 | moe_forward | — | — | yes |
+| `mc2_dispatch_cann_v1` | MOE-009 | L3 | moe_forward, dynamic_shapes | — | — | not_implemented（Native resized workspace lifecycle is pending） |
+| `mc2_dispatch_cann_v1` | LAYER-001 | L4 | router_layer | — | — | no（operation requires router_layer） |
+| `mc2_dispatch_cann_v1` | LAYER-002 | L4 | router_layer, moe_backward | — | — | no（operation requires moe_backward, router_layer） |
 | `mc2_dispatch_cann_v1` | LAYER-003 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `mc2_dispatch_cann_v1` | LAYER-004 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `mc2_dispatch_cann_v1` | LAYER-005 | L4 | rank_dedup, dedup_training | — | — | not_applicable（this case measures rank dedup; the plan selects dedup.mode=none） |
 | `mc2_dispatch_cann_v1` | LAYER-006 | L4 | server_dedup, dedup_training | — | — | not_applicable（this case measures server dedup; the plan selects dedup.mode=none） |
-| `mc2_dispatch_cann_v1` | LAYER-007 | L3 | moe_forward | — | — | not_applicable（L3 replay needs a real_trace_replay workload; this configuration does not select one） |
+| `mc2_dispatch_cann_v1` | LAYER-007 | L3 | moe_forward | — | — | conditional（only when workload={'routing': 'real_trace_replay'}） |
 | `mc2_dispatch_cann_v1` | LAYER-008 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `mc2_dispatch_cann_v1` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | COMM-001 | L1 | dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | COMM-003 | L1 | dispatch, combine | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | COMM-004 | L1 | dispatch, combine | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | COMM-005 | L1 | dispatch, async_dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | COMM-006 | L1 | dispatch, combine, async_combine | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | COMM-007 | L1 | dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | COMM-008 | L1 | dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
+| `mc2_dispatch_cann_v1` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（operation requires moe_backward, router_layer） |
+| `mc2_dispatch_cann_v3` | COMM-001 | L1 | dispatch | — | — | yes |
+| `mc2_dispatch_cann_v3` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（operation requires cached_dispatch） |
+| `mc2_dispatch_cann_v3` | COMM-003 | L1 | dispatch, combine | — | — | no（operation requires combine, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (combine declared for Ascend910_93)） |
+| `mc2_dispatch_cann_v3` | COMM-004 | L1 | dispatch, combine | — | — | no（operation requires combine, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (combine declared for Ascend910_93)） |
+| `mc2_dispatch_cann_v3` | COMM-005 | L1 | dispatch, async_dispatch | — | — | no（operation requires async_dispatch） |
+| `mc2_dispatch_cann_v3` | COMM-006 | L1 | dispatch, combine, async_combine | — | — | no（operation requires async_combine, combine, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (combine declared for Ascend910_93)） |
+| `mc2_dispatch_cann_v3` | COMM-007 | L1 | dispatch | — | — | yes |
+| `mc2_dispatch_cann_v3` | COMM-008 | L1 | dispatch | — | — | yes |
+| `mc2_dispatch_cann_v3` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | no（operation requires quantized_dispatch, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (quantized_dispatch declared for Ascend950)） |
 | `mc2_dispatch_cann_v3` | COMM-010 | L1 | — | — | dedup.mode=rank → rank_dedup; dedup.mode=server → server_dedup | not_applicable（deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none） |
-| `mc2_dispatch_cann_v3` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | no（tokens per rank exceeds adapter capacity 512） |
+| `mc2_dispatch_cann_v3` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | no（operation requires combine_add_rmsnorm） |
 | `mc2_dispatch_cann_v3` | COMM-012 | L1 | planned_dispatch | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `mc2_dispatch_cann_v3` | FUSE-001 | L2 | dispatch | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | FUSE-002 | L2 | dispatch_gmm | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | FUSE-003 | L2 | dispatch, combine | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | FUSE-004 | L2 | gmm_combine | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | FUSE-005 | L2 | chunk_pipeline | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | FUSE-006 | L2 | tile_schedule | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | FUSE-007 | L2 | comm_resources | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | FUSE-008 | L2 | quantized_fusion | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | FUSE-009 | L2 | fused_backward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | MOE-001 | L3 | moe_forward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | MOE-002 | L3 | moe_backward | moe_forward | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | MOE-003 | L3 | moe_forward, moe_backward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | MOE-004 | L3 | moe_backward, recompute | moe_forward, moe_backward | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | MOE-005 | L3 | moe_forward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | MOE-006 | L3 | moe_forward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | MOE-007 | L3 | concurrent | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | MOE-008 | L3 | moe_forward | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | MOE-009 | L3 | moe_forward, dynamic_shapes | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | LAYER-001 | L4 | router_layer | — | — | no（tokens per rank exceeds adapter capacity 512） |
-| `mc2_dispatch_cann_v3` | LAYER-002 | L4 | router_layer, moe_backward | — | — | no（tokens per rank exceeds adapter capacity 512） |
+| `mc2_dispatch_cann_v3` | FUSE-001 | L2 | dispatch | — | — | yes |
+| `mc2_dispatch_cann_v3` | FUSE-002 | L2 | dispatch_gmm | — | — | no（operation requires dispatch_gmm） |
+| `mc2_dispatch_cann_v3` | FUSE-003 | L2 | dispatch, combine | — | — | no（operation requires combine, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (combine declared for Ascend910_93)） |
+| `mc2_dispatch_cann_v3` | FUSE-004 | L2 | gmm_combine | — | — | no（operation requires gmm_combine） |
+| `mc2_dispatch_cann_v3` | FUSE-005 | L2 | chunk_pipeline | — | — | no（operation requires chunk_pipeline） |
+| `mc2_dispatch_cann_v3` | FUSE-006 | L2 | tile_schedule | — | — | no（operation requires tile_schedule） |
+| `mc2_dispatch_cann_v3` | FUSE-007 | L2 | comm_resources | — | — | no（operation requires comm_resources） |
+| `mc2_dispatch_cann_v3` | FUSE-008 | L2 | quantized_fusion | — | — | no（operation requires quantized_fusion） |
+| `mc2_dispatch_cann_v3` | FUSE-009 | L2 | fused_backward | — | — | not_applicable（forward-only configuration selects a training case） |
+| `mc2_dispatch_cann_v3` | MOE-001 | L3 | moe_forward | — | — | no（operation requires moe_forward, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (moe_forward declared for Ascend910_93)） |
+| `mc2_dispatch_cann_v3` | MOE-002 | L3 | moe_backward | moe_forward | — | not_applicable（forward-only configuration selects a training case） |
+| `mc2_dispatch_cann_v3` | MOE-003 | L3 | moe_forward, moe_backward | — | — | not_applicable（forward-only configuration selects a training case） |
+| `mc2_dispatch_cann_v3` | MOE-004 | L3 | moe_backward, recompute | moe_forward, moe_backward | — | not_applicable（forward-only configuration selects a training case） |
+| `mc2_dispatch_cann_v3` | MOE-005 | L3 | moe_forward | — | — | no（operation requires moe_forward, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (moe_forward declared for Ascend910_93)） |
+| `mc2_dispatch_cann_v3` | MOE-006 | L3 | moe_forward | — | — | no（operation requires moe_forward, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (moe_forward declared for Ascend910_93)） |
+| `mc2_dispatch_cann_v3` | MOE-007 | L3 | concurrent | — | — | no（operation requires concurrent） |
+| `mc2_dispatch_cann_v3` | MOE-008 | L3 | moe_forward | — | — | no（operation requires moe_forward, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (moe_forward declared for Ascend910_93)） |
+| `mc2_dispatch_cann_v3` | MOE-009 | L3 | moe_forward, dynamic_shapes | — | — | no（operation requires dynamic_shapes, moe_forward, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (moe_forward declared for Ascend910_93)） |
+| `mc2_dispatch_cann_v3` | LAYER-001 | L4 | router_layer | — | — | no（operation requires router_layer） |
+| `mc2_dispatch_cann_v3` | LAYER-002 | L4 | router_layer, moe_backward | — | — | not_applicable（forward-only configuration selects a training case） |
 | `mc2_dispatch_cann_v3` | LAYER-003 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `mc2_dispatch_cann_v3` | LAYER-004 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `mc2_dispatch_cann_v3` | LAYER-005 | L4 | rank_dedup, dedup_training | — | — | not_applicable（this case measures rank dedup; the plan selects dedup.mode=none） |
 | `mc2_dispatch_cann_v3` | LAYER-006 | L4 | server_dedup, dedup_training | — | — | not_applicable（this case measures server dedup; the plan selects dedup.mode=none） |
 | `mc2_dispatch_cann_v3` | LAYER-007 | L3 | moe_forward | — | — | not_applicable（L3 replay needs a real_trace_replay workload; this configuration does not select one） |
 | `mc2_dispatch_cann_v3` | LAYER-008 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
-| `mc2_dispatch_cann_v3` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（tokens per rank exceeds adapter capacity 512） |
+| `mc2_dispatch_cann_v3` | LAYER-009 | L4 | router_layer, moe_backward | — | — | not_applicable（forward-only configuration selects a training case） |
 | `mc2_fsdpturbo` | COMM-001 | L1 | dispatch | — | — | no（operation requires dispatch） |
 | `mc2_fsdpturbo` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（operation requires cached_dispatch, dispatch） |
 | `mc2_fsdpturbo` | COMM-003 | L1 | dispatch, combine | — | — | no（operation requires combine, dispatch） |
@@ -1386,7 +1346,7 @@ Case 定义 + `common/scheduler.py` 的实际判定。
 | `moonep_dynamic_planner` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | no（operation requires dispatch, quantized_dispatch） |
 | `moonep_dynamic_planner` | COMM-010 | L1 | — | — | dedup.mode=rank → rank_dedup; dedup.mode=server → server_dedup | not_applicable（deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none） |
 | `moonep_dynamic_planner` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | no（operation requires combine_add_rmsnorm） |
-| `moonep_dynamic_planner` | COMM-012 | L1 | planned_dispatch | — | — | conditional（only when load_balance={'enabled': True}） |
+| `moonep_dynamic_planner` | COMM-012 | L1 | planned_dispatch | — | — | yes |
 | `moonep_dynamic_planner` | FUSE-001 | L2 | dispatch | — | — | no（operation requires dispatch） |
 | `moonep_dynamic_planner` | FUSE-002 | L2 | dispatch_gmm | — | — | no（operation requires dispatch_gmm） |
 | `moonep_dynamic_planner` | FUSE-003 | L2 | dispatch, combine | — | — | no（operation requires combine, dispatch） |
@@ -1407,12 +1367,12 @@ Case 定义 + `common/scheduler.py` 的实际判定。
 | `moonep_dynamic_planner` | MOE-009 | L3 | moe_forward, dynamic_shapes | — | — | no（operation requires dynamic_shapes, moe_forward） |
 | `moonep_dynamic_planner` | LAYER-001 | L4 | router_layer | — | — | no（operation requires router_layer） |
 | `moonep_dynamic_planner` | LAYER-002 | L4 | router_layer, moe_backward | — | — | no（operation requires moe_backward, router_layer） |
-| `moonep_dynamic_planner` | LAYER-003 | L4 | dynamic_planner | — | — | conditional（only when load_balance={'enabled': True}） |
-| `moonep_dynamic_planner` | LAYER-004 | L4 | dynamic_planner | — | — | conditional（only when load_balance={'enabled': True}） |
+| `moonep_dynamic_planner` | LAYER-003 | L4 | dynamic_planner | — | — | yes |
+| `moonep_dynamic_planner` | LAYER-004 | L4 | dynamic_planner | — | — | yes |
 | `moonep_dynamic_planner` | LAYER-005 | L4 | rank_dedup, dedup_training | — | — | not_applicable（this case measures rank dedup; the plan selects dedup.mode=none） |
 | `moonep_dynamic_planner` | LAYER-006 | L4 | server_dedup, dedup_training | — | — | not_applicable（this case measures server dedup; the plan selects dedup.mode=none） |
 | `moonep_dynamic_planner` | LAYER-007 | L3 | moe_forward | — | — | not_applicable（L3 replay needs a real_trace_replay workload; this configuration does not select one） |
-| `moonep_dynamic_planner` | LAYER-008 | L4 | dynamic_planner | — | — | conditional（only when load_balance={'enabled': True}） |
+| `moonep_dynamic_planner` | LAYER-008 | L4 | dynamic_planner | — | — | yes |
 | `moonep_dynamic_planner` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（operation requires moe_backward, router_layer） |
 | `moonep_server_dedup` | COMM-001 | L1 | dispatch | — | — | no（operation requires dispatch） |
 | `moonep_server_dedup` | COMM-002 | L1 | dispatch, cached_dispatch | — | — | no（operation requires cached_dispatch, dispatch） |
@@ -1423,7 +1383,7 @@ Case 定义 + `common/scheduler.py` 的实际判定。
 | `moonep_server_dedup` | COMM-007 | L1 | dispatch | — | — | no（operation requires dispatch） |
 | `moonep_server_dedup` | COMM-008 | L1 | dispatch | — | — | no（operation requires dispatch） |
 | `moonep_server_dedup` | COMM-009 | L1 | dispatch, quantized_dispatch | — | — | no（operation requires dispatch, quantized_dispatch） |
-| `moonep_server_dedup` | COMM-010 | L1 | — | — | dedup.mode=rank → rank_dedup; dedup.mode=server → server_dedup | conditional（only when dedup={'mode': 'server'}） |
+| `moonep_server_dedup` | COMM-010 | L1 | — | — | dedup.mode=rank → rank_dedup; dedup.mode=server → server_dedup | yes |
 | `moonep_server_dedup` | COMM-011 | L1 | combine_add_rmsnorm | dispatch | — | no（operation requires combine_add_rmsnorm） |
 | `moonep_server_dedup` | COMM-012 | L1 | planned_dispatch | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `moonep_server_dedup` | FUSE-001 | L2 | dispatch | — | — | no（operation requires dispatch） |
@@ -1449,7 +1409,7 @@ Case 定义 + `common/scheduler.py` 的实际判定。
 | `moonep_server_dedup` | LAYER-003 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `moonep_server_dedup` | LAYER-004 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `moonep_server_dedup` | LAYER-005 | L4 | rank_dedup, dedup_training | — | — | conditional（only when dedup={'mode': 'rank'}） |
-| `moonep_server_dedup` | LAYER-006 | L4 | server_dedup, dedup_training | — | — | conditional（only when dedup={'mode': 'server'}） |
+| `moonep_server_dedup` | LAYER-006 | L4 | server_dedup, dedup_training | — | — | yes |
 | `moonep_server_dedup` | LAYER-007 | L3 | moe_forward | — | — | not_applicable（L3 replay needs a real_trace_replay workload; this configuration does not select one） |
 | `moonep_server_dedup` | LAYER-008 | L4 | dynamic_planner | — | — | not_applicable（the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true） |
 | `moonep_server_dedup` | LAYER-009 | L4 | router_layer, moe_backward | — | — | no（operation requires moe_backward, router_layer） |
@@ -1882,45 +1842,6 @@ Case 定义 + `common/scheduler.py` 的实际判定。
 | `deepep_sglang` | LAYER-006 | L4 | this case measures server dedup; the plan selects dedup.mode=none |
 | `deepep_sglang` | LAYER-008 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `deepep_sglang` | LAYER-009 | L4 | operation requires router_layer |
-| `deepep_v2_ascend` | COMM-001 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-002 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-003 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-004 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-005 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-006 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-007 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-008 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-009 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-010 | L1 | deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none |
-| `deepep_v2_ascend` | COMM-011 | L1 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | COMM-012 | L1 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | FUSE-001 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-002 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-003 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-004 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-005 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-006 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-007 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-008 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | FUSE-009 | L2 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-001 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-002 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-003 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-004 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-005 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-006 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-007 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-008 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | MOE-009 | L3 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | LAYER-001 | L4 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | LAYER-002 | L4 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
-| `deepep_v2_ascend` | LAYER-003 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | LAYER-004 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | LAYER-005 | L4 | this case measures rank dedup; the plan selects dedup.mode=none |
-| `deepep_v2_ascend` | LAYER-006 | L4 | this case measures server dedup; the plan selects dedup.mode=none |
-| `deepep_v2_ascend` | LAYER-007 | L3 | L3 replay needs a real_trace_replay workload; this configuration does not select one |
-| `deepep_v2_ascend` | LAYER-008 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `deepep_v2_ascend` | LAYER-009 | L4 | EP8 outside adapter's supported EP sizes [32, 64, 128] |
 | `dispatch_ffn_combine_sglang` | COMM-001 | L1 | operation requires dispatch |
 | `dispatch_ffn_combine_sglang` | COMM-002 | L1 | operation requires cached_dispatch, dispatch |
 | `dispatch_ffn_combine_sglang` | COMM-003 | L1 | operation requires combine, dispatch |
@@ -2114,95 +2035,74 @@ Case 定义 + `common/scheduler.py` 的实际判定。
 | `fused_fsdpturbo` | LAYER-006 | L4 | this case measures server dedup; the plan selects dedup.mode=none |
 | `fused_fsdpturbo` | LAYER-008 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `fused_fsdpturbo` | LAYER-009 | L4 | operation requires router_layer |
-| `hierarchical_alltoallv_mindspeed` | COMM-001 | L1 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | COMM-002 | L1 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | COMM-003 | L1 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | COMM-004 | L1 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | COMM-005 | L1 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | COMM-006 | L1 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | COMM-007 | L1 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | COMM-008 | L1 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | COMM-009 | L1 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
+| `hierarchical_alltoallv_mindspeed` | COMM-001 | L1 | operation requires dispatch |
+| `hierarchical_alltoallv_mindspeed` | COMM-002 | L1 | operation requires cached_dispatch, dispatch |
+| `hierarchical_alltoallv_mindspeed` | COMM-003 | L1 | operation requires combine, dispatch |
+| `hierarchical_alltoallv_mindspeed` | COMM-004 | L1 | operation requires combine, dispatch |
+| `hierarchical_alltoallv_mindspeed` | COMM-005 | L1 | operation requires async_dispatch, dispatch |
+| `hierarchical_alltoallv_mindspeed` | COMM-006 | L1 | operation requires async_combine, combine, dispatch |
+| `hierarchical_alltoallv_mindspeed` | COMM-007 | L1 | operation requires dispatch |
+| `hierarchical_alltoallv_mindspeed` | COMM-008 | L1 | operation requires dispatch |
+| `hierarchical_alltoallv_mindspeed` | COMM-009 | L1 | operation requires dispatch, quantized_dispatch |
 | `hierarchical_alltoallv_mindspeed` | COMM-010 | L1 | deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none |
-| `hierarchical_alltoallv_mindspeed` | COMM-011 | L1 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
+| `hierarchical_alltoallv_mindspeed` | COMM-011 | L1 | operation requires combine_add_rmsnorm |
 | `hierarchical_alltoallv_mindspeed` | COMM-012 | L1 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `hierarchical_alltoallv_mindspeed` | FUSE-001 | L2 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | FUSE-002 | L2 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | FUSE-003 | L2 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | FUSE-004 | L2 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | FUSE-005 | L2 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | FUSE-006 | L2 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | FUSE-007 | L2 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | FUSE-008 | L2 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | FUSE-009 | L2 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | MOE-001 | L3 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | MOE-002 | L3 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | MOE-003 | L3 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | MOE-004 | L3 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | MOE-005 | L3 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | MOE-006 | L3 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | MOE-007 | L3 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | MOE-008 | L3 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | MOE-009 | L3 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | LAYER-001 | L4 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `hierarchical_alltoallv_mindspeed` | LAYER-002 | L4 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
+| `hierarchical_alltoallv_mindspeed` | FUSE-001 | L2 | operation requires dispatch |
+| `hierarchical_alltoallv_mindspeed` | FUSE-002 | L2 | operation requires dispatch_gmm |
+| `hierarchical_alltoallv_mindspeed` | FUSE-003 | L2 | operation requires combine, dispatch |
+| `hierarchical_alltoallv_mindspeed` | FUSE-004 | L2 | operation requires gmm_combine |
+| `hierarchical_alltoallv_mindspeed` | FUSE-005 | L2 | operation requires chunk_pipeline |
+| `hierarchical_alltoallv_mindspeed` | FUSE-006 | L2 | operation requires tile_schedule |
+| `hierarchical_alltoallv_mindspeed` | FUSE-007 | L2 | operation requires comm_resources |
+| `hierarchical_alltoallv_mindspeed` | FUSE-008 | L2 | operation requires quantized_fusion |
+| `hierarchical_alltoallv_mindspeed` | FUSE-009 | L2 | operation requires fused_backward |
+| `hierarchical_alltoallv_mindspeed` | MOE-004 | L3 | operation requires recompute |
+| `hierarchical_alltoallv_mindspeed` | MOE-007 | L3 | operation requires concurrent |
+| `hierarchical_alltoallv_mindspeed` | MOE-009 | L3 | operation requires dynamic_shapes |
 | `hierarchical_alltoallv_mindspeed` | LAYER-003 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `hierarchical_alltoallv_mindspeed` | LAYER-004 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `hierarchical_alltoallv_mindspeed` | LAYER-005 | L4 | this case measures rank dedup; the plan selects dedup.mode=none |
 | `hierarchical_alltoallv_mindspeed` | LAYER-006 | L4 | this case measures server dedup; the plan selects dedup.mode=none |
-| `hierarchical_alltoallv_mindspeed` | LAYER-007 | L3 | L3 replay needs a real_trace_replay workload; this configuration does not select one |
 | `hierarchical_alltoallv_mindspeed` | LAYER-008 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `hierarchical_alltoallv_mindspeed` | LAYER-009 | L4 | native hierarchy requires at least two outer ranks, each with at least two inner ranks |
-| `mc2_combine_add_rmsnorm_cann` | COMM-001 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | COMM-002 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | COMM-003 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | COMM-004 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | COMM-005 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | COMM-006 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | COMM-007 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | COMM-008 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | COMM-009 | L1 | tokens per rank exceeds adapter capacity 512 |
+| `mc2_combine_add_rmsnorm_cann` | COMM-002 | L1 | operation requires cached_dispatch |
+| `mc2_combine_add_rmsnorm_cann` | COMM-003 | L1 | operation requires combine |
+| `mc2_combine_add_rmsnorm_cann` | COMM-004 | L1 | operation requires combine |
+| `mc2_combine_add_rmsnorm_cann` | COMM-005 | L1 | operation requires async_dispatch |
+| `mc2_combine_add_rmsnorm_cann` | COMM-006 | L1 | operation requires async_combine, combine |
+| `mc2_combine_add_rmsnorm_cann` | COMM-009 | L1 | operation requires quantized_dispatch |
 | `mc2_combine_add_rmsnorm_cann` | COMM-010 | L1 | deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none |
-| `mc2_combine_add_rmsnorm_cann` | COMM-011 | L1 | tokens per rank exceeds adapter capacity 512 |
 | `mc2_combine_add_rmsnorm_cann` | COMM-012 | L1 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-001 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-002 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-003 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-004 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-005 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-006 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-007 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-008 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | FUSE-009 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | MOE-001 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | MOE-002 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | MOE-003 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | MOE-004 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | MOE-005 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | MOE-006 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | MOE-007 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | MOE-008 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | MOE-009 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | LAYER-001 | L4 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_combine_add_rmsnorm_cann` | LAYER-002 | L4 | tokens per rank exceeds adapter capacity 512 |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-002 | L2 | operation requires dispatch_gmm |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-003 | L2 | operation requires combine |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-004 | L2 | operation requires gmm_combine |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-005 | L2 | operation requires chunk_pipeline |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-006 | L2 | operation requires tile_schedule |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-007 | L2 | operation requires comm_resources |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-008 | L2 | operation requires quantized_fusion |
+| `mc2_combine_add_rmsnorm_cann` | FUSE-009 | L2 | operation requires fused_backward |
+| `mc2_combine_add_rmsnorm_cann` | MOE-001 | L3 | operation requires moe_forward |
+| `mc2_combine_add_rmsnorm_cann` | MOE-002 | L3 | operation requires moe_backward |
+| `mc2_combine_add_rmsnorm_cann` | MOE-003 | L3 | operation requires moe_backward, moe_forward |
+| `mc2_combine_add_rmsnorm_cann` | MOE-004 | L3 | operation requires moe_backward, recompute |
+| `mc2_combine_add_rmsnorm_cann` | MOE-005 | L3 | operation requires moe_forward |
+| `mc2_combine_add_rmsnorm_cann` | MOE-006 | L3 | operation requires moe_forward |
+| `mc2_combine_add_rmsnorm_cann` | MOE-007 | L3 | operation requires concurrent |
+| `mc2_combine_add_rmsnorm_cann` | MOE-008 | L3 | operation requires moe_forward |
+| `mc2_combine_add_rmsnorm_cann` | MOE-009 | L3 | operation requires dynamic_shapes, moe_forward |
+| `mc2_combine_add_rmsnorm_cann` | LAYER-001 | L4 | operation requires router_layer |
+| `mc2_combine_add_rmsnorm_cann` | LAYER-002 | L4 | operation requires moe_backward, router_layer |
 | `mc2_combine_add_rmsnorm_cann` | LAYER-003 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `mc2_combine_add_rmsnorm_cann` | LAYER-004 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `mc2_combine_add_rmsnorm_cann` | LAYER-005 | L4 | this case measures rank dedup; the plan selects dedup.mode=none |
 | `mc2_combine_add_rmsnorm_cann` | LAYER-006 | L4 | this case measures server dedup; the plan selects dedup.mode=none |
 | `mc2_combine_add_rmsnorm_cann` | LAYER-007 | L3 | L3 replay needs a real_trace_replay workload; this configuration does not select one |
 | `mc2_combine_add_rmsnorm_cann` | LAYER-008 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `mc2_combine_add_rmsnorm_cann` | LAYER-009 | L4 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann` | COMM-001 | L1 | a single 950DT V2 invocation supports at most 512 tokens per rank |
-| `mc2_dispatch_cann` | COMM-002 | L1 | a single 950DT V2 invocation supports at most 512 tokens per rank |
-| `mc2_dispatch_cann` | COMM-003 | L1 | a single 950DT V2 invocation supports at most 512 tokens per rank |
-| `mc2_dispatch_cann` | COMM-004 | L1 | a single 950DT V2 invocation supports at most 512 tokens per rank |
-| `mc2_dispatch_cann` | COMM-005 | L1 | a single 950DT V2 invocation supports at most 512 tokens per rank |
-| `mc2_dispatch_cann` | COMM-006 | L1 | a single 950DT V2 invocation supports at most 512 tokens per rank |
-| `mc2_dispatch_cann` | COMM-007 | L1 | a single 950DT V2 invocation supports at most 512 tokens per rank |
-| `mc2_dispatch_cann` | COMM-008 | L1 | a single 950DT V2 invocation supports at most 512 tokens per rank |
-| `mc2_dispatch_cann` | COMM-009 | L1 | a single 950DT V2 invocation supports at most 512 tokens per rank |
+| `mc2_combine_add_rmsnorm_cann` | LAYER-009 | L4 | operation requires moe_backward, router_layer |
+| `mc2_dispatch_cann` | COMM-002 | L1 | operation requires cached_dispatch |
+| `mc2_dispatch_cann` | COMM-005 | L1 | operation requires async_dispatch |
+| `mc2_dispatch_cann` | COMM-006 | L1 | operation requires async_combine |
 | `mc2_dispatch_cann` | COMM-010 | L1 | deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none |
-| `mc2_dispatch_cann` | COMM-011 | L1 | a single 950DT V2 invocation supports at most 512 tokens per rank |
+| `mc2_dispatch_cann` | COMM-011 | L1 | operation requires combine_add_rmsnorm |
 | `mc2_dispatch_cann` | COMM-012 | L1 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `mc2_dispatch_cann` | FUSE-002 | L2 | operation requires dispatch_gmm |
 | `mc2_dispatch_cann` | FUSE-004 | L2 | operation requires gmm_combine |
@@ -2222,84 +2122,68 @@ Case 定义 + `common/scheduler.py` 的实际判定。
 | `mc2_dispatch_cann` | LAYER-006 | L4 | this case measures server dedup; the plan selects dedup.mode=none |
 | `mc2_dispatch_cann` | LAYER-008 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `mc2_dispatch_cann` | LAYER-009 | L4 | operation requires router_layer |
-| `mc2_dispatch_cann_v1` | COMM-001 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | COMM-002 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | COMM-003 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | COMM-004 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | COMM-005 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | COMM-006 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | COMM-007 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | COMM-008 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | COMM-009 | L1 | tokens per rank exceeds adapter capacity 512 |
+| `mc2_dispatch_cann_v1` | COMM-002 | L1 | operation requires cached_dispatch |
+| `mc2_dispatch_cann_v1` | COMM-005 | L1 | operation requires async_dispatch |
+| `mc2_dispatch_cann_v1` | COMM-006 | L1 | operation requires async_combine |
+| `mc2_dispatch_cann_v1` | COMM-009 | L1 | operation requires quantized_dispatch |
 | `mc2_dispatch_cann_v1` | COMM-010 | L1 | deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none |
-| `mc2_dispatch_cann_v1` | COMM-011 | L1 | tokens per rank exceeds adapter capacity 512 |
+| `mc2_dispatch_cann_v1` | COMM-011 | L1 | operation requires combine_add_rmsnorm |
 | `mc2_dispatch_cann_v1` | COMM-012 | L1 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `mc2_dispatch_cann_v1` | FUSE-001 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | FUSE-002 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | FUSE-003 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | FUSE-004 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | FUSE-005 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | FUSE-006 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | FUSE-007 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | FUSE-008 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | FUSE-009 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | MOE-001 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | MOE-002 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | MOE-003 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | MOE-004 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | MOE-005 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | MOE-006 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | MOE-007 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | MOE-008 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | MOE-009 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | LAYER-001 | L4 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v1` | LAYER-002 | L4 | tokens per rank exceeds adapter capacity 512 |
+| `mc2_dispatch_cann_v1` | FUSE-002 | L2 | operation requires dispatch_gmm |
+| `mc2_dispatch_cann_v1` | FUSE-004 | L2 | operation requires gmm_combine |
+| `mc2_dispatch_cann_v1` | FUSE-005 | L2 | operation requires chunk_pipeline |
+| `mc2_dispatch_cann_v1` | FUSE-006 | L2 | operation requires tile_schedule |
+| `mc2_dispatch_cann_v1` | FUSE-007 | L2 | operation requires comm_resources |
+| `mc2_dispatch_cann_v1` | FUSE-008 | L2 | operation requires quantized_fusion |
+| `mc2_dispatch_cann_v1` | FUSE-009 | L2 | operation requires fused_backward |
+| `mc2_dispatch_cann_v1` | MOE-002 | L3 | operation requires moe_backward |
+| `mc2_dispatch_cann_v1` | MOE-003 | L3 | operation requires moe_backward |
+| `mc2_dispatch_cann_v1` | MOE-004 | L3 | operation requires moe_backward, recompute |
+| `mc2_dispatch_cann_v1` | MOE-007 | L3 | operation requires concurrent |
+| `mc2_dispatch_cann_v1` | MOE-009 | L3 | Native resized workspace lifecycle is pending |
+| `mc2_dispatch_cann_v1` | LAYER-001 | L4 | operation requires router_layer |
+| `mc2_dispatch_cann_v1` | LAYER-002 | L4 | operation requires moe_backward, router_layer |
 | `mc2_dispatch_cann_v1` | LAYER-003 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `mc2_dispatch_cann_v1` | LAYER-004 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `mc2_dispatch_cann_v1` | LAYER-005 | L4 | this case measures rank dedup; the plan selects dedup.mode=none |
 | `mc2_dispatch_cann_v1` | LAYER-006 | L4 | this case measures server dedup; the plan selects dedup.mode=none |
-| `mc2_dispatch_cann_v1` | LAYER-007 | L3 | L3 replay needs a real_trace_replay workload; this configuration does not select one |
 | `mc2_dispatch_cann_v1` | LAYER-008 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `mc2_dispatch_cann_v1` | LAYER-009 | L4 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | COMM-001 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | COMM-002 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | COMM-003 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | COMM-004 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | COMM-005 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | COMM-006 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | COMM-007 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | COMM-008 | L1 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | COMM-009 | L1 | tokens per rank exceeds adapter capacity 512 |
+| `mc2_dispatch_cann_v1` | LAYER-009 | L4 | operation requires moe_backward, router_layer |
+| `mc2_dispatch_cann_v3` | COMM-002 | L1 | operation requires cached_dispatch |
+| `mc2_dispatch_cann_v3` | COMM-003 | L1 | operation requires combine, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (combine declared for Ascend910_93) |
+| `mc2_dispatch_cann_v3` | COMM-004 | L1 | operation requires combine, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (combine declared for Ascend910_93) |
+| `mc2_dispatch_cann_v3` | COMM-005 | L1 | operation requires async_dispatch |
+| `mc2_dispatch_cann_v3` | COMM-006 | L1 | operation requires async_combine, combine, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (combine declared for Ascend910_93) |
+| `mc2_dispatch_cann_v3` | COMM-009 | L1 | operation requires quantized_dispatch, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (quantized_dispatch declared for Ascend950) |
 | `mc2_dispatch_cann_v3` | COMM-010 | L1 | deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none |
-| `mc2_dispatch_cann_v3` | COMM-011 | L1 | tokens per rank exceeds adapter capacity 512 |
+| `mc2_dispatch_cann_v3` | COMM-011 | L1 | operation requires combine_add_rmsnorm |
 | `mc2_dispatch_cann_v3` | COMM-012 | L1 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `mc2_dispatch_cann_v3` | FUSE-001 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | FUSE-002 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | FUSE-003 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | FUSE-004 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | FUSE-005 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | FUSE-006 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | FUSE-007 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | FUSE-008 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | FUSE-009 | L2 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | MOE-001 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | MOE-002 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | MOE-003 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | MOE-004 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | MOE-005 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | MOE-006 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | MOE-007 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | MOE-008 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | MOE-009 | L3 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | LAYER-001 | L4 | tokens per rank exceeds adapter capacity 512 |
-| `mc2_dispatch_cann_v3` | LAYER-002 | L4 | tokens per rank exceeds adapter capacity 512 |
+| `mc2_dispatch_cann_v3` | FUSE-002 | L2 | operation requires dispatch_gmm |
+| `mc2_dispatch_cann_v3` | FUSE-003 | L2 | operation requires combine, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (combine declared for Ascend910_93) |
+| `mc2_dispatch_cann_v3` | FUSE-004 | L2 | operation requires gmm_combine |
+| `mc2_dispatch_cann_v3` | FUSE-005 | L2 | operation requires chunk_pipeline |
+| `mc2_dispatch_cann_v3` | FUSE-006 | L2 | operation requires tile_schedule |
+| `mc2_dispatch_cann_v3` | FUSE-007 | L2 | operation requires comm_resources |
+| `mc2_dispatch_cann_v3` | FUSE-008 | L2 | operation requires quantized_fusion |
+| `mc2_dispatch_cann_v3` | FUSE-009 | L2 | forward-only configuration selects a training case |
+| `mc2_dispatch_cann_v3` | MOE-001 | L3 | operation requires moe_forward, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (moe_forward declared for Ascend910_93) |
+| `mc2_dispatch_cann_v3` | MOE-002 | L3 | forward-only configuration selects a training case |
+| `mc2_dispatch_cann_v3` | MOE-003 | L3 | forward-only configuration selects a training case |
+| `mc2_dispatch_cann_v3` | MOE-004 | L3 | forward-only configuration selects a training case |
+| `mc2_dispatch_cann_v3` | MOE-005 | L3 | operation requires moe_forward, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (moe_forward declared for Ascend910_93) |
+| `mc2_dispatch_cann_v3` | MOE-006 | L3 | operation requires moe_forward, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (moe_forward declared for Ascend910_93) |
+| `mc2_dispatch_cann_v3` | MOE-007 | L3 | operation requires concurrent |
+| `mc2_dispatch_cann_v3` | MOE-008 | L3 | operation requires moe_forward, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (moe_forward declared for Ascend910_93) |
+| `mc2_dispatch_cann_v3` | MOE-009 | L3 | operation requires dynamic_shapes, moe_forward, which mc2_dispatch_cann_v3 does not implement on this host (SoC unknown) (moe_forward declared for Ascend910_93) |
+| `mc2_dispatch_cann_v3` | LAYER-001 | L4 | operation requires router_layer |
+| `mc2_dispatch_cann_v3` | LAYER-002 | L4 | forward-only configuration selects a training case |
 | `mc2_dispatch_cann_v3` | LAYER-003 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `mc2_dispatch_cann_v3` | LAYER-004 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
 | `mc2_dispatch_cann_v3` | LAYER-005 | L4 | this case measures rank dedup; the plan selects dedup.mode=none |
 | `mc2_dispatch_cann_v3` | LAYER-006 | L4 | this case measures server dedup; the plan selects dedup.mode=none |
 | `mc2_dispatch_cann_v3` | LAYER-007 | L3 | L3 replay needs a real_trace_replay workload; this configuration does not select one |
 | `mc2_dispatch_cann_v3` | LAYER-008 | L4 | the planner is disabled in this configuration; the load_balance suite measures this case with load_balance.enabled=true |
-| `mc2_dispatch_cann_v3` | LAYER-009 | L4 | tokens per rank exceeds adapter capacity 512 |
+| `mc2_dispatch_cann_v3` | LAYER-009 | L4 | forward-only configuration selects a training case |
 | `mc2_fsdpturbo` | COMM-001 | L1 | operation requires dispatch |
 | `mc2_fsdpturbo` | COMM-002 | L1 | operation requires cached_dispatch, dispatch |
 | `mc2_fsdpturbo` | COMM-003 | L1 | operation requires combine, dispatch |

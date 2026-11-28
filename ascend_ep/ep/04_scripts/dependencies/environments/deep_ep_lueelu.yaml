@@ -4,7 +4,7 @@ title: DeepEP (lueelu fork) environment
 description: >-
   Isolated environment for the operators built on the pinned lueelu/DeepEP fork. It
   installs the base requirements first and then this fork's `deep_ep`, so the module name
-  cannot be shadowed by the DeepEP_9283 fork used by deepep_v2_ascend.
+  cannot be shadowed by another DeepEP build installed into the base interpreter.
 isolated: true
 python: ">=3.10,<3.13"
 requirements:
@@ -12,8 +12,9 @@ requirements:
   - python/npu.txt
   - python/deep_ep.txt
 inherits: base
-conflicts_with:
-  - deep_ep_v2
+# DeepEP has a single pinned source now, so no other declared environment installs the
+# module name `deep_ep`.
+conflicts_with: []
 members:
   - deep-ep
   - deep-ep-experimental

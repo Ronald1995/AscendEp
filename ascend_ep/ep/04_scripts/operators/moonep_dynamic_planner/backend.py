@@ -3,6 +3,18 @@ from common.backend import BenchmarkUnavailable, EPBackend
 
 
 class MoonEPPlannedDispatchBackend(EPBackend):
+    """MoonEP's dev_npu planner, planned dispatch and replica-aware training.
+
+    Entry points: ``planned_dispatch`` (the native planner decides the expert
+    layout and returns it) and ``prepare_training`` (allocates the training buffer
+    and the weight/home-gradient/replica projections).  The training gradients are
+    produced by ``operators.moonep_dynamic_planner.training`` around this planned
+    dispatch, so ``moe_forward`` is not this adapter's path.
+    """
+
+    CAPABILITIES = ("planned_dispatch", "dynamic_planner", "router_weight_grad",
+                    "expert_weight_grad")
+
     def initialize(self, context):
         super().initialize(context)
         from npu_patch import Buffer, ShmemRuntime

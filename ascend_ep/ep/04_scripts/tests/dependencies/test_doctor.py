@@ -208,10 +208,22 @@ def test_unknown_profile_is_rejected():
 # The CPU-only expectation
 # ---------------------------------------------------------------------------
 def test_torch_is_probed_by_import(report):
+    """The probe reads the installed distribution, whatever version this host has.
+
+    The assertion is deliberately not ``status == "pass"``: the manifest pins the
+    torch that the benchmark container provides, so a developer host with an older
+    CPU wheel must report a *warn* that names the mismatch — that is the probe
+    working, not failing.  Pinning ``pass`` here would make the suite depend on the
+    machine that runs it, which is exactly the coupling the doctor exists to remove.
+    """
     torch_check = next(check for check in report.checks if check.id == "torch")
-    assert torch_check.status == "pass", torch_check.detail
     assert torch_check.evidence.get("imported") is True
     assert torch_check.evidence.get("version")
+    assert torch_check.status in ("pass", "warn"), torch_check.detail
+    if torch_check.status == "warn":
+        assert "does not satisfy" in torch_check.detail
+    else:
+        assert torch_check.detail.startswith("torch ")
 
 
 def test_npu_stack_fails_on_a_host_without_cann(report):

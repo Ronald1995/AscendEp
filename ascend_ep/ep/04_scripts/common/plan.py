@@ -21,8 +21,9 @@ import yaml
 
 from common import config_audit
 from common.cases import alias_map, case_counts, catalog
-from common.config import (LEVELS, load_raw, load_suite_overlays, merge, provenance_record,
-                           resolve_config, validate)
+from common.config import (LEVELS, apply_hardware, hardware_values, load_raw,
+                           load_suite_overlays, merge, provenance_record, resolve_config,
+                           validate)
 from common.registry import ROOT
 from common.scheduler import (ALIAS_MODES, case_index, check_completeness, make_plan,
                               merge_tasks)
@@ -304,7 +305,7 @@ def normalize_source(value):
     return value if value in TOPOLOGY_SOURCES else "unknown"
 
 
-def _apply_topology(plan, config, ep_size):
+def compose_topology(config, ep_size, pattern=None):
     """Compose the rank-to-server and server-to-supernode map for one EP point.
 
     Resolution order, highest first:
@@ -317,8 +318,15 @@ def _apply_topology(plan, config, ep_size):
     The last one is a synthetic layout, so it is recorded with
     ``source: plan`` and ``verified: false``.  Reporting never claims a derived
     map is physically verified; a real map sets ``verified: true`` itself.
+
+    This is public because it is the *only* normaliser of a declared topology
+    block: a benchmark plan and a smoke profile must compose the same declaration
+    into the same map, including the rank-domain validation and the
+    ``source``/``verified`` bookkeeping.  ``pattern`` is the plan-level layout
+    declaration (``server_size``/``rank_to_server``/...); the configuration's own
+    ``topology`` block always wins over it.
     """
-    pattern = dict(plan.topology or {})
+    pattern = dict(pattern or {})
     topology = dict(config.get("topology") or {})
     source = normalize_source(topology.get("source")) if topology.get("source") else None
     verified = bool(topology.get("verified", False))
@@ -365,6 +373,11 @@ def _apply_topology(plan, config, ep_size):
     return {**config, "topology": composed}
 
 
+def _apply_topology(plan, config, ep_size):
+    """Benchmark-plan wrapper around :func:`compose_topology` (plan-level pattern)."""
+    return compose_topology(config, ep_size, plan.topology or {})
+
+
 def _adapt_router_bias(config):
     """Return a note when a routing bias cannot be expressed at this EP size."""
     workload = dict(config["workload"])
@@ -377,19 +390,26 @@ def _adapt_router_bias(config):
     return config, None
 
 
-def plan_points(plan, ep_sizes=None, suites=None, levels=None, dimension_policy=None):
+def plan_points(plan, ep_sizes=None, suites=None, levels=None, dimension_policy=None,
+                hardware=None):
     """Expand a plan into configuration points (no capability checks yet).
 
     Every layer is read *raw* and composed by :func:`common.config.resolve_config`,
     which also returns the field provenance.  Defaults are therefore applied once,
     after the whole stack is composed: an EP environment that omits a field can no
     longer inject its implicit default over an explicit base value.
+
+    ``hardware`` (``{"soc": ..., "cann_version": ..., "device_count": ...}``, from
+    the command line) is written into every resolved configuration before the
+    capability check, so the plan records the host it was generated for and every
+    task resolves capabilities against it.  It never changes ``device``.
     """
     ep_sizes = list(ep_sizes or plan.ep_sizes)
     suites = list(suites or plan.suites)
     if isinstance(suites, str):
         suites = [suites]
     suites = [normalize(item) for item in suites]
+    host = hardware_values(hardware)
     base_layer = None
     if plan.base_config:
         base_raw, base_provenance = load_raw(plan.base_config)
@@ -425,6 +445,10 @@ def plan_points(plan, ep_sizes=None, suites=None, levels=None, dimension_policy=
                 if levels:
                     config["benchmark"]["levels"] = list(levels)
                     provenance["benchmark.levels"] = "plan"
+                if host:
+                    config = apply_hardware(config, host)
+                    provenance.update({f"hardware.{name}": "command line"
+                                       for name in host})
                 validate(config)
                 sources = [plan.path]
                 if plan.base_config:
@@ -547,11 +571,14 @@ def _topology_summary(points, ep_size):
 
 
 def expand(plan, ep_sizes=None, suites=None, levels=None, cases=None, operators=None,
-           aliases=None, profile=None):
+           aliases=None, profile=None, hardware=None):
     """Expand a plan into a complete, integrity-checked task list.
 
     ``profile`` (smoke/core/full/exhaustive) narrows *this invocation*; it never
     changes what the plan declares.  The resolved scope is recorded in the manifest.
+    ``hardware`` is the host the plan is generated for (see :func:`plan_points`);
+    omitting it leaves ``hardware.soc`` null, which resolves the baseline capability
+    set rather than guessing a SoC.
     """
     selected_eps = list(ep_sizes or plan.ep_sizes)
     selected_suites = [normalize(item) for item in (suites or plan.suites)]
@@ -574,7 +601,7 @@ def expand(plan, ep_sizes=None, suites=None, levels=None, cases=None, operators=
         cases = chosen
     operators = operators if operators is not None else plan.operators
     points = plan_points(plan, selected_eps, selected_suites, effective_levels,
-                         resolved["dimension_policy"])
+                         resolved["dimension_policy"], hardware=hardware)
     store = {}
     for point in points:
         tasks = make_plan([point.config], operators=operators, levels=requested_levels,

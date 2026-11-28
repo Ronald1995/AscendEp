@@ -169,3 +169,41 @@ def test_rank_imbalance_is_per_iteration():
     assert result["rank_latency_max_mean_p50"] == 2.0
     assert result["rank_latency_max_mean_max"] == 2.0
     assert result["imbalance_ratio"] == 2.0
+
+
+#: Every status a planned task may carry.  ``not_run`` is the only executable one;
+#: every other value is a recorded *outcome* and must carry a reason.
+OUTCOME_STATUSES = frozenset({"not_run", "unsupported", "not_implemented", "not_applicable",
+                              "blocked_topology", "dependency_missing",
+                              "environment_unavailable", "source_unavailable"})
+
+
+def test_every_ep_size_reports_the_same_planned_scope(plan):
+    """Completeness is about *presence*: an unsupported point stays in the plan.
+
+    Planned, executable and blocked are three different numbers, and the planned
+    count is never coverage.  This pins all three per EP size, so a case can never
+    disappear from one EP size because an adapter cannot run it there.
+    """
+    run = expand(plan)
+    per_ep = {}
+    for task in run.tasks:
+        assert task["status"] in OUTCOME_STATUSES, (task["case_id"], task["status"])
+        if task["status"] != "not_run":
+            assert task["reason"], (task["case_id"], task["status"])
+        bucket = per_ep.setdefault(task["ep_size"], {"planned": 0, "executable": 0,
+                                                     "blocked": 0, "cases": set()})
+        bucket["planned"] += 1
+        bucket["cases"].add(task["case_id"])
+        bucket["executable" if task["status"] == "not_run" else "blocked"] += 1
+    assert sorted(per_ep) == [8, 16, 32, 64, 128]
+    case_sets = {size: frozenset(value["cases"]) for size, value in per_ep.items()}
+    reference = case_sets[8]
+    for size, cases in case_sets.items():
+        assert cases == reference, f"EP{size} plans a different case set"
+    for size, value in per_ep.items():
+        assert value["planned"] == value["executable"] + value["blocked"]
+        assert value["blocked"] > 0, (
+            f"EP{size} reports no blocked point at all; that would mean the plan claims "
+            f"every adapter and parameter combination is runnable here")
+

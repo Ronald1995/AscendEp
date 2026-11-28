@@ -1,4 +1,24 @@
-"""Read the operator catalog without importing any device libraries."""
+"""Read the operator catalog without importing any device libraries.
+
+## Capability resolution is per hardware family
+
+A single global capability list cannot describe an adapter whose ability changes with
+the silicon: ``mc2_dispatch_cann_v3`` dispatches on both Ascend 950DT and Atlas A3, but
+only A3 implements combine and the full MoE forward.  Declaring ``combine`` globally
+made 950DT schedule a case it cannot run and discover that at execution time.
+
+The declaration therefore has two levels:
+
+``capabilities``
+    the *baseline*: what every SoC family this adapter supports provides.  It is the
+    effective set for a family that ``capabilities_by_hardware`` does not mention.
+``capabilities_by_hardware``
+    ``{soc family: complete capability set}`` for a family that provides more.
+
+:func:`capabilities_for` is the only reader, and :mod:`common.scheduler`,
+:mod:`common.smoke_profile` and ``scripts/npu_smoke.py`` all call it, so the Full
+Benchmark plan and the NPU Smoke plan cannot disagree about what a host can run.
+"""
 from dataclasses import dataclass
 from importlib import import_module
 from pathlib import Path
@@ -9,6 +29,24 @@ ROOT = Path(__file__).resolve().parents[1]
 OPERATORS = ROOT / "operators"
 ENVIRONMENT_MAP = ROOT / "dependencies" / "environments" / "map.yaml"
 ENVIRONMENTS = ROOT / "dependencies" / "environments"
+
+#: Canonical SoC family names, matching ``dependencies/manifest.yaml``'s
+#: ``supported_soc`` vocabulary so the registry and the dependency manifest use one
+#: taxonomy.
+SOC_FAMILIES = ("Ascend950", "Ascend910_93", "Ascend910B")
+
+#: Spellings a declaration may use for a family.  Only these are aliases: a model
+#: number such as ``Ascend950DT_9582`` is normalised by
+#: :func:`common.readiness.normalise_soc` first.
+_FAMILY_ALIASES = {
+    "ascend950": "Ascend950", "ascend950dt": "Ascend950", "950dt": "Ascend950",
+    "a5": "Ascend950", "atlas950": "Ascend950",
+    "ascend910_93": "Ascend910_93", "atlasa3": "Ascend910_93", "a3": "Ascend910_93",
+    "atlas a3": "Ascend910_93", "ascend91093": "Ascend910_93",
+    "ascend910b": "Ascend910B", "atlasa2": "Ascend910B", "a2": "Ascend910B",
+    "atlas a2": "Ascend910B", "ascend910b4": "Ascend910B",
+}
+
 CAPABILITIES = (
     "dispatch", "combine", "cached_dispatch", "async_dispatch", "async_combine",
     "moe_forward", "moe_backward", "router_weight_grad", "expert_weight_grad",
@@ -37,6 +75,12 @@ class Operator:
     #: module name cannot share an interpreter, so the environment is part of the
     #: operator's contract, not an installation detail.
     environment: str = "base"
+    #: ``{soc family: complete capability set}``; empty means "the baseline applies".
+    capabilities_by_hardware: tuple = ()
+
+    def hardware_overrides(self):
+        """``{soc family: frozenset(capabilities)}`` declared in the registry."""
+        return dict(self.capabilities_by_hardware)
 
     def create(self):
         module = import_module(f"operators.{self.id}.backend")
@@ -63,6 +107,106 @@ def environment_assignments():
     return data.get("default") or "base", dict(data.get("operators") or {})
 
 
+def hardware_family(soc):
+    """Canonical SoC family for ``soc``, or ``None`` when it cannot be resolved.
+
+    ``None`` means "this host's family is unknown".  It is deliberately *not* an
+    error: a plan generated on a CPU-only host has no SoC, and capability resolution
+    then falls back to the baseline set instead of inventing a family.
+    """
+    if not soc:
+        return None
+    if soc in SOC_FAMILIES:
+        return soc
+    text = str(soc).strip()
+    key = text.casefold().replace("_", "_")
+    if key in _FAMILY_ALIASES:
+        return _FAMILY_ALIASES[key]
+    if "910_93" in text or text.startswith("Ascend910_9"):
+        return "Ascend910_93"
+    if "950" in text:
+        return "Ascend950"
+    if text.startswith("Ascend910"):
+        return "Ascend910B"
+    return None
+
+
+def declared_hardware_families(spec):
+    """SoC families whose capability set this adapter declares separately."""
+    return tuple(spec.hardware_overrides())
+
+
+def capabilities_for(spec, hardware=None):
+    """The capability set ``spec`` has on ``hardware`` (a SoC model or family).
+
+    An adapter with no ``capabilities_by_hardware`` declaration is identical on every
+    SoC, so its baseline list is returned for any hardware -- including ``None``,
+    which keeps a CPU plan generable.
+    """
+    overrides = spec.hardware_overrides()
+    if not overrides:
+        return tuple(spec.capabilities)
+    family = hardware_family(hardware)
+    if family is None:
+        # Unknown host: keep only what every family provides, so an unresolved plan
+        # can never claim a capability that exists on one board only.
+        common = None
+        for values in overrides.values():
+            values = set(values)
+            common = values if common is None else (common & values)
+        baseline = set(spec.capabilities)
+        return tuple(spec.capabilities if common is None else sorted(baseline & common))
+    for key, values in overrides.items():
+        if hardware_family(key) == family:
+            return tuple(values)
+    return tuple(spec.capabilities)
+
+
+def soc_of(config):
+    """The SoC a configuration was planned for, or ``None``.
+
+    Kept in one place because a plan, a smoke profile and a manifest task all have to
+    read the same field; duplicating the lookup is how the two plans drifted apart.
+    """
+    if not isinstance(config, dict):
+        return None
+    hardware = config.get("hardware")
+    if isinstance(hardware, dict) and hardware.get("soc"):
+        return hardware["soc"]
+    device = config.get("device")
+    if isinstance(device, dict) and device.get("soc"):
+        return device["soc"]
+    return None
+
+
+def _hardware_capabilities(operator_id, entry):
+    """Validate and normalise ``capabilities_by_hardware`` for one registry entry."""
+    declared = entry.get("capabilities_by_hardware") or {}
+    if not isinstance(declared, dict):
+        raise ValueError(f"{operator_id}: capabilities_by_hardware must be a mapping")
+    baseline = set(entry.get("capabilities") or ())
+    normalised = {}
+    for key, values in declared.items():
+        family = hardware_family(key)
+        if family is None:
+            raise ValueError(f"{operator_id}: unknown SoC family {key!r} in "
+                             f"capabilities_by_hardware (known: {SOC_FAMILIES})")
+        values = tuple(values or ())
+        invalid = set(values) - set(CAPABILITIES)
+        if invalid:
+            raise ValueError(f"{operator_id}: invalid capability {sorted(invalid)} "
+                             f"for {family}")
+        # The baseline is what *every* family provides, so a per-family set that
+        # drops one of them contradicts the declaration above it.
+        missing = baseline - set(values)
+        if missing:
+            raise ValueError(f"{operator_id}: capabilities_by_hardware[{family}] omits "
+                             f"baseline capabilit(ies) {sorted(missing)}; declare them "
+                             f"in the per-family set as well")
+        normalised[family] = values
+    return tuple(sorted(normalised.items()))
+
+
 def registry():
     data = yaml.safe_load((OPERATORS / "registry.yaml").read_text(encoding="utf-8"))
     if data["schema_version"] != 1:
@@ -77,6 +221,7 @@ def registry():
         spec = Operator(id=operator_id, **{
             **entry, "environment": environment,
             "capabilities": tuple(entry.get("capabilities", ())),
+            "capabilities_by_hardware": _hardware_capabilities(operator_id, entry),
             "dependencies": tuple(entry.get("dependencies", ())),
         })
         if set(spec.capabilities) - set(CAPABILITIES):

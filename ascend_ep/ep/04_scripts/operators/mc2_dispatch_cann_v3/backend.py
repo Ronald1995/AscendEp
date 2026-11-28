@@ -13,6 +13,18 @@ class ContextRoute:
 
 
 class MC2ContextBackend(EPBackend):
+    """The context-based CANN V3 dispatch/combine.
+
+    Entry points: ``dispatch`` (``quant_mode=0``), ``quantized_dispatch``
+    (``quant_mode=2``), ``combine`` and ``moe_forward``.  Which of them a run can
+    use depends on the SoC family -- the pinned operator exposes combine only on
+    Atlas A3 and the INT8 route-label check only on Ascend 950DT -- so the
+    hardware split is declared in the registry's ``capabilities_by_hardware`` while
+    this class declares the code it implements on either family.
+    """
+
+    CAPABILITIES = ("moe_forward", "dispatch", "combine", "quantized_dispatch")
+
     def initialize(self, context):
         super().initialize(context)
         self.buffer = None

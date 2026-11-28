@@ -9,10 +9,15 @@ Design rules (kept here so they cannot rot in a document):
 * The operator registry stays the single source of truth for capabilities.  A
   profile only chooses a case, an EP size and a workload; whether the case is
   legal for that adapter is decided by ``common.registry.check_constraints`` and
-  the case's own ``requires`` tuple.
+  the case's own ``requires`` tuple -- resolved for the *host* the profile is
+  loaded for (``common.registry.capabilities_for``), so a profile can be
+  re-validated against a probed NPU instead of a guessed capability set.
 * A profile that the planner cannot turn into an executable task is a *defect in
   the table*, not a runtime surprise: :meth:`ProfileTable.errors` reports it and
   the caller refuses to start.
+* The `topology` block a profile declares is composed by the same
+  ``common.plan.compose_topology`` the Full Benchmark uses, so both paths
+  normalise a rank-to-server map identically.
 * Nothing here selects a device.  The resulting configuration is validated as a
   formal ``npu`` configuration, and ``common.execution_mode`` refuses anything
   else while the formal mode is active.
@@ -23,8 +28,9 @@ from pathlib import Path
 import yaml
 
 from common.case_spec import catalog
-from common.config import load_configs, merge, validate
-from common.registry import check_constraints, registry
+from common.config import (apply_hardware, hardware_values, load_configs, merge, validate)
+from common.plan import compose_topology
+from common.registry import capabilities_for, check_constraints, registry
 from common.scheduler import make_plan
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,19 +97,31 @@ class SmokeProfile:
     note: str = ""
     backward_case: str | None = None
     backward_level: str | None = None
+    #: The host the profile was validated against (``{"soc": ..., "device_count":
+    #: ...}``), empty when no host was probed.  Stored so a profile can be
+    #: re-planned against a real probe without reloading the table.
+    hardware: dict = field(default_factory=dict)
 
     @property
     def label(self):
         return f"{self.operator}[{self.level}/{self.case}@EP{self.ep_size}]"
 
-    def forward_tasks(self):
-        return make_plan([self.config], operators=[self.operator],
+    def planned_config(self, hardware=None):
+        """The profile configuration for one host (``hardware`` wins over the stored one)."""
+        target = hardware_values(hardware if hardware is not None else self.hardware)
+        if not target:
+            return self.config
+        return validate(apply_hardware(self.config, target))
+
+    def forward_tasks(self, hardware=None):
+        """The case's tasks, planned for ``hardware`` (the probed host)."""
+        return make_plan([self.planned_config(hardware)], operators=[self.operator],
                          levels=[self.level], cases=[self.case])
 
-    def backward_tasks(self):
+    def backward_tasks(self, hardware=None):
         if not self.backward_case:
             return []
-        return make_plan([self.config], operators=[self.operator],
+        return make_plan([self.planned_config(hardware)], operators=[self.operator],
                          levels=[self.backward_level], cases=[self.backward_case])
 
 
@@ -230,8 +248,15 @@ def _ep_config_path(ep_size):
         f"choose a declared EP size")
 
 
-def _apply(base, entry, defaults):
-    """Merge one operator entry onto an EP environment configuration."""
+def _apply(base, entry, defaults, hardware=None):
+    """Merge one operator entry onto an EP environment configuration.
+
+    The composed topology goes through :func:`common.plan.compose_topology` -- the
+    same normaliser the Full Benchmark uses -- so a declared ``server_ids`` list is
+    validated to hold one domain per rank and its ``source``/``verified``
+    bookkeeping is identical in both plans.  ``hardware`` (the probed host) is
+    written into the configuration before validation, never into ``device``.
+    """
     changes = {}
     for key in ("model", "workload", "distributed", "topology", "benchmark",
                 "load_balance", "dedup", "profiling"):
@@ -240,15 +265,18 @@ def _apply(base, entry, defaults):
             changes[key] = value
     merged = merge(base, changes) if changes else dict(base)
     merged["benchmark"] = merge(merged.get("benchmark", {}), defaults.get("benchmark", {}))
-    return validate(merged)
+    merged = apply_hardware(merged, hardware)
+    composed = compose_topology(merged, merged["distributed"]["ep_size"])
+    return validate(composed)
 
 
 def _compute_tag(case):
     return _COMPUTE_TAGS.get(case.operation, "communication")
 
 
-def _backward_choice(spec, level):
-    if BACKWARD_CAPABILITY not in spec.capabilities:
+def _backward_choice(spec, level, capabilities=None):
+    effective = set(spec.capabilities if capabilities is None else capabilities)
+    if BACKWARD_CAPABILITY not in effective:
         return None, None
     levels = [item for item in BACKWARD_CASES]
     # Prefer the same level as the forward case, otherwise the closest L3 case.
@@ -258,29 +286,38 @@ def _backward_choice(spec, level):
     return levels[0][1], levels[0][0]
 
 
-def _paths_for(spec, case, family, backward_case, level):
+def _paths_for(spec, case, family, backward_case, level, capabilities=None):
+    effective = set(spec.capabilities if capabilities is None else capabilities)
     tags = {f"backend:{family}", f"compute:{_compute_tag(case)}", "direction:forward"}
     if backward_case:
         tags.add("direction:backward")
-    if {"dynamic_planner", "planned_dispatch"} & set(spec.capabilities):
+    if {"dynamic_planner", "planned_dispatch"} & effective:
         tags.add("routing:planner")
     else:
         tags.add("routing:static")
     for capability in ("rank_dedup", "server_dedup"):
-        if capability in spec.capabilities:
+        if capability in effective:
             tags.add(f"dedup:{capability.split('_')[0]}")
     precision = "fp8" if case.id == "FUSE-008" else "bf16"
     tags.add(f"precision:{precision}")
     return tuple(sorted(tags))
 
 
-def load(path=None):
+def load(path=None, hardware=None):
     """Load and fully validate the profile table.
+
+    ``hardware`` is the probed host (``{"soc": <model>, "device_count": n}``).
+    Every profile is validated against the capability set that host resolves
+    (``common.registry.capabilities_for``), records the host in its configuration,
+    and is re-planned for it -- so the smoke tasks carry the same
+    ``config["hardware"]["soc"]`` the Full Benchmark would use.  No host means the
+    adapter's baseline set, never a guess.
 
     Raises :class:`ProfileError` with every problem found, not just the first, so
     a bad table can be fixed in one pass.
     """
     path = Path(path) if path else DEFAULT_PROFILES
+    host = hardware_values(hardware)
     raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(raw, dict):
         raise ProfileError(f"{path}: profile table must be a mapping")
@@ -306,6 +343,9 @@ def load(path=None):
             errors.append(f"{where}: unknown keys {sorted(unknown)}")
             continue
         spec = specs[operator]
+        # The effective capability set for this host.  An adapter that declares a
+        # capability only for another SoC family does not have it here.
+        effective = capabilities_for(spec, host.get("soc"))
         case_id = entry.get("case")
         if not case_id:
             errors.append(f"{where}: 'case' is required")
@@ -318,16 +358,17 @@ def load(path=None):
         if level != case.level:
             errors.append(f"{where}: level {level} does not match case {case_id} level {case.level}")
             continue
-        missing = sorted(set(case.requires) - set(spec.capabilities))
+        missing = sorted(set(case.requires) - set(effective))
         if missing:
-            errors.append(f"{where}: adapter lacks {', '.join(missing)} required by {case_id}")
+            errors.append(f"{where}: adapter lacks {', '.join(missing)} required by {case_id}"
+                          f" on {host.get('soc') or 'an unknown host'}")
             continue
         if case.owner and case.owner != operator:
             errors.append(f"{where}: {case_id} is owned by {case.owner}")
             continue
         ep_size = int(entry.get("ep_size") or defaults.get("ep_size") or 8)
         try:
-            config = _apply(load_configs(_ep_config_path(ep_size))[0], entry, defaults)
+            config = _apply(load_configs(_ep_config_path(ep_size))[0], entry, defaults, host)
         except (ProfileError, ValueError) as exc:
             errors.append(f"{where}: {exc}")
             continue
@@ -344,17 +385,18 @@ def load(path=None):
             errors.append(f"{where}: adapter rejected the configuration: {bounds}")
             continue
 
-        declared = entry.get("direction") or ("both" if BACKWARD_CAPABILITY in spec.capabilities
+        declared = entry.get("direction") or ("both" if BACKWARD_CAPABILITY in effective
                                               else "forward")
         backward_case = backward_level = None
         if declared not in ("forward", "backward", "both"):
             errors.append(f"{where}: direction must be forward, backward or both")
             continue
         if declared in ("backward", "both"):
-            case_choice, level_choice = _backward_choice(spec, level)
+            case_choice, level_choice = _backward_choice(spec, level, effective)
             if case_choice is None:
                 errors.append(f"{where}: direction {declared} but the adapter declares no "
-                              f"{BACKWARD_CAPABILITY} capability")
+                              f"{BACKWARD_CAPABILITY} capability on "
+                              f"{host.get('soc') or 'this host'}")
                 continue
             backward_case, backward_level = case_choice, level_choice
 
@@ -362,10 +404,11 @@ def load(path=None):
             operator=operator, family=entry.get("family") or operator, level=level,
             case=case_id, ep_size=ep_size, direction=declared, config=config,
             paths=_paths_for(spec, case, entry.get("family") or operator,
-                             backward_case, level),
+                             backward_case, level, effective),
             validation=merge(defaults.get("validation", {}), entry.get("validation") or {}),
             note=(entry.get("note") or "").strip(),
             backward_case=backward_case, backward_level=backward_level,
+            hardware=dict(host),
         )
 
         # The planner, not this module, decides whether the point can execute.

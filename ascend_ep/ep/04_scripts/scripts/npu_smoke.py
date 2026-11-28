@@ -38,11 +38,12 @@ if str(ROOT) not in sys.path:
 from common import (execution_mode, platform_support, readiness, smoke_profile,  # noqa: E402
                     status_map)
 from common.case_spec import catalog  # noqa: E402
-from common.config import load_configs  # noqa: E402
+from common.config import apply_hardware, load_configs  # noqa: E402
 from common.controller import create_manifest, execute, results  # noqa: E402
 from common.environment import capture  # noqa: E402
-from common.registry import registry  # noqa: E402
+from common.registry import registry, soc_of  # noqa: E402
 from common.scheduler import make_plan  # noqa: E402
+from common.topology import BLOCKED_TOPOLOGY  # noqa: E402
 
 SCHEMA_VERSION = 1
 #: Stage 1 case selection: one representative (or a small set) per L0 family.
@@ -126,6 +127,19 @@ def environment_record(probe):
     return record
 
 
+def hardware_of(probe):
+    """The probed host, in the shape a configuration records: ``soc`` + device count.
+
+    The *observed model name* is kept (e.g. ``Ascend950DT_9582``): the capability
+    resolver canonicalises it, and the manifest can still say what was seen.  A host
+    with no reachable NPU contributes no SoC, so the plan falls back to the baseline
+    capability set instead of guessing one.
+    """
+    models = probe.get("models") or []
+    return {"soc": models[0] if models else None,
+            "device_count": int(probe.get("device_count") or 0)}
+
+
 def dependency_view(soc_model=None, profile="all"):
     """Per-operator readiness from the manifest, classified against this SoC.
 
@@ -154,13 +168,15 @@ def dependency_view(soc_model=None, profile="all"):
 # planning
 # ---------------------------------------------------------------------------
 
-def environment_tasks():
+def environment_tasks(hardware=None):
     """Stage 1: the public L0 hardware baseline tasks.
 
     Cheap by construction: ``configs/smoke_environment.yaml`` sweeps one value per
-    dimension, and only the representative cases are selected.
+    dimension, and only the representative cases are selected.  ``hardware`` is the
+    probed host, recorded on every task so the smoke plan and the Full Benchmark
+    resolve capabilities against the same SoC.
     """
-    config = load_configs(ENVIRONMENT_CONFIG)[0]
+    config = apply_hardware(load_configs(ENVIRONMENT_CONFIG)[0], hardware)
     return make_plan([config], levels=["L0"], cases=stage1_cases())
 
 
@@ -174,23 +190,30 @@ def selected_profiles(table, operators=None):
     return [table.get(name) for name in wanted]
 
 
-def profile_tasks(profile, direction="both"):
-    tasks = list(profile.forward_tasks())
+def profile_tasks(profile, direction="both", hardware=None):
+    """Every task one profile declares, planned for ``hardware`` when given."""
+    tasks = list(profile.forward_tasks(hardware))
     if direction in ("both", "backward"):
-        tasks.extend(profile.backward_tasks())
+        tasks.extend(profile.backward_tasks(hardware))
     return tasks
 
 
-def build_plan(table, stage="all", operators=None, direction="both"):
-    """Return ``(tasks, owners)`` where owners maps task_id -> profile label."""
+def build_plan(table, stage="all", operators=None, direction="both", hardware=None):
+    """Return ``(tasks, owners)`` where owners maps task_id -> profile label.
+
+    ``hardware`` is the probed host (``hardware_of(probe)``); it reaches every
+    profile plan and the Stage-1 environment plan, so a smoke task carries the same
+    ``config["hardware"]["soc"]`` the Full Benchmark would use and gets the same
+    capability verdict from ``common.scheduler``.
+    """
     tasks, owners = [], {}
     if stage in ("all", "environment"):
-        for task in environment_tasks():
+        for task in environment_tasks(hardware):
             task.setdefault("smoke_stage", "environment")
             tasks.append(task)
     if stage in ("all", "operators"):
         for profile in selected_profiles(table, operators):
-            for task in profile_tasks(profile, direction):
+            for task in profile_tasks(profile, direction, hardware):
                 task["smoke_stage"] = "operators"
                 owners[task["task_id"]] = profile.label
                 tasks.append(task)
@@ -212,9 +235,18 @@ def apply_preflight(probe, tasks):
     is empty, so writing the blocker here is what stops the launch.  The kind is
     kept in a side map because the raw status vocabulary has no
     "hardware_shortfall" value.
+
+    This is *not* a second capability check: the capability and topology verdicts
+    come from ``common.scheduler`` at planning time and are left untouched here.  A
+    task the planner already marked (``unsupported``, ``blocked_topology``,
+    ``not_applicable``, ``not_implemented``) keeps that verdict even when the host
+    also has too few cards, because rewriting it would turn "this adapter cannot do
+    it here" into "the cards were busy".
     """
     reasons = {}
     for task in tasks:
+        if task.get("status") not in (None, "not_run"):
+            continue
         config = task["config"]
         ranks = config["distributed"]["ep_size"] * config["distributed"].get("tp_size", 1)
         verdict = execution_mode.preflight(probe["device_count"], ranks,
@@ -337,7 +369,8 @@ def profile_outcome(profile, tasks, rows, kinds, mode="npu_only", readiness_map=
                        "reason": reason})
     order = [status_map.FAILED, status_map.BUILD_FAILED, status_map.BLOCKED_DEPENDENCY,
              status_map.BLOCKED_HARDWARE, status_map.BLOCKED_PLATFORM,
-             status_map.BLOCKED_ENVIRONMENT, status_map.UNKNOWN, status_map.PASSED]
+             status_map.BLOCKED_TOPOLOGY, status_map.BLOCKED_ENVIRONMENT,
+             status_map.UNKNOWN, status_map.PASSED]
     chosen = status_map.PASSED
     for candidate in order:
         if any(item[0] == candidate for item in buckets):
@@ -345,6 +378,44 @@ def profile_outcome(profile, tasks, rows, kinds, mode="npu_only", readiness_map=
             break
     worst = next((item for item in buckets if item[0] == chosen), None)
     return chosen, (worst[3] if worst else ""), detail
+
+
+def hardware_summary(tasks, probe):
+    """The host the plan was resolved for, and what it filtered out, with reasons.
+
+    ``soc`` comes from the planned configurations -- the value the capability
+    verdicts were actually resolved against -- and only falls back to the probe for
+    a plan that predates the hardware block.  ``unsupported`` (the adapter does not
+    have the capability on this SoC) and ``blocked_topology`` (the declared
+    rank-to-server map cannot carry the point) are the two planning-time verdicts
+    that make a task un-runnable because of *this host*, so the report states their
+    counts and reasons instead of burying them in the per-profile rows.
+    """
+    host = None
+    for task in tasks:
+        host = soc_of(task.get("config"))
+        if host:
+            break
+    models = probe.get("models") or []
+    if host is None:
+        host = models[0] if models else None
+    device_count = None
+    for task in tasks:
+        block = (task.get("config") or {}).get("hardware") or {}
+        if block.get("device_count") is not None:
+            device_count = block["device_count"]
+            break
+    if device_count is None:
+        device_count = probe.get("device_count")
+    summary = {"soc": host, "device_count": device_count}
+    for status in ("unsupported", BLOCKED_TOPOLOGY):
+        rows = [task for task in tasks if task.get("status") == status]
+        summary[status] = {
+            "count": len(rows),
+            "reasons": sorted({task.get("reason") or "" for task in rows
+                               if task.get("reason")}),
+        }
+    return summary
 
 
 def build_report(table, tasks, owners, rows, kinds, probe, stage, run_id, mode="npu_only",
@@ -397,6 +468,7 @@ def build_report(table, tasks, owners, rows, kinds, probe, stage, run_id, mode="
                                                 status_map.BLOCKED_DEPENDENCY,
                                                 status_map.BLOCKED_HARDWARE,
                                                 status_map.BLOCKED_PLATFORM,
+                                                status_map.BLOCKED_TOPOLOGY,
                                                 status_map.BLOCKED_ENVIRONMENT)
                           if bucket in buckets), None)
             stage1["categories"][name] = {
@@ -450,6 +522,7 @@ def build_report(table, tasks, owners, rows, kinds, probe, stage, run_id, mode="
         "execution_mode_description": execution_mode.describe(mode),
         "stage": stage,
         "environment": environment_record(probe),
+        "hardware": hardware_summary(tasks, probe),
         "stage1": stage1,
         "operators": operator_rows,
         "coverage": coverage,
@@ -467,6 +540,7 @@ RECOMMENDED = {
     status_map.BLOCKED_HARDWARE: "run this EP size on a host with enough cards",
     status_map.BLOCKED_PLATFORM: "the adapter targets other silicon; do not retry here",
     status_map.BLOCKED_ENVIRONMENT: "fix the host environment (driver/CANN/devices)",
+    status_map.BLOCKED_TOPOLOGY: "declare a whole-board rank-to-server map (one server per 8 ranks)",
     status_map.BUILD_FAILED: "fix the kernel build and rerun",
 }
 
@@ -496,6 +570,21 @@ def render_markdown(report):
     ]
     if probe.get("error"):
         lines.append(f"| probe error | `{probe['error']}` |")
+
+    hardware_info = report.get("hardware") or {}
+    filtered = [(name, (hardware_info.get(name) or {}))
+                for name in ("unsupported", BLOCKED_TOPOLOGY)]
+    lines += ["", "## Hardware verdict", "",
+              f"- planned SoC: `{hardware_info.get('soc') or 'unknown'}`",
+              f"- device count: {hardware_info.get('device_count')}",
+              "| planning verdict | tasks |", "| --- | ---: |"]
+    for name, entry in filtered:
+        lines.append(f"| {name} | {entry.get('count', 0)} |")
+    reasons = [(name, reason) for name, entry in filtered
+               for reason in (entry.get("reasons") or ())]
+    if reasons:
+        lines += ["", "Filtered out before execution:", ""]
+        lines += [f"- `{name}`: {reason}" for name, reason in reasons]
 
     stage1 = report["stage1"]
     if stage1["categories"]:
@@ -687,18 +776,21 @@ def command_plan(args):
 
 def command_run(args):
     mode = execution_mode.resolve(args.execution_mode)
+    # Probe first: the table is validated against, and every task planned for, the
+    # host that will actually run it.  A host with no reachable NPU contributes no
+    # SoC, so the plan resolves the baseline capability set instead of a guess.
+    probe = device_probe()
+    hardware = hardware_of(probe)
     try:
-        table = smoke_profile.load(args.profiles)
+        table = smoke_profile.load(args.profiles, hardware=hardware)
     except smoke_profile.ProfileError as exc:
         print("invalid smoke profile table:", file=sys.stderr)
         for item in str(exc).split("; "):
             print(f"  - {item}", file=sys.stderr)
         return 2
 
-    tasks, owners = build_plan(table, args.stage, args.operators, args.direction)
+    tasks, owners = build_plan(table, args.stage, args.operators, args.direction, hardware)
     apply_npu_only(mode, tasks)
-
-    probe = device_probe()
     if not probe["npu_available"] and execution_mode.is_formal(mode):
         print(f"NPU_ONLY: no Ascend NPU available ({probe['error'] or 'torch.npu.is_available() is False'}); "
               f"refusing to run operator smoke on CPU", file=sys.stderr)

@@ -5,6 +5,16 @@ SOURCE = "d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d"
 
 
 class MoonEPDedupBackend(EPBackend):
+    """MoonEP's dev_server_dedup rank/server deduplicated communication.
+
+    Entry points: ``deduplicated_dispatch`` (the ``dedup_mode`` selected in
+    ``prepare`` decides which duplication the native buffer removes),
+    ``planned_dispatch`` (the same path under its planner name) and
+    ``prepare_training`` (allocates the dedup training buffer).
+    """
+
+    CAPABILITIES = ("rank_dedup", "server_dedup", "dedup_training")
+
     def initialize(self, ctx):
         super().initialize(ctx)
         from npu_patch import Buffer, ShmemRuntime

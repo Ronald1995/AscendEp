@@ -22,6 +22,8 @@ Workload                      per-rank token shape, routing strategy, seed,
                               routing-trace hash
 Timing boundary               timing mode plus latency/bandwidth unit and scope
 Execution mode                dedup mode, load-balance state, completion level
+Numeric path                  the planned numeric contract: path class, activation
+                              and weight dtype, block size, scale format, accumulation
 ============================  ==================================================
 
 Deliberately **not** in the key:
@@ -44,6 +46,16 @@ the submission is *fenced* are different measurements, not a fast and a slow ver
 of the same one (see ``docs/observability.md``).  Two backends that promise different
 completion levels therefore do not land in one comparison group; the report shows
 them as separate single measurements with the completion level next to each row.
+
+## The numeric path is part of the key
+
+``mxfp8`` and ``int8`` are different arithmetic, so a result computed one way is not
+a faster or slower version of a result computed the other way.  The planned numeric
+contract (``record["numeric_contract"]``, stamped on the task by the scheduler) is a
+comparison dimension, and ``None`` is a value of its own: a bf16 path and an mxfp8
+path never share a group.  Putting two numeric paths side by side is possible only
+through :func:`cross_numeric_groups`, which marks every such group ``strict: False``
+and states the difference in its reason.
 
 ## Environment differences are never merged
 
@@ -319,6 +331,100 @@ def workload_dimensions(record):
     }
 
 
+# ------------------------------------------------------------ numeric path --
+
+#: How a numeric-contract field is named in a human-readable difference.
+_NUMERIC_LABELS = {
+    "path_class": "numeric path class",
+    "activation_dtype": "activation",
+    "weight_dtype": "weight",
+    "block_size": "block size",
+    "scale_format": "scale format",
+    "accumulation_dtype": "accumulation",
+    "output_dtype": "output",
+    "quantization": "quantization",
+    "projection_dtype": "projection",
+    "shared_expert": "shared expert",
+}
+
+#: Contract fields that explain *why* the path is what it is (provenance and
+#: wording), not the arithmetic.  Two records with the same path but different
+#: evidence strings describe the same numeric condition.
+_NUMERIC_PROSE_KEYS = frozenset({"evidence", "reference"})
+
+
+def numeric_dimensions(record):
+    """The declared numeric path, as one comparison dimension.
+
+    ``None`` is a value, not "unknown": a path that declares no quantized contract
+    (an unquantized bf16 adapter, an L0 baseline) must never share a comparison
+    group with an ``mxfp8`` or ``int8`` path.  The prose fields (``reference``,
+    ``evidence``) are excluded because they explain a path instead of changing it.
+    """
+    contract = _plain(record.get("numeric_contract"))
+    if not isinstance(contract, dict):
+        return contract
+    return {key: value for key, value in contract.items() if key not in _NUMERIC_PROSE_KEYS}
+
+
+def _numeric_label(record):
+    path = numeric_dimensions(record)
+    if isinstance(path, dict):
+        return str(path.get("path_class") or "declared")
+    return "undeclared"
+
+
+def _numeric_value(value):
+    if value is None:
+        return "undeclared"
+    if isinstance(value, bool):
+        return "yes" if value else "no"
+    return str(value)
+
+
+def numeric_path_diff(left, right):
+    """A human-readable difference between two records' numeric paths, or ``None``.
+
+    Used by every sanctioned cross-numeric comparison so the reason it prints names
+    the fields that actually differ instead of saying "the contracts differ".
+    """
+    left_path = numeric_dimensions(left)
+    right_path = numeric_dimensions(right)
+    if left_path == right_path:
+        return None
+    if not isinstance(left_path, dict) or not isinstance(right_path, dict):
+        return f"numeric path {_numeric_label(left)} vs {_numeric_label(right)}"
+    keys = [key for key in _NUMERIC_LABELS if key in left_path or key in right_path]
+    keys += sorted((set(left_path) | set(right_path)) - set(keys))
+    parts = [f"{_NUMERIC_LABELS.get(key, key)} "
+             f"{_numeric_value(left_path.get(key))} vs {_numeric_value(right_path.get(key))}"
+             for key in keys if left_path.get(key) != right_path.get(key)]
+    return "; ".join(parts) or "declared numeric contract differs"
+
+
+def condition_dimensions(record, *, include_numeric=True):
+    """Every dimension that decides the test condition, never the backend.
+
+    ``include_numeric=False`` is the *non-strict* view used by
+    :func:`cross_numeric_groups`: it answers "same question except for the numeric
+    path", which only that function may turn into a comparison.
+    """
+    dimensions = {
+        "case": case_identity(record),
+        "parameters": semantic_parameters(record),
+        "environment": environment_dimensions(record),
+        "topology": topology_dimensions(record),
+        "model": model_dimensions(record),
+        "workload": workload_dimensions(record),
+        "timing": timing_dimensions(record),
+        "mode": mode_dimensions(record),
+        "scale": scale_dimensions(record),
+    }
+    if include_numeric:
+        dimensions["numeric"] = numeric_dimensions(record)
+    return dimensions
+
+
 def timing_dimensions(record):
     config = record.get("config") or {}
     latency = record.get("latency") or {}
@@ -388,18 +494,10 @@ def backend_comparison_key(record):
     """Group key for comparing different backends at the same point.
 
     The backend itself is not part of the key: it is the dimension being compared.
+    The numeric path is: two adapters that compute in different arithmetic answer
+    different questions even when every other condition matches.
     """
-    return fingerprint({
-        "case": case_identity(record),
-        "parameters": semantic_parameters(record),
-        "environment": environment_dimensions(record),
-        "topology": topology_dimensions(record),
-        "model": model_dimensions(record),
-        "workload": workload_dimensions(record),
-        "timing": timing_dimensions(record),
-        "mode": mode_dimensions(record),
-        "scale": scale_dimensions(record),
-    })
+    return fingerprint(condition_dimensions(record))
 
 
 def scaling_key(record, size=AUTO):
@@ -428,6 +526,7 @@ def scaling_key(record, size=AUTO):
         "workload": workload,
         "timing": timing_dimensions(record),
         "mode": mode_dimensions(record),
+        "numeric": numeric_dimensions(record),
         "tp_size": tp_size(record),
         "size": _plain(size),
     })
@@ -474,6 +573,7 @@ _DIMENSIONS = (
     ("workload", workload_dimensions),
     ("timing boundary", timing_dimensions),
     ("execution mode (dedup/load balance/completion)", mode_dimensions),
+    ("numeric contract (activation/weight/block/scale path)", numeric_dimensions),
     ("EP size / TP size", scale_dimensions),
 )
 
@@ -521,3 +621,43 @@ def group_kind(records):
     if len(backends) < 2:
         return "repeated_measurement"
     return "actual_comparison"
+
+
+def cross_numeric_groups(records):
+    """Group accepted measurements that differ *only* in their numeric path.
+
+    This is the only sanctioned way to put two different numeric paths side by
+    side.  Every returned group is marked ``strict: False`` and carries the reason,
+    so a report can never present a cross-numeric comparison as a same-condition
+    one.  A group with a single numeric path is not returned: nothing is crossed
+    there, and :func:`backend_comparison_key` already groups those records.
+    """
+    groups = {}
+    for record in records:
+        if not eligibility(record):
+            continue
+        key = fingerprint(condition_dimensions(record, include_numeric=False))
+        groups.setdefault(key, []).append(record)
+    result = []
+    for key, members in sorted(groups.items()):
+        paths = {fingerprint(numeric_dimensions(member)) for member in members}
+        if len(paths) < 2:
+            continue
+        first = members[0]
+        first_path = numeric_dimensions(first)
+        other = next(member for member in members
+                     if numeric_dimensions(member) != first_path)
+        result.append({
+            "key": key,
+            "strict": False,
+            "reason": (f"cross-numeric-path comparison: {numeric_path_diff(first, other)}; "
+                       f"not a same-condition comparison"),
+            "case_id": first.get("case_id"),
+            "level": level(first),
+            "operation": first.get("operation"),
+            "backends": sorted({str(member.get("backend_id")) for member in members}),
+            "numeric_paths": sorted({_numeric_label(member) for member in members}),
+            "task_ids": [member.get("task_id") for member in members],
+            "members": members,
+        })
+    return result

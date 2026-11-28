@@ -50,13 +50,15 @@ PHASES = ("inference", "training", "both")
 
 #: What a case has to prove before its result may be reported as correct.  A
 #: handler verifies these tokens; the report can then say *what* was checked
-#: instead of printing a bare `passed`.
+#: instead of printing a bare `passed`.  ``router_forward`` is the gate case: the
+#: input went through the router layer and the gated output was checked, which is
+#: not a gradient and must never be declared as one.
 CORRECTNESS_TOKENS = (
     "dispatch_rows", "dispatch_counts", "combine_output", "quantized_dequant",
-    "dedup_route", "planned_dispatch", "moe_forward_output", "input_gradient",
-    "expert_weight_gradient", "router_weight_gradient", "planner_stages",
-    "recompute_gradient", "multilayer_output", "concurrent_pair", "gmm_output",
-    "fused_output", "payload_bytes", "collective_payload", "byte_exact",
+    "dedup_route", "planned_dispatch", "moe_forward_output", "router_forward",
+    "input_gradient", "expert_weight_gradient", "router_weight_gradient",
+    "planner_stages", "recompute_gradient", "multilayer_output", "concurrent_pair",
+    "gmm_output", "fused_output", "payload_bytes", "collective_payload", "byte_exact",
     "element_exact", "compute_output",
 )
 
@@ -104,8 +106,15 @@ class CaseSpec:
     sweep: tuple[str, ...] = ()
     #: Message-size window name, see ``SIZE_WINDOWS``.
     size_window: str | None = None
-    #: Correctness tokens the handler is expected to verify.
+    #: Correctness tokens the handler is expected to verify.  When a case's
+    #: variants prove different things this is the *union* over the variants and
+    #: ``correctness_by_variant`` says what each one actually proves.
     correctness: tuple[str, ...] = ()
+    #: ``(variant, tokens)`` pairs, sorted by variant, for cases whose variants do
+    #: not prove the same thing: the fixed-owner variant of a planner case measures
+    #: the plain MoE path and cannot prove the planner stages.  A tuple (not a dict)
+    #: so the spec stays hashable.
+    correctness_by_variant: tuple = ()
     #: Suites/reports select on these without hard-coding case IDs.
     tags: tuple[str, ...] = ()
     #: ``inference`` / ``training`` / ``both``.
@@ -146,6 +155,31 @@ class CaseSpec:
 
     def sweeps(self, dimension):
         return dimension in self.sweep
+
+    def declared_variants(self):
+        """Every parameter variant this case can be measured with.
+
+        The fixed-owner variant is produced by ``common.variants`` from ``owner``
+        rather than listed in ``variants`` (only the owning adapter gets it), but
+        it *is* a declared variant of the case, so a per-variant correctness
+        declaration may name it.
+        """
+        variants = tuple(self.variants)
+        if self.owner is not None and FIXED_OWNER not in variants:
+            variants = (*variants, FIXED_OWNER)
+        return variants
+
+    def correctness_for(self, variant):
+        """The tokens the handler proves for one variant.
+
+        Falls back to :attr:`correctness` (the union over variants) when the case
+        declares no per-variant split, so a caller never has to special-case the
+        cases that happen to prove the same thing under every variant.
+        """
+        for name, tokens in self.correctness_by_variant:
+            if name == variant:
+                return tuple(tokens)
+        return tuple(self.correctness)
 
 
 # --------------------------------------------------------------------------
@@ -389,37 +423,52 @@ _L0_WINDOW = {
     "LINK-012": "memory", "LINK-013": "memory",
 }
 
+#: Correctness tokens of the shared MoE block, in the order the validator checks
+#: them.  These mirror ``common.validation.moe_correctness_tokens`` (that function
+#: is the single source of truth); a case row names one of these sets instead of
+#: writing its own list, which is how a row can no longer claim a gradient the
+#: handler never builds.
+_MOE_FORWARD = ("moe_forward_output",)
+_MOE_ROUTER_FORWARD = ("moe_forward_output", "router_forward")
+_MOE_BACKWARD = ("moe_forward_output", "input_gradient", "expert_weight_gradient")
+_MOE_ROUTER_BACKWARD = ("moe_forward_output", "router_forward", "input_gradient",
+                        "expert_weight_gradient", "router_weight_gradient")
+#: The planner-driven training step: the MoE checks plus the plan the step applied.
+_MOE_PLANNER = (*_MOE_ROUTER_BACKWARD, "planner_stages")
+#: A dispatch validates the per-expert row content and the per-expert counts.
+_DISPATCH = ("dispatch_rows", "dispatch_counts")
+
 #: L1-L4 rows: (operation, required capabilities, handler, correctness, tags).
 _L1 = (
     ("dispatch", ("dispatch",), "l1.dispatch",
-     ("dispatch_rows", "dispatch_counts"), ("decode", "prefill", "throughput")),
+     _DISPATCH, ("decode", "prefill", "throughput")),
     ("cached_dispatch", ("dispatch", "cached_dispatch"), "l1.cached_dispatch",
-     ("dispatch_rows", "dispatch_counts"), ("cached", "decode")),
+     _DISPATCH, ("cached", "decode")),
     ("combine", ("dispatch", "combine"), "l1.combine",
-     ("combine_output",), ("decode", "prefill")),
+     (*_DISPATCH, "combine_output"), ("decode", "prefill")),
     ("dispatch_combine", ("dispatch", "combine"), "l1.dispatch_combine",
-     ("combine_output",), ("roundtrip", "throughput")),
+     (*_DISPATCH, "combine_output"), ("roundtrip", "throughput")),
     ("async_dispatch", ("dispatch", "async_dispatch"), "l1.async_dispatch",
-     ("dispatch_rows", "dispatch_counts"), ("async", "training_tail")),
+     _DISPATCH, ("async", "training_tail")),
     ("async_combine", ("dispatch", "combine", "async_combine"), "l1.async_combine",
-     ("combine_output",), ("async", "training_tail")),
+     (*_DISPATCH, "combine_output"), ("async", "training_tail")),
     ("training_tail_dispatch", ("dispatch",), "l1.training_tail_dispatch",
-     ("dispatch_rows", "dispatch_counts"), ("training", "async")),
+     _DISPATCH, ("training", "async")),
     ("high_throughput_dispatch", ("dispatch",), "l1.high_throughput_dispatch",
-     ("dispatch_rows", "dispatch_counts"), ("throughput", "scaling")),
+     _DISPATCH, ("throughput", "scaling")),
     ("quantized_dispatch", ("dispatch", "quantized_dispatch"), "l1.quantized_dispatch",
      ("quantized_dequant",), ("quantized",)),
     ("deduplicated_dispatch", (), "l1.deduplicated_dispatch",
      ("dedup_route",), ("dedup",)),
     ("combine_add_rmsnorm", ("combine_add_rmsnorm",), "l1.combine_add_rmsnorm",
-     ("fused_output",), ("fused", "combine")),
+     (*_DISPATCH, "fused_output"), ("fused", "combine")),
     ("planned_dispatch", ("planned_dispatch",), "l1.planned_dispatch",
      ("planned_dispatch",), ("planner", "load_balance")),
 )
 
 _L2 = (
     ("serial_dispatch_gmm", ("dispatch",), "l2.serial_dispatch_gmm",
-     ("gmm_output",), ("fused", "serial")),
+     (*_DISPATCH, "gmm_output"), ("fused", "serial")),
     ("dispatch_gmm", ("dispatch_gmm",), "l2.dispatch_gmm",
      ("gmm_output",), ("fused",)),
     ("serial_gmm_combine", ("dispatch", "combine"), "l2.serial_gmm_combine",
@@ -427,7 +476,7 @@ _L2 = (
     ("gmm_combine", ("gmm_combine",), "l2.gmm_combine",
      ("combine_output",), ("fused",)),
     ("chunk_pipeline", ("chunk_pipeline",), "l2.chunk_pipeline",
-     ("moe_forward_output",), ("overlap", "pipeline")),
+     _MOE_FORWARD, ("overlap", "pipeline")),
     ("tile_schedule", ("tile_schedule",), "l2.tile_schedule",
      ("gmm_output",), ("overlap", "tiling")),
     ("comm_resources", ("comm_resources",), "l2.comm_resources",
@@ -435,51 +484,66 @@ _L2 = (
     ("quantized_fusion", ("quantized_fusion",), "l2.quantized_fusion",
      ("fused_output",), ("quantized", "fused")),
     ("fused_backward", ("fused_backward",), "l2.fused_backward",
-     ("input_gradient", "expert_weight_gradient"), ("training", "fused")),
+     _MOE_BACKWARD, ("training", "fused")),
 )
 
 _L3 = (
     ("forward", ("moe_forward",), "l3.forward",
-     ("moe_forward_output",), ("forward",)),
+     _MOE_FORWARD, ("forward",)),
     ("backward", ("moe_backward",), "l3.backward",
-     ("input_gradient", "expert_weight_gradient"), ("training", "backward")),
+     _MOE_BACKWARD, ("training", "backward")),
     ("forward_backward", ("moe_forward", "moe_backward"), "l3.forward_backward",
-     ("moe_forward_output", "input_gradient", "expert_weight_gradient"),
-     ("training", "roundtrip")),
+     _MOE_BACKWARD, ("training", "roundtrip")),
     ("recompute", ("moe_backward", "recompute"), "l3.recompute",
-     ("recompute_gradient",), ("training", "recompute")),
+     (*_MOE_BACKWARD, "recompute_gradient"), ("training", "recompute")),
     ("imbalanced", ("moe_forward",), "l3.imbalanced",
-     ("moe_forward_output",), ("load_balance", "forward")),
+     _MOE_FORWARD, ("load_balance", "forward")),
     ("dtype", ("moe_forward",), "l3.dtype",
-     ("moe_forward_output",), ("dtype", "forward")),
+     _MOE_FORWARD, ("dtype", "forward")),
     ("concurrent", ("concurrent",), "l3.concurrent",
-     ("concurrent_pair",), ("overlap", "concurrent")),
+     ("concurrent_pair", *_MOE_FORWARD), ("overlap", "concurrent")),
     ("multilayer", ("moe_forward",), "l3.multilayer",
-     ("multilayer_output",), ("layers", "forward")),
+     (*_MOE_BACKWARD, "multilayer_output"), ("layers", "forward")),
     ("dynamic_tokens", ("moe_forward", "dynamic_shapes"), "l3.dynamic_tokens",
-     ("moe_forward_output",), ("dynamic_shapes", "forward")),
+     _MOE_FORWARD, ("dynamic_shapes", "forward")),
 )
 
 _L4 = (
+    # A forward-only router case gates its input through the router and checks the
+    # gated output; it builds no gradient at all.
     ("router_forward", ("router_layer",), "l4.router_forward",
-     ("moe_forward_output", "router_weight_gradient"), ("router",)),
+     _MOE_ROUTER_FORWARD, ("router",)),
     ("router_training", ("router_layer", "moe_backward"), "l4.router_training",
-     ("input_gradient", "router_weight_gradient"), ("router", "training")),
+     _MOE_ROUTER_BACKWARD, ("router", "training")),
     ("planner", ("dynamic_planner",), "l4.planner",
-     ("planner_stages",), ("planner", "training")),
+     _MOE_PLANNER, ("planner", "training")),
     ("redundant_experts", ("dynamic_planner",), "l4.redundant_experts",
-     ("planner_stages",), ("planner", "training")),
+     _MOE_PLANNER, ("planner", "training")),
     ("rank_dedup_layer", ("rank_dedup", "dedup_training"), "l4.rank_dedup_layer",
-     ("input_gradient", "expert_weight_gradient"), ("rank", "dedup", "training")),
+     _MOE_PLANNER, ("rank", "dedup", "training")),
     ("server_dedup_layer", ("server_dedup", "dedup_training"), "l4.server_dedup_layer",
-     ("input_gradient", "expert_weight_gradient"), ("server", "dedup", "training")),
+     _MOE_PLANNER, ("server", "dedup", "training")),
     ("trace_replay", ("moe_forward",), "l4.trace_replay",
-     ("moe_forward_output",), ("replay", "forward")),
+     _MOE_FORWARD, ("replay", "forward")),
     ("planner_training_steps", ("dynamic_planner",), "l4.planner_training_steps",
-     ("planner_stages",), ("planner", "training")),
+     _MOE_PLANNER, ("planner", "training")),
     ("router_large_training", ("router_layer", "moe_backward"), "l4.router_large_training",
-     ("input_gradient", "router_weight_gradient"), ("router", "training")),
+     _MOE_ROUTER_BACKWARD, ("router", "training")),
 )
+
+#: Cases whose variants do not prove the same thing.  The fixed-owner variant is
+#: measured on the owning adapter, which implements only the plain MoE path, so it
+#: cannot prove the planner stages the ``fresh_plan``/``cached_plan`` variants do.
+#: ``correctness`` above stays the union; this is what each variant really checks.
+_CORRECTNESS_BY_VARIANT = {
+    "LAYER-003": (("cached_plan", _MOE_PLANNER),
+                  (FIXED_OWNER, _MOE_ROUTER_BACKWARD),
+                  ("fresh_plan", _MOE_PLANNER)),
+    "LAYER-005": (("default", _MOE_PLANNER),
+                  (FIXED_OWNER, _MOE_ROUTER_BACKWARD)),
+    "LAYER-006": (("default", _MOE_PLANNER),
+                  (FIXED_OWNER, _MOE_ROUTER_BACKWARD)),
+}
 
 #: Named variants for cases whose operation has several distinct kernels or
 #: stages.  This is the *only* place a variant list is declared.
@@ -680,6 +744,7 @@ def _operator_specs(rows, level, prefix):
             handler=handler,
             sweep=("variant",),
             correctness=tuple(correctness),
+            correctness_by_variant=tuple(_CORRECTNESS_BY_VARIANT.get(case_id, ())),
             tags=tuple(tags),
             phase=_phase_for(effective_level, operation),
             applicability=(*_CASE_RULES.get(case_id, ()), *GENERIC_RULES),
@@ -782,6 +847,58 @@ def owned_by(case_id):
     return specs()[case_id].owner
 
 
+def _correctness_problems(case_id, item):
+    """Problems with the per-variant correctness declaration of one case.
+
+    A per-variant split is only meaningful when it is complete and when the case
+    union really is the union over the variants: ``correctness`` is what the task
+    requires, so a variant that proves less must say so here instead of leaving the
+    union as its fallback claim.
+    """
+    pairs = tuple(item.correctness_by_variant)
+    if not pairs:
+        return []
+    problems = []
+    variants = []
+    for entry in pairs:
+        if not isinstance(entry, tuple) or len(entry) != 2:
+            problems.append(f"{case_id}: correctness_by_variant entry {entry!r} is not a "
+                            f"(variant, tokens) pair")
+            continue
+        name, tokens = entry
+        variants.append(name)
+        unknown = set(tokens) - set(CORRECTNESS_TOKENS)
+        if unknown:
+            problems.append(f"{case_id}: variant {name!r} declares unknown correctness "
+                            f"tokens {sorted(unknown)}")
+        outside = set(tokens) - set(item.correctness)
+        if outside:
+            problems.append(f"{case_id}: variant {name!r} declares tokens outside the "
+                            f"case union {sorted(outside)}")
+    if variants != sorted(variants):
+        problems.append(f"{case_id}: correctness_by_variant must be sorted by variant")
+    if len(set(variants)) != len(variants):
+        problems.append(f"{case_id}: duplicate correctness_by_variant variants")
+    declared = set(item.declared_variants())
+    unknown_variants = set(variants) - declared
+    if unknown_variants:
+        problems.append(f"{case_id}: correctness_by_variant names undeclared variants "
+                        f"{sorted(unknown_variants)} (declared: {sorted(declared)})")
+    missing = declared - set(variants)
+    if missing:
+        problems.append(f"{case_id}: correctness_by_variant does not cover declared "
+                        f"variants {sorted(missing)}")
+    union = set()
+    for _name, tokens in pairs:
+        if isinstance(tokens, tuple):
+            union.update(tokens)
+    if union != set(item.correctness):
+        problems.append(f"{case_id}: correctness must be the union over the variants "
+                        f"(missing {sorted(union - set(item.correctness))}, extra "
+                        f"{sorted(set(item.correctness) - union)})")
+    return problems
+
+
 def _validate(catalog):
     """Fail fast when the catalog contradicts itself.
 
@@ -805,6 +922,7 @@ def _validate(catalog):
         unknown = set(item.correctness) - set(CORRECTNESS_TOKENS)
         if unknown:
             problems.append(f"{case_id}: unknown correctness tokens {sorted(unknown)}")
+        problems.extend(_correctness_problems(case_id, item))
         unknown_sweeps = set(item.sweep) - set(SWEEPS)
         if unknown_sweeps:
             problems.append(f"{case_id}: unknown sweeps {sorted(unknown_sweeps)}")

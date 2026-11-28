@@ -4,6 +4,7 @@ No device is required: the driver's planning, policy and reporting are pure, and
 the two places that would touch hardware (``device_probe`` and ``run_tasks``) are
 patched here.
 """
+from copy import deepcopy
 from types import SimpleNamespace
 
 import json
@@ -14,6 +15,8 @@ import pytest
 
 from common import execution_mode, smoke_profile, status_map
 from common.case_spec import catalog
+from common.config import apply_hardware
+from common.scheduler import make_plan
 from scripts import npu_smoke
 
 
@@ -111,6 +114,67 @@ def test_no_npu_environment_concludes_blocked(table):
     tasks, owners, report = _report(table, stage="all", probe=_probe(npu=False))
     assert report["conclusion"] == "BLOCKED"
     assert report["counts"][status_map.PASSED] == 0
+
+
+# ---------------------------------------------------------------------------
+# hardware verdicts
+# ---------------------------------------------------------------------------
+
+def test_build_plan_threads_the_probed_soc_into_every_task(table):
+    tasks, _ = npu_smoke.build_plan(table, "all",
+                                    hardware={"soc": "Ascend910_93", "device_count": 8})
+    assert tasks
+    assert {task["config"]["hardware"]["soc"] for task in tasks} == {"Ascend910_93"}
+    assert {task["config"]["hardware"]["device_count"] for task in tasks} == {8}
+
+
+def test_unknown_host_keeps_the_baseline_capability_set(table):
+    tasks, _ = npu_smoke.build_plan(table, "operators",
+                                    hardware={"soc": None, "device_count": 0})
+    assert tasks
+    assert {task["config"]["hardware"]["soc"] for task in tasks} == {None}
+
+
+def test_preflight_keeps_the_planners_capability_verdict():
+    """The preflight owns only the device shortfall, never a capability verdict."""
+    tasks = [
+        {"task_id": "capability", "status": "unsupported",
+         "reason": "operation requires combine",
+         "config": {"device": "npu", "distributed": {"ep_size": 8, "tp_size": 1}}},
+        {"task_id": "layout", "status": "blocked_topology",
+         "reason": "blocked_topology: server dedup requires an explicit map",
+         "config": {"device": "npu", "distributed": {"ep_size": 8, "tp_size": 1}}},
+        {"task_id": "too-big", "status": "not_run", "reason": None,
+         "config": {"device": "npu", "distributed": {"ep_size": 32, "tp_size": 1}}},
+    ]
+    kinds = npu_smoke.apply_preflight(_probe(devices=8), tasks)
+    assert tasks[0]["status"] == "unsupported"
+    assert tasks[1]["status"] == "blocked_topology"
+    assert tasks[2]["status"] == "environment_unavailable"
+    assert kinds == {"too-big": "hardware_shortfall"}
+
+
+def test_report_records_the_hardware_verdict_and_what_it_filtered_out(table):
+    mc2 = table.get("mc2_dispatch_cann_v3")
+    tasks = make_plan([apply_hardware(mc2.config, {"soc": "Ascend950", "device_count": 8})],
+                      operators=[mc2.operator], cases=["MOE-001"])
+    dedup = table.get("moonep_server_dedup")
+    undeclared = deepcopy(dedup.config)
+    undeclared["topology"] = {}
+    tasks += make_plan([undeclared], operators=[dedup.operator], cases=["COMM-010"])
+    report = npu_smoke.build_report(smoke_profile.ProfileTable(profiles={}), tasks, {},
+                                    {}, {}, _probe(devices=8), "operators", "unit")
+    hardware = report["hardware"]
+    assert hardware["soc"] == "Ascend950"
+    assert hardware["device_count"] == 8
+    expected = sum(1 for task in tasks if task["status"] == "unsupported")
+    assert expected >= 1
+    assert hardware["unsupported"]["count"] == expected
+    assert any("moe_forward" in reason for reason in hardware["unsupported"]["reasons"])
+    assert hardware["blocked_topology"]["count"] == 1
+    assert hardware["blocked_topology"]["reasons"][0].startswith("blocked_topology")
+    text = npu_smoke.render_markdown(report)
+    assert "Hardware verdict" in text and "Ascend950" in text
 
 
 def test_markdown_names_the_three_coverages_and_gaps(table):

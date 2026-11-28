@@ -65,8 +65,7 @@ contract, not an installation detail:
 | Environment | Provides | Conflicts with |
 |---|---|---|
 | `base` | framework, CANN extensions, SHMEM, FSDPTurbo, MegaMoE, Megatron, MindSpeed, DeepGEMM, vllm-ascend, vendored ascendep | -- |
-| `deep_ep_lueelu` | `deep_ep`, `deep_ep_experimental` (lueelu/DeepEP @83252a5) | `deep_ep_v2` |
-| `deep_ep_v2` | `deep_ep` (DeepEP_9283 @69090a1) | `deep_ep_lueelu` |
+| `deep_ep_lueelu` | `deep_ep`, `deep_ep_experimental` (lueelu/DeepEP @83252a5) | -- |
 | `moonep_npu` | `moonep`, `npu_patch` (MoonEP `dev_npu` @b4127ba) | `moonep_dedup` |
 | `moonep_dedup` | `moonep`, `npu_patch` (MoonEP `dev_server_dedup` @d8495c4) | `moonep_npu` |
 

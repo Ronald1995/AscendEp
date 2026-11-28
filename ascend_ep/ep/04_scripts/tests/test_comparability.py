@@ -186,3 +186,84 @@ def test_scaling_key_keeps_backend_and_drops_ep_size(run):
     assert comparability.scaling_key(left) == comparability.scaling_key(right)
     right["backend_id"] = second["backend_id"]
     assert comparability.scaling_key(left) != comparability.scaling_key(right)
+
+
+# ----------------------------------------------------------- numeric path ---
+
+MXFP8_CONTRACT = {
+    "activation_dtype": "mxfp8_e4m3", "weight_dtype": "mxfp8_e4m3", "block_size": 32,
+    "scale_format": "e8m0", "output_dtype": "bfloat16", "accumulation_dtype": None,
+    "quantization": "blockwise", "shared_expert": False, "path_class": "mxfp8",
+    "reference": "fp32_dequantized_gmm", "evidence": "test fixture",
+}
+W8A8_CONTRACT = {
+    "activation_dtype": "int8", "weight_dtype": "int8", "accumulation_dtype": "fp32",
+    "output_dtype": "bfloat16", "scale_format": "fp32", "shared_expert": False,
+    "quantization": "dynamic_symmetric_per_token_activation_per_channel_weight",
+    "path_class": "w8a8", "reference": "dequantized_int8_reference",
+    "evidence": "test fixture",
+}
+
+
+def test_numeric_path_is_part_of_the_comparison_key(run):
+    """Two records that differ only in their numeric path are not comparable."""
+    first, second, _ = run["tasks"]
+    bf16 = _row(run, first)
+    mxfp8 = _row(run, second)
+    mxfp8["numeric_contract"] = dict(MXFP8_CONTRACT)
+    compatible, reasons = comparability.compatibility(bf16, mxfp8)
+    assert compatible is False
+    assert any("numeric contract" in reason for reason in reasons)
+    assert comparability.numeric_path_diff(bf16, mxfp8)
+    assert (comparability.backend_comparison_key(bf16)
+            != comparability.backend_comparison_key(mxfp8))
+    assert comparability.scaling_key(bf16) != comparability.scaling_key(mxfp8)
+    # A None contract is a value: it must not equal any concrete path, and two None
+    # contracts must still match.
+    assert comparability.numeric_dimensions(bf16) is None
+    assert comparability.numeric_dimensions(bf16) != comparability.numeric_dimensions(mxfp8)
+    assert comparability.compatibility(_row(run, first), bf16)[0] is True
+
+
+def test_the_same_numeric_path_stays_comparable(run):
+    """Provenance prose does not split a group; the arithmetic does."""
+    first, second, _ = run["tasks"]
+    left = _row(run, first)
+    right = _row(run, second)
+    left["numeric_contract"] = dict(MXFP8_CONTRACT)
+    other = deepcopy(MXFP8_CONTRACT)
+    other["evidence"] = "a different source file"
+    other["reference"] = "another reference"
+    right["numeric_contract"] = other
+    assert comparability.incompatibility(left, right) == []
+    assert (comparability.backend_comparison_key(left)
+            == comparability.backend_comparison_key(right))
+    w8a8 = _row(run, second)
+    w8a8["numeric_contract"] = dict(W8A8_CONTRACT)
+    assert comparability.compatibility(left, w8a8)[0] is False
+
+
+def test_cross_numeric_groups_are_marked_non_strict(run):
+    """The only sanctioned way to compare two numeric paths says that it is one."""
+    first, second, _ = run["tasks"]
+    mxfp8 = _row(run, first)
+    mxfp8["numeric_contract"] = dict(MXFP8_CONTRACT)
+    int8 = _row(run, second)
+    int8["numeric_contract"] = dict(W8A8_CONTRACT)
+    groups = comparability.cross_numeric_groups([mxfp8, int8])
+    assert len(groups) == 1
+    group = groups[0]
+    assert group["strict"] is False
+    assert group["numeric_paths"] == ["mxfp8", "w8a8"]
+    assert group["reason"].startswith("cross-numeric-path comparison:")
+    assert "not a same-condition comparison" in group["reason"]
+    assert "activation mxfp8_e4m3 vs int8" in group["reason"]
+    # It groups the *same* condition: the strict key still splits the two records.
+    assert len({comparability.backend_comparison_key(mxfp8),
+                comparability.backend_comparison_key(int8)}) == 2
+    # One path is not a cross-numeric group, and an unaccepted row never enters one.
+    twin = deepcopy(mxfp8)
+    twin["task_id"] = twin["task_id"] + "-twin"
+    assert comparability.cross_numeric_groups([mxfp8, twin]) == []
+    assert comparability.cross_numeric_groups(
+        [mxfp8, {**int8, "status": "runtime_failed"}]) == []

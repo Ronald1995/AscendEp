@@ -13,13 +13,16 @@ dependency with an exact pin and an installation path, or explicit host state.
 ```
 dependencies/
   manifest.yaml       the catalog: every dependency's owner, pin, install recipe,
-                      verification, environment and conflicts (schema version 2)
+                      verification, environment and conflicts (schema version 2). It is
+                      also the authority for `ascend_ep/third_party/sources.yaml`.
   python/*.txt        pinned requirement files (base / npu / deep_ep / shmem / profiling)
   system/*.yaml       per-host-dependency descriptors: how to detect, how to install,
                       which environment variables matter, what evidence is collected
   environments/       the isolated dependency environments and the operator -> environment map
   README.md           this file
 scripts/
+  source_catalog.py   manifest -> ascend_ep/third_party/sources.yaml (--check / --write)
+  fetch_third_party.py  materialise + verify the pinned checkouts in the source cache
   dependency_plan.py  manifest -> ordered fetch/build/install/verify plan (+ the bash to run)
   dependency_closure.py  which third-party modules an operator really imports
   dependency_report.py   per-operator dependency readiness (the coverage report)
@@ -67,8 +70,18 @@ repositories:
 | Dependency | Source | Pin | Install | Why this one |
 |---|---|---|---|---|
 | `fsdp-turbo` | `https://gitcode.com/Ascend/FSDPTurbo` | `474a39a4f367fd740723238ebd3e4695f8c3f26c` | `git clone` + `pip install -e .` | ascendep measured its six `fsdp_turbo` dispatch entries at this revision (with a CANN 9.2.1 patch recorded in `reports/ep2-67/fsdpturbo-cann921.patch`) |
-| `mega-moe` | `https://gitcode.com/jzhoujg/Mega-MoE-TD` | `41d479374004696e21f69f9c72094b1d29941987` | `git clone` + `pip install -e . --no-deps` | the "standalone MegaMoE entry" ascendep names; provides `mega_moe` and `tests/_moe_testkit.py`, which the adapters import |
+| `mega-moe` | `https://gitcode.com/jzhoujg/Mega-MoE-TD` | `08873a62feb09f56dd41f5c812aec31375206a58` | `git clone` + `pip install -e . --no-deps` | the "standalone MegaMoE entry" ascendep names; provides `mega_moe` and `tests/_moe_testkit.py`, which the adapters import. The older `41d479374004696e21f69f9c72094b1d29941987` is **stale**: upstream does not contain that object, so it is history, not the pin |
 | `triton-distributed-ascend` | `https://gitcode.com/Ascend/Triton-distributed-ascend` | none recorded | documented build (CANN >= 9.1, AscendNPU-IR, `pip install ./python`) | MegaMoE compiles through Triton-distributed; without a recorded revision it stays a named blocker, never a guessed pin |
+
+Pinned revisions a reader is most likely to mis-remember:
+
+| Dependency | Pin | Not the pin |
+|---|---|---|
+| `mega-moe` | commit `08873a62feb09f56dd41f5c812aec31375206a58` | the old `41d4793…` (upstream no longer has the object) |
+| `mindspeed` | commit `3f2fb3701ea26507b739ee4c8ae5f04aea7fa556` (`pin.kind: commit`) | the branches `master` and `core_r0.8.0` are *candidates* that move; they are recorded as alternatives, never as the pin |
+| `shmem` | release tag `v1.8.0` = commit `ed07fa687d1ca30e636b5a86e1e6ceba82d88535` | CANN release names such as `8.2.RC1` / `8.3.RC1` are not SHMEM tags |
+| MoonEP | `dev_npu` = `b4127ba…` in `MoonEP_dev_npu` (env `moonep_npu`); `dev_server_dedup` = `d8495c4…` in `MoonEP_dev_server_dedup` (env `moonep_dedup`) | one shared `MoonEP` directory: two commits in one mutable directory is exactly the collision the two directories remove |
+| DeepEP | `deep-ep` = `83252a5…` (lueelu fork, env `deep_ep_lueelu`), also the source of `deep_ep_experimental` | a single pinned source: one `deep_ep` module, one interpreter |
 
 `mega_moe` imports `_moe_testkit` as a top-level module, so the MegaMoE launcher must put
 `<checkout>/tests` on `PYTHONPATH` (`env_vars.MEGAMOE_TESTS_PATH` in the catalog).
@@ -85,6 +98,7 @@ Each entry also declares:
 |---|---|
 | `pin` | `commit` (40-hex) / `release_tag` (+ how the commit is resolved) / `pip` / `system` / `in_repo` / `none` |
 | `install_spec` | `pip` (requirement file, wheel source), `source` (URL, directory, pin, steps), `system` (manager packages, sudo), `manual`, `none` |
+| `source_id` | the checkout a `source` entry installs from -- the key of its entry in the generated `third_party/sources.yaml`. One id names one `(commit, directory)`; two dependencies install from the same id only when they pin the same commit (`deep-ep` + `deep-ep-experimental`), because a second commit needs a second directory |
 | `modules` | the Python module names it provides (this is how the operator closure is mapped) |
 | `environment` | which isolated environment installs it (`environments/*.yaml`) |
 | `conflicts` | the dependencies that install the same module name |
@@ -175,10 +189,15 @@ python scripts/check_communication.py
 Every C-category runtime is a **pinned source build** and the installer is
 manifest-driven (`scripts/dependency_plan.py` produces the plan; the shell only runs it):
 
-1. read `install_spec.source.url` and `install_spec.source.pin` from the catalog;
-2. reuse the checkout in `$EP_SOURCE_CACHE` (default `~/.cache/ep-benchmark/deps`) if it is
-   already at the pin, otherwise `git clone` + `git checkout <commit>` (or `tags/<tag>`);
-3. verify the resulting `HEAD` (or the resolved tag commit) and **record it as evidence**;
+1. read `install_spec.source.url` / `install_spec.source.pin` and `source_id` from the
+   catalog (a release-tag pin may first be resolved from the installed CANN release, see
+   [SHMEM](#shmem-the-cann-release-chooses-the-tag));
+2. reuse the checkout in the **one** source cache -- `ascend_ep/third_party`, the
+   manifest's `source_catalog.root`, overridable with `--source-cache` or
+   `$EP_SOURCE_CACHE` -- if it is already at the pin, otherwise `git clone` +
+   `git checkout <commit>` (or `tags/<tag>`);
+3. verify the resulting `HEAD` (or the tag's resolved commit) against the full 40-hex
+   object id and **record it as evidence**;
 4. run the declared build/install steps in the dependency's environment;
 5. run the declared verify commands;
 6. re-run the doctor, which decides whether the profile is satisfied.
@@ -186,7 +205,9 @@ manifest-driven (`scripts/dependency_plan.py` produces the plan; the shell only 
 Rules it never breaks:
 
 * no unpinned clone, no branch head, no `latest`;
-* no fetch at all with `--offline`; a missing or drifted checkout is a `BLOCKED` line;
+* no fetch at all with `--offline` -- no `git clone`, no `git fetch`, no `pip download`;
+  a missing or drifted checkout is a `BLOCKED` line naming the dependency id and the
+  expected commit, and nothing is installed from a checkout that failed verification;
 * no `--clean`, no deletion of an existing checkout or build artifact;
 * no sudo, no driver/firmware/CANN install: those are host blockers with a manual step;
 * no URL, commit or build command in the shell: all of it comes from the catalog.
@@ -195,18 +216,74 @@ Rules it never breaks:
 an *actionable* blocker (an unpinned installable package, a missing wheelhouse); host
 blockers are expected on a machine without CANN and are printed with their manual step.
 
+### One source cache, from a networked machine to the offline host
+
+There is exactly one place checkouts live, and one producer:
+
+```
+networked machine                         offline host (A5)
+-----------------                         ------------------
+python scripts/fetch_third_party.py --fetch
+        writes ascend_ep/third_party/<directory>
+        (one directory per commit, verified)
+                    |
+                    +--- copy ascend_ep/third_party/ --->  bash scripts/install_deps.sh --offline
+                                                                    |
+                                                          scripts/dependency_plan.py --offline
+                                                          (verifies the cache; emits no fetch)
+                                                                    |
+                                                          python -m scripts.doctor --profile <p>
+                                                                    |
+                                                          run_benchmark.py ...
+```
+
+`ascend_ep/third_party/sources.yaml` is **generated** from the manifest
+(`python scripts/source_catalog.py --write`; `--check` fails when it drifts), so the pins
+`fetch_third_party.py` materialises and the pins `dependency_plan.py` verifies are the same
+statement. `--source-cache <dir>` / `$EP_SOURCE_CACHE` move the cache (for example to a
+mounted `/data/ep-sources`) for both tools at once; there is no `~/.cache` copy any more.
+
+### SHMEM: the CANN release chooses the tag
+
+SHMEM is pinned to a **release tag**, and which tag is legal depends on the installed CANN
+release. The mapping is evidence, not a guess (`manifest.yaml` → `shmem_compatibility`,
+from [upstream's `docs/quickstart.md` §4.3.1](https://gitcode.com/cann/shmem/blob/v1.8.0/docs/quickstart.md)):
+
+| CANN | SHMEM release tag | HDK |
+|---|---|---|
+| 9.1.0+ | `v1.8.0` (`ed07fa68…`) | 25.5.6+ |
+| 9.0.0+ | `v1.8.0` | 25.5.1+ |
+| 8.5.0+ | `v1.8.0` | 25.5.1+ |
+| 8.3.RC1+ | `v1.8.0` | 25.2.3+ |
+| 8.2.RC1 | **none** -- blocked | - |
+
+The installer resolves `installed CANN → tag → commit → checkout HEAD` and stops at the
+first mismatch. A CANN release that maps to `null` (8.2.RC1: v1.8.0 needs >= 8.3.RC1) is
+reported as a **blocked** dependency naming that release; a release that is not in the
+table at all is also blocked (it needs an explicit, evidence-backed entry). Neither case
+ever falls forward to the newest tag. `v1.8.0` is the only real tag that applies: the
+`8.2.RC1` / `8.3.RC1` "tags" this catalog used to record were CANN release names.
+The build is upstream's: `bash scripts/build.sh` (A2/A3), `bash scripts/build.sh -soc_type
+Ascend950` (950) and `bash scripts/build.sh -python_extension` for the Python wheel
+(`dist/cann_shmem-*.whl`).
+
 ### Isolated environments
 
 Two dependency families install the **same module name**, so they cannot share an
 interpreter:
 
-| Environment | Provides | Conflicts with |
-|---|---|---|
-| `base` | framework, CANN extensions, SHMEM, FSDPTurbo, MegaMoE, Megatron, MindSpeed, DeepGEMM, vllm-ascend, vendored ascendep | - |
-| `deep_ep_lueelu` | `deep_ep` + `deep_ep_experimental` from lueelu/DeepEP @83252a5 | `deep_ep_v2` |
-| `deep_ep_v2` | `deep_ep` from DeepEP_9283 @69090a1 | `deep_ep_lueelu` |
-| `moonep_npu` | `moonep` + `npu_patch` from MoonEP `dev_npu` @b4127ba | `moonep_dedup` |
-| `moonep_dedup` | `moonep` + `npu_patch` from MoonEP `dev_server_dedup` @d8495c4 | `moonep_npu` |
+| Environment | Provides | Checkout directory | Conflicts with |
+|---|---|---|---|
+| `base` | framework, CANN extensions, SHMEM, FSDPTurbo, MegaMoE, Megatron, MindSpeed, DeepGEMM, vllm-ascend, vendored ascendep | one per source | - |
+| `deep_ep_lueelu` | `deep_ep` + `deep_ep_experimental` from lueelu/DeepEP @83252a5 | `DeepEP` | -- |
+| `moonep_npu` | `moonep` + `npu_patch` from MoonEP `dev_npu` @b4127ba | `MoonEP_dev_npu` | `moonep_dedup` |
+| `moonep_dedup` | `moonep` + `npu_patch` from MoonEP `dev_server_dedup` @d8495c4 | `MoonEP_dev_server_dedup` | `moonep_npu` |
+
+The two MoonEP branches are two *commits of the same repository*, so they are two
+directories as well as two environments: with one shared `MoonEP` directory `pip install
+-e` would point at whichever branch was checked out last, and the result would not say
+which. `tests/dependencies/test_source_catalog.py` fails if a directory is claimed with
+two different commits.
 
 `environments/map.yaml` assigns every operator to one environment
 (`common/registry.py::Operator.environment`). The installer creates an isolated
@@ -333,6 +410,8 @@ to be green. Matrix statuses are only `available`, `degraded` and `blocked`.
 
 ```sh
 python -m pytest tests/dependencies tests/operators_vendor -q
+python scripts/source_catalog.py --check       # third_party/sources.yaml == the manifest
+python scripts/fetch_third_party.py --check    # the checkouts are at the pinned commits
 python scripts/vendor_ascendep.py --check
 python scripts/dependency_report.py            # per-operator readiness
 ```
@@ -350,20 +429,41 @@ python scripts/dependency_report.py            # per-operator readiness
   conflicts across isolated environments, no undeclared module in any operator's import
   closure, an installable plan for every profile, `--offline` producing no fetch step, the
   installer owning no URL, and the vendored tree failing closed when tampered with.
+* `test_source_catalog.py` proves the generated catalogue equals what the manifest derives
+  (`--check` passes, a tampered copy is `STALE_CATALOG`), that no two dependencies with
+  different commits share a checkout directory, and that the two MoonEP branches keep
+  distinct `(source_id, commit, directory, environment)` rows.
+* `test_offline_sources.py` builds a cache out of real git repositories and runs the real
+  planner: no fetch/clone/download step, each MoonEP environment resolving to its own
+  commit, and a cache at the wrong commit reported as a blocked dependency naming the
+  expected commit.
+* `test_source_verification.py` proves a pin is verified against `git rev-parse HEAD`: a
+  matching full commit passes, a wrong commit and a short SHA fail, and a release tag is
+  resolved inside the checkout before it is compared.
+* `test_shmem_mapping.py` keeps `shmem_compatibility`, the `shmem` pin and the installer's
+  decision in agreement: `v1.8.0` = `ed07fa68…`, CANN 8.2.RC1 blocked, 8.3.RC1+ scheduled.
+* `test_dependency_environments.py` proves a module name owned by two dependencies never
+  lands in one interpreter, and that every environment is declared under
+  `dependencies/environments/`.
 * `test_vendored_ascendep.py` proves the adapter tree resolves without
   `EP_ASCENDEP_ROOT`, and that the manifest digests match every vendored file.
 
 When adding a dependency:
 
 1. add it to `manifest.yaml` with `ownership`, `pin`, `install_spec`, `modules`,
-   `environment`, `conflicts`, `check` and `required_by`;
-2. pin a requirement in `python/*.txt` when it is a wheel, or a commit/tag when it is a
-   source build -- an unpinned installable entry is a catalog error;
+   `environment`, `conflicts`, `check` and `required_by`, and give a source build a stable
+   `source_id` naming its checkout;
+2. pin a requirement in `python/*.txt` when it is a wheel, or a full commit/tag when it is
+   a source build -- an unpinned installable entry is a catalog error, and a short SHA is
+   refused by the generator;
 3. put it in an environment: `base` if its modules are unique, a new isolated environment
    if it collides with another family (and add the operator mapping in
    `environments/map.yaml`);
-4. run `python scripts/dependency_plan.py --profile all` and the test suite; the plan is
-   the proof that the entry is actually installable.
+4. give it its own `install_spec.source.directory` when it pins a commit that another
+   dependency already holds -- one directory, one commit;
+5. run `python scripts/source_catalog.py --write` so the generated catalogue and the
+   manifest stay one statement, then `python scripts/dependency_plan.py --profile all` and
+   the test suite; the plan is the proof that the entry is actually installable.
 
 When adding an operator: add it to `operators/registry.yaml` **and** to
 `environments/map.yaml`. The closure test then requires every module it imports to be

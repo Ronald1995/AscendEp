@@ -206,16 +206,6 @@ operators:
     level: L1
     case: COMM-001
 
-  deepep_v2_ascend:
-    family: deepep
-    level: L1
-    case: COMM-001
-    # The ElasticBuffer adapter only accepts EP32/64/128; on an eight-card host
-    # this is BLOCKED_HARDWARE and must stay reported as such.
-    ep_size: 32
-    benchmark:
-      phase: forward
-
   deepep_lueelu:
     family: deepep
     level: L1
@@ -277,8 +267,17 @@ operators:
     family: moonep
     level: L1
     case: COMM-010
+    ep_size: 8
     dedup:
       mode: server
+    topology:
+      server_ids: [0, 0, 0, 0, 0, 0, 0, 0]
+      source: user_provided
+    note: >-
+      EP8 on one eight-card board.  The map is declared, not inferred; the adapter
+      re-checks at run time that each 8-rank dedup group really is one physical host.
+      Cross-server dedup (EP16, two boards) is a separate scenario and is NOT verified
+      by this profile on a single-board host.
 
   # ------------------------------------------------------- framework-fused ops
   dispatch_ffn_combine_vllm_ascend:

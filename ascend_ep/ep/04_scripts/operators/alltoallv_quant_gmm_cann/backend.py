@@ -6,6 +6,15 @@ from operators.mxfp import dequantize
 
 
 class QuantGMMBackend(EPBackend):
+    """The standalone MXFP8 AllToAllV + GMM kernel.
+
+    Entry point: ``quantized_fusion`` -- one native call that quantizes, exchanges
+    and multiplies.  The adapter implements no unfused dispatch/combine path, so it
+    declares neither.
+    """
+
+    CAPABILITIES = ("quantized_fusion",)
+
     def initialize(self, context):
         super().initialize(context)
         import torch_npu

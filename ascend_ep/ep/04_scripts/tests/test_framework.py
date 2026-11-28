@@ -31,7 +31,7 @@ def test_research_registry_and_directory_coverage():
         assert match, column
         ids.add(match.group(1) or match.group(2))
     directories = {p.parent.name for p in (ROOT / "operators").glob("*/config.yaml")}
-    assert len(rows) == len(ids) == 36
+    assert len(rows) == len(ids) == 35
     assert ids == set(registry()) == directories
 
 
@@ -114,19 +114,39 @@ def test_specialized_cases_plan_native_and_control_tasks():
         "fresh_plan", "cached_plan", "fixed_owner",
     }
     dedup = load_configs(ROOT / "configs/dedup.yaml")
-    tasks = make_plan(dedup, cases=["COMM-010", "LAYER-005", "LAYER-006"])
+    # A server-dedup point is executable only when the deployment declares a
+    # rank->server map *and* the EP group is a whole number of 8-rank boards.
+    # `dedup.yaml` is an EP1 shape fixture, so the test states the board layout it
+    # is pretending to run on -- exactly what a real run must state.
+    def on_one_board(config):
+        return merge(config, {"distributed": {"ep_size": 8},
+                              "topology": {"server_ids": [0] * 8,
+                                           "source": "user_provided"}})
+
+    server = [on_one_board(config) for config in dedup]
+    tasks = make_plan(server, cases=["COMM-010", "LAYER-005", "LAYER-006"])
     active = [(t["case_id"], t["backend_id"], t["config"]["dedup"]["mode"])
               for t in tasks if not t["reason"]]
     assert len(active) == 6
     assert ("LAYER-006", "moonep_server_dedup", "server") in active
+    # Without the map the same point must be `blocked_topology` with a reason: the
+    # planner may not fabricate a cross-server layout.
+    map_less = [task for task in make_plan(dedup, cases=["COMM-010"])
+                if task["status"] == "blocked_topology"]
+    assert map_less, "a map-less server-dedup point must be recorded as blocked"
+    assert all(task["reason"].startswith("blocked_topology") for task in map_less)
     overlap = load_configs(ROOT / "configs/overlap.yaml")
     tasks = make_plan(overlap, cases=["FUSE-005", "FUSE-006", "FUSE-007", "MOE-007"])
     assert len([t for t in tasks if not t["reason"]]) == 11
 
 
 def test_dedup_comparison_joins_only_matching_traces():
-    configs = load_configs(ROOT / "configs/dedup.yaml")
+    configs = [merge(config, {"distributed": {"ep_size": 8},
+                              "topology": {"server_ids": [0] * 8,
+                                           "source": "user_provided"}})
+               for config in load_configs(ROOT / "configs/dedup.yaml")]
     tasks = [task for task in make_plan(configs, cases=["COMM-010"]) if not task["reason"]]
+    assert len(tasks) == 2, "the rank and server dedup points must both be planned"
     rows = [result({"run_id": "d", "environment": {}}, task, "passed") for task in tasks]
     for row, milliseconds, payload in zip(rows, (4, 2), (1024, 256)):
         row.update(latency={"p50": milliseconds}, correctness={"passed": True},
@@ -196,7 +216,12 @@ def test_resume_retains_attempts(tmp_path, monkeypatch):
             write_json(attempt / "rank-1-error.json", {"rank": 1, "status": "oom", "reason": "test OOM"})
             return "runtime_failed"
         record = result(manifest, task, "passed")
-        record["correctness"] = {"passed": True}
+        # A worker writes the real correctness contract, not a bare `{"passed": true}`:
+        # build it with the same helper the runner uses, so the fixture cannot drift
+        # from the schema it is validated against below.
+        from common.runner import correctness_summary
+
+        record["correctness"] = correctness_summary(required=[], checked=[], checks={})
         write_json(attempt / "result.json", record)
         return None
 
@@ -215,10 +240,10 @@ def test_resume_retains_attempts(tmp_path, monkeypatch):
 
 def test_legacy_list_and_plan(tmp_path, capsys):
     assert main(["--list-backends"]) == 0
-    assert len(capsys.readouterr().out.splitlines()) == 36
+    assert len(capsys.readouterr().out.splitlines()) == 35
     assert main(["plan", "--config", str(ROOT / "configs/weak_scaling.yaml"), "--ep-size", "128",
                  "--operators", "all", "--cases", "COMM-001", "--output", str(tmp_path),
                  "--run-id", "test-plan"]) == 0
     manifest = json.loads((tmp_path / "test-plan/manifest.json").read_text(encoding="utf-8"))
-    assert len(manifest["tasks"]) == 36
+    assert len(manifest["tasks"]) == 35
     assert all(t["config"]["distributed"]["ep_size"] == 128 for t in manifest["tasks"])

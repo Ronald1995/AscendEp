@@ -3,6 +3,14 @@ from common.backend import BenchmarkUnavailable, EPBackend
 
 
 class VLLMDispatchFFNBackend(EPBackend):
+    """The vLLM-Ascend BF16 ``dispatch_ffn_combine`` custom op.
+
+    Entry point: ``moe_forward`` -- the custom op performs dispatch, both grouped
+    matmuls and combine in one call, so it is the only entry point.
+    """
+
+    CAPABILITIES = ("moe_forward",)
+
     def initialize(self, context):
         super().initialize(context)
         import torch_npu
