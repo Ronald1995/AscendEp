@@ -111,7 +111,15 @@ def _pip_step(entry, environment, options, environments):
         index_url = options.get("index_url") or DEFAULT_INDEX_URL
         flags += ["--index-url", f"\"{index_url}\""]
     index = " ".join(flags)
-    target = f"-r {requirements}" if requirements else packages
+    if requirements:
+        # The catalog writes requirement files relative to `dependencies/` (its own
+        # directory), while the generated script runs from the SCRIPTS root.
+        requirement_path = Path(requirements)
+        if not requirement_path.is_absolute():
+            requirement_path = Path("dependencies") / requirement_path
+        target = f"-r {requirement_path.as_posix()}"
+    else:
+        target = packages
     command = f"{python} -m pip install {index} {target}".replace("  ", " ").strip()
     steps = [{"kind": "pip", "dependency": entry["id"], "environment": environment,
               "command": command, "requires_wheelhouse": bool(wheel_source.get("required")),
@@ -368,6 +376,8 @@ def render_script(plan):
              "",
              'run_in() { local dir="$1"; shift; ( cd "$dir" && "$@" ); }',
              "",
+             'verify() { local what="$1"; shift; echo "verifying: $what"; "$@"; }',
+             "",
              'require_path() { local what="$1" path="$2";'
              ' if [ ! -e "$path" ]; then'
              ' echo "BLOCKED: $what: $path is missing (the pinned checkout does not contain it)" >&2;'
@@ -429,6 +439,10 @@ def render_script(plan):
              ' "$@"; local status=$?;'
              ' record "$what" "$status" "$*";'
              ' if [ "$status" -ne 0 ]; then echo "BLOCKED: $what (exit $status)" >&2; return $status; fi; }',
+             "",
+             # pip/install/verify steps run through `bash -c`, which starts a fresh shell
+             # without the helpers above; without the export every one of them exits 127.
+             'export -f run_in verify require_path require_checkout require_tag fetch_git fetch_tag make_env',
              ""]
     for step in plan["steps"]:
         kind = step["kind"]
