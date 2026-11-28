@@ -66,6 +66,9 @@ sources:
     notes: DeepEP has a single pinned source. ``deep-ep`` and ``deep-ep-experimental`` share this checkout
       and commit, and both install modules that have to live in one interpreter, so one environment serves
       the whole family; the doctor reports the checkout each distribution belongs to in the evidence.
+    submodules:
+      third-party/catlass: 2b4bd7cbf7e67ebab23d7d5a99d472c83f90d9a1
+      third-party/shmem: 7af7bf48410abca964a5edd246d243600d634b66
   deepgemm-ascend:
     dependency: deepgemm-ascend
     dependencies:
@@ -157,6 +160,7 @@ sources:
     notes: The commit is the one operators/hierarchical_alltoallv_mindspeed records as its tested pairing
       (MindSpeed core_r0.8.0 needs it). A different Megatron revision is a different adapter contract,
       so the pin is part of the measurement.
+    release_tag_pattern: ^core_v\d+\.\d+\.\d+$
   mindspeed:
     dependency: mindspeed
     dependencies:
@@ -180,6 +184,7 @@ sources:
       is the one operators/hierarchical_alltoallv_mindspeed records; MindSpeed core_r0.8.0 pairs with
       the pinned Megatron revision.  Upstream no longer contains the earlier pin c68e201, which is why
       the candidate branches exist at all.'
+    release_tag_pattern: ^v?\d+\.\d+\.\d+_core_r\d+\.\d+\.\d+$
   moonep-dev-npu:
     dependency: moonep-runtime
     dependencies:
@@ -204,6 +209,7 @@ sources:
       for the planner and the UDMA buffer, dev_server_dedup (d8495c4) in <source-cache>/MoonEP_dev_server_dedup
       for the dedup buffer.  They are two commits of one repository, so they must never share a mutable
       directory.'
+    branch: dev_npu
   moonep-dev-server-dedup:
     dependency: moonep-dedup-runtime
     dependencies:
@@ -227,6 +233,7 @@ sources:
       for the dedup buffer, dev_npu (b4127ba) in <source-cache>/MoonEP_dev_npu for the planner.  They
       install the same module name from two different commits, so they cannot share a directory or an
       interpreter.'
+    branch: dev_server_dedup
   shmem:
     dependency: shmem
     dependencies:

@@ -254,6 +254,18 @@ def _build_source(source_id, entries, manifest):
         raise SourceCatalogError(
             f"{source_id}: one checkout cannot be installed into several environments "
             f"{sorted(environments)}")
+    submodules = {}
+    for entry in entries:
+        for sub_path, sub_commit in (entry.get("submodules") or {}).items():
+            previous = submodules.setdefault(sub_path, sub_commit)
+            if previous != sub_commit:
+                raise SourceCatalogError(
+                    f"{source_id}: submodule {sub_path} is pinned to two commits "
+                    f"{previous} and {sub_commit}")
+            if not FULL_SHA.match(str(sub_commit)):
+                raise SourceCatalogError(
+                    f"{source_id}: submodule {sub_path} commit {sub_commit!r} is not a full "
+                    f"40-hex object id")
     install, build = [], []
     for entry in entries:
         for command in (entry.get("install_spec") or {}).get("steps") or ():
@@ -279,6 +291,25 @@ def _build_source(source_id, entries, manifest):
         "license": primary.get("license"),
         "notes": primary.get("notes"),
     })
+    if submodules:
+        # A submodule is part of the pinned source: without it the checkout is not the
+        # revision that was built, and an offline host cannot fetch it later.
+        entry["submodules"] = dict(sorted(submodules.items()))
+    branches = {entry.get("branch") for entry in entries if entry.get("branch")}
+    if len(branches) > 1:
+        raise SourceCatalogError(
+            f"{source_id}: one checkout cannot track several branches {sorted(branches)}")
+    if branches:
+        # The branch a pin belongs to is part of the pin: MoonEP ships two branches whose
+        # module names collide, so "the default branch" is not an acceptable answer.
+        entry["branch"] = branches.pop()
+    patterns = {entry.get("release_tag_pattern") for entry in entries
+                if entry.get("release_tag_pattern")}
+    if len(patterns) > 1:
+        raise SourceCatalogError(
+            f"{source_id}: several release tag patterns {sorted(patterns)}")
+    if patterns:
+        entry["release_tag_pattern"] = patterns.pop()
     if not commit and not tag:
         entry["status"] = "unpinned"
     return entry

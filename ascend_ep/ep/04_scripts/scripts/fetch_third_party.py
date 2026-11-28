@@ -52,6 +52,10 @@ COMMIT_MISMATCH = "COMMIT_MISMATCH"
 TAG_UNRESOLVED = "TAG_UNRESOLVED"
 UNPINNED = "UNPINNED"
 NOT_A_REPOSITORY = "NOT_A_REPOSITORY"
+#: A submodule the catalogue pins is absent or at the wrong commit: the checkout is then
+#: not reproducible offline, which is a different failure from a wrong parent commit.
+SUBMODULE_MISSING = "SUBMODULE_MISSING"
+SUBMODULE_MISMATCH = "SUBMODULE_MISMATCH"
 #: The checked-in ``third_party/sources.yaml`` no longer equals what the manifest derives.
 #: Neither copy is trusted: the manifest is re-derived and the file is reported as stale.
 STALE_CATALOG = source_catalog.STALE_CATALOG
@@ -214,10 +218,39 @@ def inspect(catalogue, name, cache=None):
                       reason=f"expected {expected}, found {head}")
         return record
     record.update(status=FOUND, actual_commit=head)
+    record["submodules"] = _verify_submodules(path, entry.get("submodules") or {})
+    if record["submodules"]:
+        for sub_path, state in record["submodules"].items():
+            if state["status"] == SUBMODULE_MISSING:
+                record.update(status=SUBMODULE_MISSING,
+                              reason=f"submodule {sub_path} is not checked out in {path}")
+                break
+            if state["status"] == SUBMODULE_MISMATCH:
+                record.update(status=SUBMODULE_MISMATCH,
+                              reason=f"submodule {sub_path} is at {state['actual']}, the "
+                                     f"catalogue pins {state['expected']}")
+                break
     spdx, licence_file = read_license(path)
     record["license"] = spdx
     record["license_file"] = licence_file
     return record
+
+
+def _verify_submodules(path, expected):
+    """Every pinned submodule must be present at exactly the recorded commit."""
+    states = {}
+    for sub_path, sub_commit in expected.items():
+        directory = Path(path) / sub_path
+        state = {"expected": sub_commit, "actual": None}
+        if not directory.is_dir() or not (directory / ".git").exists():
+            state["status"] = SUBMODULE_MISSING
+            states[sub_path] = state
+            continue
+        actual = head_commit(directory)
+        state["actual"] = actual
+        state["status"] = "ok" if actual == sub_commit else SUBMODULE_MISMATCH
+        states[sub_path] = state
+    return states
 
 
 def inspect_all(catalogue, only=None, cache=None):
@@ -293,6 +326,14 @@ def fetch(catalogue, only=None, shallow=False, cache=None):
         if subprocess.run(checkout, timeout=1800).returncode != 0:
             results.append({"id": name, "status": "FETCH_FAILED", "reason": "git checkout"})
             continue
+        submodules = entry.get("submodules") or {}
+        if submodules:
+            update = ["git", "-C", str(path), "submodule", "update", "--init", "--recursive",
+                      *submodules]
+            if subprocess.run(update, timeout=3600).returncode != 0:
+                results.append({"id": name, "status": "FETCH_FAILED",
+                                "reason": "git submodule update"})
+                continue
         results.append(inspect(catalogue, name, cache))
     return results
 

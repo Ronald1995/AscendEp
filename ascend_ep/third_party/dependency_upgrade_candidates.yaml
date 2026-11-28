@@ -1,0 +1,206 @@
+# GENERATED FILE - do not edit. Regenerate with:
+#   python scripts/audit_third_party.py --write-candidates
+#
+# A candidate is *evidence that something moved*, not a new baseline:
+# `decision` stays `pending` until build, runtime and benchmark validation pass.
+schema_version: 1
+generated_at: 2026-11-28T07:27:33+00:00
+candidates:
+  cann-ops-transformer:
+    current_pin: 68a67e130417593f37ea3cece1ebfb4be366b95f
+    latest_upstream:
+      branch: "master"
+      commit: "b65cef3c511bb9949bace5db4b475a216bdf39a5"
+      commit_date: null
+    latest_release:
+      tag: "v9.3.0-beta.1"
+      commit: "bf792a315334832f2743f930fb5ecb26f7bba86e"
+    candidate_upgrade:
+      commit: null
+      reason: "re-run with --deep to compare the pin against the branch"
+    validation:
+      build: pending
+      runtime: pending
+      benchmark: pending
+    decision: pending
+    status: PIN_UNVERIFIED
+  deep-ep:
+    current_pin: 83252a54d2363734a706a7dd8368bebc3094af5a
+    latest_upstream:
+      branch: "main"
+      commit: "5eab714f8cfc5efb8b550a4e35de013776514179"
+      commit_date: null
+    latest_release:
+      tag: "v1.0.0-beta.1"
+      commit: "89e19399260c16c483b3614f57d2e3c90eb9fc2e"
+    candidate_upgrade:
+      commit: null
+      reason: "re-run with --deep to compare the pin against the branch"
+    validation:
+      build: pending
+      runtime: pending
+      benchmark: pending
+    decision: pending
+    status: PIN_UNVERIFIED
+  deepgemm-ascend:
+    current_pin: 3a35326271b069b8b5bf1a754435acd6cc91575b
+    latest_upstream:
+      branch: "main"
+      commit: "fd5d22d85e17d6b47bab5587a53cde4a7c3c7cf7"
+      commit_date: null
+    latest_release:
+      tag: null
+      commit: null
+    candidate_upgrade:
+      commit: null
+      reason: "re-run with --deep to compare the pin against the branch"
+    validation:
+      build: pending
+      runtime: pending
+      benchmark: pending
+    decision: pending
+    status: PIN_UNVERIFIED
+  fsdp-turbo:
+    current_pin: 474a39a4f367fd740723238ebd3e4695f8c3f26c
+    latest_upstream:
+      branch: "main"
+      commit: "110f2775d224af0cf285137febe48fcc238f4b95"
+      commit_date: null
+    latest_release:
+      tag: "v26.2.0"
+      commit: "89ac6ef663e05e325d49f5bdc126fd6602269c1f"
+    candidate_upgrade:
+      commit: null
+      reason: "re-run with --deep to compare the pin against the branch"
+    validation:
+      build: pending
+      runtime: pending
+      benchmark: pending
+    decision: pending
+    status: PIN_UNVERIFIED
+  mega-moe-td:
+    current_pin: 08873a62feb09f56dd41f5c812aec31375206a58
+    latest_upstream:
+      branch: "main"
+      commit: "08873a62feb09f56dd41f5c812aec31375206a58"
+      commit_date: null
+    latest_release:
+      tag: "v0.2.0"
+      commit: "6592926365399a0562dd67a692aed3bc17910f4b"
+    candidate_upgrade:
+      commit: null
+      reason: "re-run with --deep"
+    validation:
+      build: pending
+      runtime: pending
+      benchmark: pending
+    decision: pending
+    status: PIN_UNVERIFIED
+  megatron-lm:
+    current_pin: baf94af3c667248865f23df73b9fb8e2395e6fd0
+    latest_upstream:
+      branch: "main"
+      commit: "345d5164429cfc1c628e4edf9e513cc5f46c62b9"
+      commit_date: null
+    latest_release:
+      tag: "core_v0.20.1"
+      commit: "f7aa73b2d9cdda75421be7067d221a5cb90e0f43"
+    candidate_upgrade:
+      commit: null
+      reason: "re-run with --deep to compare the pin against the branch"
+    validation:
+      build: pending
+      runtime: pending
+      benchmark: pending
+    decision: pending
+    status: PIN_UNVERIFIED
+  mindspeed:
+    current_pin: 3f2fb3701ea26507b739ee4c8ae5f04aea7fa556
+    latest_upstream:
+      branch: "master"
+      commit: "3f2fb3701ea26507b739ee4c8ae5f04aea7fa556"
+      commit_date: null
+    latest_release:
+      tag: "v26.2.0_core_r0.18.0"
+      commit: "d0d5955ba445e8dc3ed8b6aa4a76c053364fba7a"
+    candidate_upgrade:
+      commit: null
+      reason: "re-run with --deep"
+    validation:
+      build: pending
+      runtime: pending
+      benchmark: pending
+    decision: pending
+    status: PIN_UNVERIFIED
+  moonep-dev-npu:
+    current_pin: b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f
+    latest_upstream:
+      branch: "dev_npu"
+      commit: "b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f"
+      commit_date: null
+    latest_release:
+      tag: null
+      commit: null
+    candidate_upgrade:
+      commit: null
+      reason: "re-run with --deep"
+    validation:
+      build: pending
+      runtime: pending
+      benchmark: pending
+    decision: pending
+    status: PIN_UNVERIFIED
+  moonep-dev-server-dedup:
+    current_pin: d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d
+    latest_upstream:
+      branch: "dev_server_dedup"
+      commit: "d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d"
+      commit_date: null
+    latest_release:
+      tag: null
+      commit: null
+    candidate_upgrade:
+      commit: null
+      reason: "re-run with --deep"
+    validation:
+      build: pending
+      runtime: pending
+      benchmark: pending
+    decision: pending
+    status: PIN_UNVERIFIED
+  shmem:
+    current_pin: ed07fa687d1ca30e636b5a86e1e6ceba82d88535
+    latest_upstream:
+      branch: "master"
+      commit: "2d49bf002728616378863c25bf0b0d242c3453ba"
+      commit_date: null
+    latest_release:
+      tag: "v1.8.0"
+      commit: "ed07fa687d1ca30e636b5a86e1e6ceba82d88535"
+    candidate_upgrade:
+      commit: null
+      reason: "no upgrade needed unless the branch carries a fix the release lacks"
+    validation:
+      build: pending
+      runtime: pending
+      benchmark: pending
+    decision: pending
+    status: RELEASE_PINNED
+  vllm-ascend:
+    current_pin: 0f63cfa1a52225f301ffd4a335b8daa3028c283f
+    latest_upstream:
+      branch: "main"
+      commit: "100d6cd60edb3156c78dcdd81be39d57f10800b3"
+      commit_date: null
+    latest_release:
+      tag: "v0.32.0rc1"
+      commit: "24487f4f48ee99cf45d86d1c504e645549b8c1ef"
+    candidate_upgrade:
+      commit: null
+      reason: "re-run with --deep to compare the pin against the branch"
+    validation:
+      build: pending
+      runtime: pending
+      benchmark: pending
+    decision: pending
+    status: PIN_UNVERIFIED

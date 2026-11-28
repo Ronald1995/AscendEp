@@ -1,0 +1,414 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-28T07:27:33+00:00",
+  "deep": false,
+  "catalogue": {
+    "sources": 12
+  },
+  "sources": [
+    {
+      "source": "cann-ops-transformer",
+      "dependencies": [
+        "cann-ops-transformer"
+      ],
+      "upstream": "https://gitcode.com/cann/ops-transformer",
+      "current_pin": "68a67e130417593f37ea3cece1ebfb4be366b95f",
+      "current_tag": null,
+      "branch": "master",
+      "operators": [
+        "deepep_cann",
+        "mc2_dispatch_cann_v3",
+        "megamoe_cann"
+      ],
+      "status": "PIN_UNVERIFIED",
+      "latest_upstream": {
+        "branch": "master",
+        "commit": "b65cef3c511bb9949bace5db4b475a216bdf39a5",
+        "commit_date": null
+      },
+      "latest_release": {
+        "tag": "v9.3.0-beta.1",
+        "commit": "bf792a315334832f2743f930fb5ecb26f7bba86e"
+      },
+      "difference": {
+        "ahead": null,
+        "behind": null,
+        "measured": false
+      },
+      "pin_exists": null,
+      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
+      "recommendation": "re-run with --deep to compare the pin against the branch",
+      "branch_source": "upstream default"
+    },
+    {
+      "source": "deep-ep",
+      "dependencies": [
+        "deep-ep",
+        "deep-ep-experimental"
+      ],
+      "upstream": "https://github.com/lueelu/DeepEP",
+      "current_pin": "83252a54d2363734a706a7dd8368bebc3094af5a",
+      "current_tag": null,
+      "branch": "main",
+      "operators": [
+        "deepep_ascend",
+        "deepep_direct_lueelu",
+        "deepep_lueelu",
+        "deepep_sglang",
+        "dispatch_ffn_combine_sglang",
+        "ep_gmm_fused_lueelu",
+        "fused_deep_moe_sglang",
+        "megamoe_lueelu"
+      ],
+      "status": "PIN_UNVERIFIED",
+      "latest_upstream": {
+        "branch": "main",
+        "commit": "5eab714f8cfc5efb8b550a4e35de013776514179",
+        "commit_date": null
+      },
+      "latest_release": {
+        "tag": "v1.0.0-beta.1",
+        "commit": "89e19399260c16c483b3614f57d2e3c90eb9fc2e"
+      },
+      "difference": {
+        "ahead": null,
+        "behind": null,
+        "measured": false
+      },
+      "pin_exists": null,
+      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
+      "recommendation": "re-run with --deep to compare the pin against the branch",
+      "branch_source": "upstream default"
+    },
+    {
+      "source": "deepgemm-ascend",
+      "dependencies": [
+        "deepgemm-ascend"
+      ],
+      "upstream": "https://github.com/deepseek-ai/DeepGEMM-Ascend",
+      "current_pin": "3a35326271b069b8b5bf1a754435acd6cc91575b",
+      "current_tag": null,
+      "branch": "main",
+      "operators": [
+        "megamoe_deepgemm_ascend"
+      ],
+      "status": "PIN_UNVERIFIED",
+      "latest_upstream": {
+        "branch": "main",
+        "commit": "fd5d22d85e17d6b47bab5587a53cde4a7c3c7cf7",
+        "commit_date": null
+      },
+      "latest_release": {
+        "tag": null,
+        "commit": null
+      },
+      "difference": {
+        "ahead": null,
+        "behind": null,
+        "measured": false
+      },
+      "pin_exists": null,
+      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
+      "recommendation": "re-run with --deep to compare the pin against the branch",
+      "branch_source": "upstream default"
+    },
+    {
+      "source": "fsdp-turbo",
+      "dependencies": [
+        "fsdp-turbo"
+      ],
+      "upstream": "https://gitcode.com/Ascend/FSDPTurbo",
+      "current_pin": "474a39a4f367fd740723238ebd3e4695f8c3f26c",
+      "current_tag": null,
+      "branch": "main",
+      "operators": [
+        "allgather_fsdpturbo",
+        "alltoall_fsdpturbo",
+        "chunkmoe_fsdpturbo",
+        "domino_fsdpturbo",
+        "fused_fsdpturbo",
+        "mc2_fsdpturbo",
+        "megamoe_fsdpturbo"
+      ],
+      "status": "PIN_UNVERIFIED",
+      "latest_upstream": {
+        "branch": "main",
+        "commit": "110f2775d224af0cf285137febe48fcc238f4b95",
+        "commit_date": null
+      },
+      "latest_release": {
+        "tag": "v26.2.0",
+        "commit": "89ac6ef663e05e325d49f5bdc126fd6602269c1f"
+      },
+      "difference": {
+        "ahead": null,
+        "behind": null,
+        "measured": false
+      },
+      "pin_exists": null,
+      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
+      "recommendation": "re-run with --deep to compare the pin against the branch",
+      "branch_source": "upstream default"
+    },
+    {
+      "source": "mega-moe-td",
+      "dependencies": [
+        "mega-moe"
+      ],
+      "upstream": "https://gitcode.com/jzhoujg/Mega-MoE-TD",
+      "current_pin": "08873a62feb09f56dd41f5c812aec31375206a58",
+      "current_tag": null,
+      "branch": "main",
+      "operators": [
+        "megamoe_td"
+      ],
+      "status": "PIN_UNVERIFIED",
+      "latest_upstream": {
+        "branch": "main",
+        "commit": "08873a62feb09f56dd41f5c812aec31375206a58",
+        "commit_date": null
+      },
+      "latest_release": {
+        "tag": "v0.2.0",
+        "commit": "6592926365399a0562dd67a692aed3bc17910f4b"
+      },
+      "difference": {
+        "ahead": null,
+        "behind": null,
+        "measured": false
+      },
+      "pin_exists": null,
+      "reason": "pin existence not measured (no --deep)",
+      "recommendation": "re-run with --deep",
+      "branch_source": "upstream default"
+    },
+    {
+      "source": "megatron-lm",
+      "dependencies": [
+        "megatron"
+      ],
+      "upstream": "https://github.com/NVIDIA/Megatron-LM",
+      "current_pin": "baf94af3c667248865f23df73b9fb8e2395e6fd0",
+      "current_tag": null,
+      "branch": "main",
+      "operators": [
+        "allgather_megatron",
+        "allgather_overlap_mindspeed",
+        "alltoall_megatron",
+        "hierarchical_alltoallv_mindspeed"
+      ],
+      "status": "PIN_UNVERIFIED",
+      "latest_upstream": {
+        "branch": "main",
+        "commit": "345d5164429cfc1c628e4edf9e513cc5f46c62b9",
+        "commit_date": null
+      },
+      "latest_release": {
+        "tag": "core_v0.20.1",
+        "commit": "f7aa73b2d9cdda75421be7067d221a5cb90e0f43"
+      },
+      "difference": {
+        "ahead": null,
+        "behind": null,
+        "measured": false
+      },
+      "pin_exists": null,
+      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
+      "recommendation": "re-run with --deep to compare the pin against the branch",
+      "branch_source": "upstream default"
+    },
+    {
+      "source": "mindspeed",
+      "dependencies": [
+        "mindspeed"
+      ],
+      "upstream": "https://gitcode.com/Ascend/MindSpeed",
+      "current_pin": "3f2fb3701ea26507b739ee4c8ae5f04aea7fa556",
+      "current_tag": null,
+      "branch": "master",
+      "operators": [
+        "allgather_overlap_mindspeed",
+        "hierarchical_alltoallv_mindspeed"
+      ],
+      "status": "PIN_UNVERIFIED",
+      "latest_upstream": {
+        "branch": "master",
+        "commit": "3f2fb3701ea26507b739ee4c8ae5f04aea7fa556",
+        "commit_date": null
+      },
+      "latest_release": {
+        "tag": "v26.2.0_core_r0.18.0",
+        "commit": "d0d5955ba445e8dc3ed8b6aa4a76c053364fba7a"
+      },
+      "difference": {
+        "ahead": null,
+        "behind": null,
+        "measured": false
+      },
+      "pin_exists": null,
+      "reason": "pin existence not measured (no --deep)",
+      "recommendation": "re-run with --deep",
+      "branch_source": "upstream default"
+    },
+    {
+      "source": "moonep-dev-npu",
+      "dependencies": [
+        "moonep-runtime",
+        "npu-patch"
+      ],
+      "upstream": "https://gitcode.com/Ascend/MoonEP",
+      "current_pin": "b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f",
+      "current_tag": null,
+      "branch": "dev_npu",
+      "operators": [
+        "moonep",
+        "moonep_dynamic_planner"
+      ],
+      "status": "PIN_UNVERIFIED",
+      "latest_upstream": {
+        "branch": "dev_npu",
+        "commit": "b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f",
+        "commit_date": null
+      },
+      "latest_release": {
+        "tag": null,
+        "commit": null
+      },
+      "difference": {
+        "ahead": null,
+        "behind": null,
+        "measured": false
+      },
+      "pin_exists": null,
+      "reason": "pin existence not measured (no --deep)",
+      "recommendation": "re-run with --deep",
+      "branch_source": "catalogue"
+    },
+    {
+      "source": "moonep-dev-server-dedup",
+      "dependencies": [
+        "moonep-dedup-runtime",
+        "npu-patch-dedup"
+      ],
+      "upstream": "https://gitcode.com/Ascend/MoonEP",
+      "current_pin": "d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d",
+      "current_tag": null,
+      "branch": "dev_server_dedup",
+      "operators": [
+        "moonep_server_dedup"
+      ],
+      "status": "PIN_UNVERIFIED",
+      "latest_upstream": {
+        "branch": "dev_server_dedup",
+        "commit": "d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d",
+        "commit_date": null
+      },
+      "latest_release": {
+        "tag": null,
+        "commit": null
+      },
+      "difference": {
+        "ahead": null,
+        "behind": null,
+        "measured": false
+      },
+      "pin_exists": null,
+      "reason": "pin existence not measured (no --deep)",
+      "recommendation": "re-run with --deep",
+      "branch_source": "catalogue"
+    },
+    {
+      "source": "shmem",
+      "dependencies": [
+        "shmem"
+      ],
+      "upstream": "https://gitcode.com/cann/shmem",
+      "current_pin": "ed07fa687d1ca30e636b5a86e1e6ceba82d88535",
+      "current_tag": "v1.8.0",
+      "branch": "master",
+      "operators": [],
+      "status": "RELEASE_PINNED",
+      "latest_upstream": {
+        "branch": "master",
+        "commit": "2d49bf002728616378863c25bf0b0d242c3453ba",
+        "commit_date": null
+      },
+      "latest_release": {
+        "tag": "v1.8.0",
+        "commit": "ed07fa687d1ca30e636b5a86e1e6ceba82d88535"
+      },
+      "difference": {
+        "ahead": null,
+        "behind": null,
+        "measured": false
+      },
+      "pin_exists": null,
+      "reason": "pin is a release commit; the branch has moved past it",
+      "recommendation": "no upgrade needed unless the branch carries a fix the release lacks",
+      "branch_source": "upstream default"
+    },
+    {
+      "source": "triton-distributed-ascend",
+      "dependencies": [
+        "triton-distributed-ascend"
+      ],
+      "upstream": "https://gitcode.com/Ascend/Triton-distributed-ascend",
+      "current_pin": null,
+      "current_tag": null,
+      "branch": null,
+      "operators": [
+        "megamoe_td"
+      ],
+      "status": "UNPINNED",
+      "latest_upstream": {
+        "branch": null,
+        "commit": null,
+        "commit_date": null
+      },
+      "latest_release": {
+        "tag": null,
+        "commit": null
+      },
+      "difference": {
+        "ahead": null,
+        "behind": null,
+        "measured": false
+      },
+      "pin_exists": null,
+      "reason": "the catalogue records no commit for this source",
+      "recommendation": "pin a commit before the dependency is enabled"
+    },
+    {
+      "source": "vllm-ascend",
+      "dependencies": [
+        "vllm-ascend"
+      ],
+      "upstream": "https://github.com/vllm-project/vllm-ascend",
+      "current_pin": "0f63cfa1a52225f301ffd4a335b8daa3028c283f",
+      "current_tag": null,
+      "branch": "main",
+      "operators": [
+        "dispatch_ffn_combine_vllm_ascend"
+      ],
+      "status": "PIN_UNVERIFIED",
+      "latest_upstream": {
+        "branch": "main",
+        "commit": "100d6cd60edb3156c78dcdd81be39d57f10800b3",
+        "commit_date": null
+      },
+      "latest_release": {
+        "tag": "v0.32.0rc1",
+        "commit": "24487f4f48ee99cf45d86d1c504e645549b8c1ef"
+      },
+      "difference": {
+        "ahead": null,
+        "behind": null,
+        "measured": false
+      },
+      "pin_exists": null,
+      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
+      "recommendation": "re-run with --deep to compare the pin against the branch",
+      "branch_source": "upstream default"
+    }
+  ]
+}

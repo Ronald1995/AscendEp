@@ -1125,7 +1125,8 @@ dependencies:
   install:
   - git clone https://gitcode.com/cann/ops-transformer <source-cache>/ops-transformer
   - git -C <source-cache>/ops-transformer checkout 68a67e130417593f37ea3cece1ebfb4be366b95f
-  - pip install --no-build-isolation .
+  - bash build.sh --opapi
+  - pip install --no-build-isolation ./torch_extension
   check:
     type: python_module
     module: cann_ops_transformer
@@ -1485,6 +1486,7 @@ dependencies:
   - operator:moonep_dynamic_planner
   source_url: https://gitcode.com/Ascend/MoonEP
   commit: b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f
+  branch: dev_npu
   license: Not declared upstream (MoonEP research checkout)
   optional: false
   installable: true
@@ -1546,6 +1548,7 @@ dependencies:
   version: d8495c4
   source_url: https://gitcode.com/Ascend/MoonEP/tree/dev_server_dedup
   commit: d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d
+  branch: dev_server_dedup
   license: Not declared upstream (MoonEP research checkout)
   optional: false
   installable: true
@@ -1625,8 +1628,11 @@ dependencies:
   install:
   - git clone https://github.com/lueelu/DeepEP <source-cache>/DeepEP
   - git -C <source-cache>/DeepEP checkout 83252a54d2363734a706a7dd8368bebc3094af5a
-  - bash build.sh
+  - git -C <source-cache>/DeepEP submodule update --init --recursive third-party/shmem third-party/catlass
   - pip install --no-build-isolation .
+  submodules:
+    third-party/catlass: 2b4bd7cbf7e67ebab23d7d5a99d472c83f90d9a1
+    third-party/shmem: 7af7bf48410abca964a5edd246d243600d634b66
   check:
     type: python_module
     module: deep_ep
@@ -1747,6 +1753,7 @@ dependencies:
   - operator:moonep_dynamic_planner
   source_url: https://gitcode.com/Ascend/MoonEP
   commit: b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f
+  branch: dev_npu
   license: Not declared upstream (MoonEP research checkout)
   optional: false
   installable: true
@@ -1800,6 +1807,7 @@ dependencies:
   version: d8495c4
   source_url: https://gitcode.com/Ascend/MoonEP/tree/dev_server_dedup
   commit: d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d
+  branch: dev_server_dedup
   license: Not declared upstream (MoonEP research checkout)
   optional: false
   installable: true
@@ -2052,6 +2060,7 @@ dependencies:
   version: baf94af
   source_url: https://github.com/NVIDIA/Megatron-LM
   commit: baf94af3c667248865f23df73b9fb8e2395e6fd0
+  release_tag_pattern: '^core_v\d+\.\d+\.\d+$'
   license: Apache-2.0 (NVIDIA Megatron-LM); verify in the checkout
   optional: false
   installable: true
@@ -2112,6 +2121,7 @@ dependencies:
   version: core_r0.8.0
   source_url: https://gitcode.com/Ascend/MindSpeed
   commit: 3f2fb3701ea26507b739ee4c8ae5f04aea7fa556
+  release_tag_pattern: '^v?\d+\.\d+\.\d+_core_r\d+\.\d+\.\d+$'
   license: Apache-2.0 (Ascend MindSpeed); verify in the checkout
   optional: false
   installable: true

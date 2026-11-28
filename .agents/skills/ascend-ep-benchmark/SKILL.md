@@ -203,6 +203,45 @@ Rules that keep the pipeline honest:
   `ed07fa68…`, requires CANN ≥ 8.3.RC1). A CANN version with no mapped tag is a recorded
   blocker; the installer never falls back to the newest tag.
 
+### 5.1 Two modes: online preparation and offline verification
+
+The A5 host has no route to GitHub or GitCode; a workstation does. Every dependency
+question therefore has two answers, and the skill must know which one it is answering.
+
+| mode | where | what may run | what must not |
+|---|---|---|---|
+| **Online preparation** | workstation | `fetch_third_party.py --fetch` (pins + submodules), wheelhouse download, native builds, `audit_third_party.py` | editing a pin without validation |
+| **Offline verification** | A5 | `fetch_third_party.py --check`, `install_deps.sh --offline`, smoke, benchmark | `git pull`, branch switching, any online `pip install` |
+
+* `--fetch` checks out the pinned commit **and every submodule** (`third-party/shmem`,
+  `third-party/catlass` for DeepEP). `--check` re-proves the parent commit *and* each
+  submodule commit; a missing submodule is `SUBMODULE_MISSING`, a wrong one is
+  `SUBMODULE_MISMATCH`, and neither is a pass.
+* `third_party/sources.yaml` is generated (`scripts/source_catalog.py --write`); a hand edit
+  is detected as `STALE_CATALOG` and the installer refuses before it changes anything.
+* an isolated environment is seeded with the pinned build tools in
+  `dependencies/python/bootstrap.txt` (setuptools / wheel / packaging) **before** any
+  `--no-build-isolation` install; a bare `venv` has pip only.
+* a build entry comes from the checkout, not from habit: DeepEP has no `build.sh` at its
+  pinned commit (its `setup.py`/`pyproject.toml` drive CMake), and `cann/ops-transformer`
+  builds through `build.sh --opapi` + `pip install ./torch_extension`, because its root has
+  no `setup.py`.
+
+### 5.2 Upstream audit: candidates, never automatic upgrades
+
+`python scripts/audit_third_party.py [--deep] [--write-candidates]` runs on a networked
+machine and answers "where does each pin stand", writing
+`reports/dependency_audit.{md,json}` and, with `--write-candidates`,
+`third_party/dependency_upgrade_candidates.yaml`.
+
+* branch head and release tag are compared **separately**; a release pin is not "behind"
+  because the branch moved on;
+* `--deep` adds ahead/behind, commit dates and "does the pinned commit still exist" (a
+  deleted pin is `PIN_MISSING`, i.e. a broken baseline, not merely an old one);
+* an unreachable upstream is `UNKNOWN` with the reason, never a guess;
+* a candidate is evidence, not a baseline: `decision: pending` until build, runtime and
+  benchmark validation pass. The audit never edits the manifest or the catalogue.
+
 ## 6. Test plan generation
 
 ```sh

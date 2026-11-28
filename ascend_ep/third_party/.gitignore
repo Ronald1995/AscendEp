@@ -5,3 +5,6 @@
 !sources.yaml
 !README.md
 !.gitignore
+# The audit's candidate list is evidence, not a checkout: it has to travel with the
+# repository so "what moved upstream" is reviewable without network access.
+!dependency_upgrade_candidates.yaml

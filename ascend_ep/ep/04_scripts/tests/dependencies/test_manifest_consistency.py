@@ -48,9 +48,16 @@ def distribution_index(entries):
 # ---------------------------------------------------------------------------
 # Requirement files <-> catalog
 # ---------------------------------------------------------------------------
+#: Build tools seeded into every isolated environment.  They are not benchmark dependencies
+#: -- no operator imports them -- but a `--no-build-isolation` install cannot run without
+#: them, so they are pinned in a requirement file instead of in the catalog.
+BUILD_TOOL_FILES = {"bootstrap.txt"}
+
+
 def test_requirement_files_exist():
     names = sorted(path.name for path in (DEPENDENCIES / "python").glob("*.txt"))
-    assert names == ["base.txt", "deep_ep.txt", "npu.txt", "profiling.txt", "shmem.txt"]
+    assert names == ["base.txt", "bootstrap.txt", "deep_ep.txt", "npu.txt", "profiling.txt",
+                     "shmem.txt"]
 
 
 def test_every_requirement_pin_has_a_matching_catalog_entry(manifest, entries):
@@ -59,6 +66,10 @@ def test_every_requirement_pin_has_a_matching_catalog_entry(manifest, entries):
     for path in sorted((DEPENDENCIES / "python").glob("*.txt")):
         pins, unpinned = doctor.parse_requirements(path)
         assert unpinned == [], f"{path.name}: unpinned requirement lines {unpinned}"
+        if path.name in BUILD_TOOL_FILES:
+            assert pins, f"{path.name}: the build tools must stay pinned"
+            pinned += len(pins)
+            continue
         for name, version, raw in pins:
             pinned += 1
             identifier = index.get(doctor.normalize_name(name))

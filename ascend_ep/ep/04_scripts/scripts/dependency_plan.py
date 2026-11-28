@@ -726,7 +726,17 @@ def render_script(plan):
              ' local dir="$EP_ENV_ROOT/$name";'
              ' if [ ! -x "$dir/bin/python" ]; then'
              ' echo "creating environment $name from $base";'
-             ' "${EP_BASE_PYTHON:-python}" -m venv "$dir" || return 1; fi;'
+             ' "${EP_BASE_PYTHON:-python}" -m venv "$dir" || return 1;'
+             # A fresh venv has pip and nothing else; --no-build-isolation installs below
+             # then fail with "Cannot import setuptools.build_meta".  Seed the build tools
+             # in the environment itself, pinned by dependencies/python/bootstrap.txt.
+             ' if [ -n "${EP_WHEELHOUSE:-}" ]; then'
+             ' "$dir/bin/python" -m pip install -q --no-index --find-links "$EP_WHEELHOUSE"'
+             ' -r dependencies/python/bootstrap.txt || return 1;'
+             ' else'
+             ' "$dir/bin/python" -m pip install -q --index-url "$EP_PIP_INDEX_URL"'
+             ' -r dependencies/python/bootstrap.txt || return 1;'
+             ' fi; fi;'
              ' echo "environment: $name at $dir"; }',
              "",
              'record() { printf "%s\\t%s\\t%s\\n" "$1" "$2" "$3" >>"$EP_STEP_LOG"; }',

@@ -1,0 +1,13 @@
+# Build tools an isolated environment needs *before* any `--no-build-isolation` install.
+#
+# A Python 3.12 `venv` ships pip but no setuptools, so a source install into a fresh
+# environment fails with
+#     BackendUnavailable: Cannot import 'setuptools.build_meta'
+# which is what blocked the MoonEP / npu_patch installs.  Installing these three into the
+# environment itself (not into the system interpreter) is what makes `--no-build-isolation`
+# work, and the versions are the ones the CANN 9.2.1 benchmark container was validated with.
+#
+# Keep the pins explicit: "whatever pip resolves today" is not a reproducible build.
+setuptools==80.10.2
+wheel==0.48.0
+packaging==26.3
