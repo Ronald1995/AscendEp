@@ -608,6 +608,52 @@ def source_blocker(entry, cause, reason, expected=None, actual=None, directory=N
 
 
 # ------------------------------------------------------------------ rendering --
+#: pip requirement files the container already satisfies.  An operator venv created with
+#: --system-site-packages inherits them, so reinstalling them per operator is duplication,
+#: not isolation.
+INHERITED_REQUIREMENTS = ("dependencies/python/base.txt", "dependencies/python/npu.txt")
+
+
+def retarget_plan(plan, target):
+    """Move a closure plan into the operator's own environment.
+
+    ``target`` is a record from ``common.operator_environments.resolve()``.  The step
+    commands keep their meaning; what changes is *where* they land -- the closure
+    environment's interpreter becomes the operator environment's interpreter, and the pip
+    steps that only reinstall the inherited base/npu stack are dropped because the venv
+    already sees them through ``--system-site-packages``.
+    """
+    closure = target["closure"]
+    environment = target["environment"]
+    steps, dropped = [], []
+    for step in plan["steps"]:
+        if step.get("environment") != closure:
+            steps.append(step)
+            continue
+        step = {**step, "environment": environment}
+        if step.get("command"):
+            step["command"] = step["command"].replace(
+                f"$EP_ENV_ROOT/{closure}/bin/python",
+                f"$EP_ENV_ROOT/{environment}/bin/python")
+        if step.get("kind") == "pip" and any(
+                requirement in step.get("command", "") for requirement in INHERITED_REQUIREMENTS):
+            dropped.append(step)
+            continue
+        steps.append(step)
+    inherited = dict(plan.get("environments") or {})
+    out = {**plan, "steps": steps, "operator": target["operator"],
+           "environment": environment, "closure": closure,
+           "inherited_requirements": list(INHERITED_REQUIREMENTS),
+           "environments": {**inherited,
+                            environment: inherited.get(closure, {})}}
+    if dropped:
+        out["dropped_steps"] = [
+            {"kind": step["kind"], "dependency": step.get("dependency"),
+             "reason": "inherited through --system-site-packages"}
+            for step in dropped]
+    return out
+
+
 def render_summary(plan):
     lines = [f"profile {plan['profile']} ({plan['mode']}"
              + (", check-only" if plan["check_only"] else "") + ")",
@@ -790,6 +836,10 @@ def main(argv=None):
     parser.add_argument("--wheelhouse")
     parser.add_argument("--environment", action="append", dest="environments",
                         help="restrict the plan to one dependency environment")
+    parser.add_argument("--operator", metavar="ID",
+                        help="plan the environment that runs this operator: the operator's "
+                             "environment is the destination, its `closure` is what gets "
+                             "installed (dependencies/environments/map.yaml, schema 2)")
     parser.add_argument("--root", type=Path,
                         help="read dependencies/manifest.yaml from this tree instead of the "
                              "repository (tests and dry runs of a candidate catalog)")
@@ -800,10 +850,19 @@ def main(argv=None):
     parser.add_argument("--no-fail", action="store_true",
                         help="exit 0 even when the plan has actionable blockers")
     args = parser.parse_args(argv)
+    target = None
+    if args.operator:
+        from common import operator_environments   # noqa: PLC0415 (CLI-only import)
+
+        target = operator_environments.resolve(args.operator, args.root)
+        if target["status"] == "unmapped":
+            raise SystemExit(f"{args.operator}: no environment mapping in map.yaml")
     options = {"offline": args.offline, "source_cache": args.source_cache,
                "wheelhouse": args.wheelhouse, "check_only": args.check_only,
-               "environments": args.environments}
+               "environments": [target["closure"]] if target else args.environments}
     plan = build_plan(args.profile, options, root=args.root)
+    if target:
+        plan = retarget_plan(plan, target)
     if args.out:
         args.out.write_text(json.dumps(plan, indent=2), encoding="utf-8")
     if args.json:

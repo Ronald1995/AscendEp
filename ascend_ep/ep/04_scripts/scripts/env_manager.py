@@ -35,9 +35,41 @@ PACKAGE = ROOT.parent.parent
 #: doctor look for.  Packages/ is for wheels and artefacts, not interpreters.
 DEFAULT_ENVS_ROOT = Path(os.environ.get("EP_ENV_ROOT") or (ROOT / ".envs"))
 
+#: The build tools every environment needs before a `--no-build-isolation` install.  A venv
+#: created before this file existed has none of them, which is why `ensure_bootstrap` runs
+#: against an existing environment too instead of only right after `venv` created it.
+BOOTSTRAP = ROOT / "dependencies" / "python" / "bootstrap.txt"
+
 PRESENT = "PRESENT"
 ABSENT = "ABSENT"
 BROKEN = "BROKEN"
+
+
+def bootstrap_state(python):
+    """Is setuptools/wheel/packaging importable in that interpreter?"""
+    if not python:
+        return False
+    result = subprocess.run([str(python), "-c", "import setuptools, wheel, packaging"],
+                            capture_output=True, text=True)
+    return result.returncode == 0
+
+
+def ensure_bootstrap(python, dry_run=False):
+    """Install the pinned build tools into ``python`` when they are missing.
+
+    Idempotent on purpose: an existing venv that predates `bootstrap.txt` is repaired
+    instead of being reused with a broken `setuptools.build_meta`.
+    """
+    if bootstrap_state(python):
+        return {"id": "bootstrap", "status": "PRESENT"}
+    command = [str(python), "-m", "pip", "install", "-q", "-r", str(BOOTSTRAP)]
+    if dry_run:
+        return {"id": "bootstrap", "status": "DRY_RUN", "command": command}
+    result = subprocess.run(command, capture_output=True, text=True)
+    if result.returncode != 0:
+        return {"id": "bootstrap", "status": "FAILED",
+                "reason": (result.stderr or "").strip()[-400:], "command": command}
+    return {"id": "bootstrap", "status": "INSTALLED", "command": command}
 
 
 def load_environments():
@@ -145,24 +177,39 @@ def create(name, entry, env_root, base_python=None, dry_run=False):
     if not entry.get("isolated"):
         return {"id": name, "status": "SKIPPED", "reason": "not isolated"}
     if target.exists():
-        return {"id": name, "status": "SKIPPED", "reason": "already exists",
-                "path": str(target)}
+        # Reuse is fine, an un-repaired venv is not: create() is the only place that is
+        # allowed to leave an environment's build tools missing.
+        python = venv_python(env_root, name)
+        record = {"id": name, "status": PRESENT, "reason": "already exists",
+                  "path": str(target)}
+        if python is None:
+            return {**record, "status": BROKEN,
+                    "reason": "the directory exists but holds no interpreter",
+                    "hint": f"remove {target} and re-create"}
+        record["bootstrap"] = ensure_bootstrap(python, dry_run=dry_run)
+        if record["bootstrap"]["status"] == "FAILED":
+            return {**record, "status": BROKEN,
+                    "reason": "bootstrap install failed: " + record["bootstrap"].get("reason", "")}
+        return record
     command = [str(base_python or sys.executable), "-m", "venv",
                "--system-site-packages", str(target)]
     if dry_run:
         return {"id": name, "status": "DRY_RUN", "command": command,
-                "inherits": entry.get("inherits")}
+                "inherits": entry.get("inherits"),
+                "bootstrap": [str(base_python or sys.executable), "-m", "pip", "install",
+                              "-r", str(BOOTSTRAP)]}
     env_root.mkdir(parents=True, exist_ok=True)
     result = subprocess.run(command, capture_output=True, text=True)
     if result.returncode != 0:
         return {"id": name, "status": "FAILED",
                 "reason": (result.stderr or "").strip()[-400:], "command": command}
     python = venv_python(env_root, name)
+    bootstrap = ensure_bootstrap(python) if python else {"status": "FAILED"}
     info = probe_interpreter(python) if python else {"error": "no interpreter created"}
     usable = bool(info.get("torch") and info.get("torch_npu"))
     return {"id": name, "status": PRESENT if usable else BROKEN,
             "path": str(target), "interpreter": info,
-            "command": command,
+            "command": command, "bootstrap": bootstrap,
             "note": None if usable else "the inherited base stack is not usable"}
 
 
@@ -174,6 +221,9 @@ def main(argv=None):
     action.add_argument("--check", action="store_true")
     action.add_argument("--create", action="store_true")
     parser.add_argument("--only", type=lambda v: [i.strip() for i in v.split(",") if i.strip()])
+    parser.add_argument("--operator", action="append", metavar="ID",
+                        help="act on the environment the named operator is mapped to "
+                             "(repeatable; schema_version 2 map)")
     parser.add_argument("--root", type=Path, default=DEFAULT_ENVS_ROOT)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--json", action="store_true")
@@ -187,8 +237,13 @@ def main(argv=None):
               f"devices={info.get('npu_devices')} usable={info.get('usable')}")
         return 0 if info.get("usable") else 1
 
+    operator_entries = (_operator_environments(args.operator, args.root)
+                        if args.operator else {})
+
     if args.check:
         records = check_all(args.root, args.only)
+        for name, entry in operator_entries.items():
+            records.append(check_env(name, entry, args.root))
         if args.json:
             print(json.dumps({"environments": records}, indent=2))
         else:
@@ -206,7 +261,8 @@ def main(argv=None):
               f"(torch={base.get('torch')} torch_npu={base.get('torch_npu')} "
               f"npu_available={base.get('npu_available')})", file=sys.stderr)
         return 2
-    environments = load_environments()
+    environments = dict(load_environments())
+    environments.update(operator_entries)
     names = args.only or list(environments)
     records = [create(name, environments[name], args.root, dry_run=args.dry_run)
                for name in names]
@@ -214,6 +270,21 @@ def main(argv=None):
           "\n".join(f"{r['id']}: {r['status']} {r.get('reason') or r.get('path') or ''}"
                     for r in records))
     return 0 if all(r["status"] in (PRESENT, "SKIPPED", "DRY_RUN") for r in records) else 1
+
+
+def _operator_environments(operator_ids, env_root):
+    """``{environment: entry}`` for the given operators, template materialised."""
+    from common import operator_environments, registry
+
+    declared = registry.environments()
+    entries = {}
+    for operator_id in operator_ids:
+        record = operator_environments.resolve(operator_id, env_root)
+        entry = registry.declared_environment(record["environment"], declared)
+        if entry is None:
+            raise SystemExit(f"{operator_id}: unknown environment {record['environment']!r}")
+        entries[record["environment"]] = entry
+    return entries
 
 
 if __name__ == "__main__":

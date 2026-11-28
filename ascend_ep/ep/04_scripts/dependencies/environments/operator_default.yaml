@@ -1,0 +1,31 @@
+schema_version: 1
+id: operator_default
+title: One operator, one interpreter
+description: >-
+  Template for the implicit `operator_<id>` environment: every operator that does not
+  carry its own environment file runs in a venv of its own.  The venv is created with
+  `--system-site-packages` so the container's torch / torch_npu / CANN stack is visible
+  without being reinstalled or downgraded, and only the operator's own dependency closure
+  is installed on top of it.
+isolated: true
+inherits: base
+python: ">=3.10,<3.13"
+requirements: []
+installs:
+  - pip
+  - source
+runtime:
+  # Where each part of the runtime comes from.  A container-provided torch/torch_npu is
+  # inherited through --system-site-packages; nothing in this environment installs it.
+  torch_source: container
+  torch_npu_source: container
+  cann_source: host
+  inherit_system_site_packages: true
+conflicts_with: []
+members: []
+notes: >-
+  The template is materialised per operator: `operator_<id>` inherits these settings, and a
+  dedicated `dependencies/environments/operator_<id>.yaml` overrides it when an operator
+  needs a different Python or a pinned Torch.  The closure a venv installs is the
+  `closure` recorded next to the operator in `map.yaml`, so an operator env is isolated
+  without duplicating the base stack.

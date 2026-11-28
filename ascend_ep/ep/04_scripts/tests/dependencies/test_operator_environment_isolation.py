@@ -1,0 +1,92 @@
+"""One operator, one interpreter: the operator-level environment mapping is executable.
+
+These tests cover the decision layer (which environment an operator resolves to, which
+closure fills it, and what happens when the venv does not exist), not the creation of a
+venv, which needs a real host.
+"""
+from pathlib import Path
+
+import pytest
+
+from common import operator_environments, registry
+from scripts import dependency_plan
+
+
+def test_every_operator_has_its_own_environment_by_default():
+    default, assigned = registry.environment_assignments()
+    operators = registry.registry()
+    assert set(assigned) == set(operators)
+    for operator_id, environment in assigned.items():
+        assert environment == f"operator_{operator_id}", (operator_id, environment)
+
+
+def test_the_operator_environment_materialises_from_the_template():
+    declared = registry.environments()
+    entry = registry.declared_environment("operator_allgather_hccl", declared)
+    assert entry is not None
+    assert entry["implicit"] is True
+    assert entry["isolated"] is True
+    assert entry["inherits"] == "base"
+    assert entry["runtime"]["inherit_system_site_packages"] is True
+
+
+def test_the_closure_is_the_dependency_family_not_the_operator():
+    closures = registry.environment_closures()
+    assert closures["deepep_lueelu"] == "deep_ep_lueelu"
+    assert closures["moonep_server_dedup"] == "moonep_dedup"
+    assert closures["allgather_hccl"] == "base"
+
+
+def test_resolve_reports_a_missing_venv_instead_of_falling_back(tmp_path):
+    record = operator_environments.resolve("deepep_lueelu", root=tmp_path)
+    assert record["environment"] == "operator_deepep_lueelu"
+    assert record["closure"] == "deep_ep_lueelu"
+    assert record["status"] == "missing"
+    assert record["present"] is False
+    # No silent substitution by the current interpreter.
+    assert operator_environments.interpreter("deepep_lueelu", root=tmp_path) is None
+
+
+def test_resolve_finds_a_created_venv(tmp_path):
+    venv = tmp_path / "operator_deepep_lueelu" / "bin"
+    venv.mkdir(parents=True)
+    python = venv / "python"
+    python.write_text("#!/bin/sh\n", encoding="utf-8")
+    record = operator_environments.resolve("deepep_lueelu", root=tmp_path)
+    assert record["status"] == "ready"
+    assert Path(record["interpreter"]) == python
+
+
+def test_a_base_environment_runs_in_the_invoking_interpreter(tmp_path, monkeypatch):
+    # An operator may still be mapped to a shared, non-isolated environment on purpose.
+    monkeypatch.setattr(registry, "environment_assignments",
+                        lambda: ("base", {"allgather_hccl": "base"}))
+    monkeypatch.setattr(registry, "environment_closures", lambda: {"allgather_hccl": "base"})
+    record = operator_environments.resolve("allgather_hccl", root=tmp_path)
+    assert record["status"] == "base"
+    assert record["isolated"] is False
+    assert record["interpreter"]
+
+
+def test_a_plan_for_one_operator_lands_in_its_own_environment(tmp_path):
+    plan = dependency_plan.build_plan(
+        "all", {"offline": True, "source_cache": str(tmp_path), "wheelhouse": None,
+                "check_only": False, "environments": ["deep_ep_lueelu"]})
+    target = operator_environments.resolve("deepep_lueelu", root=tmp_path)
+    moved = dependency_plan.retarget_plan(plan, target)
+    assert moved["operator"] == "deepep_lueelu"
+    assert moved["environment"] == "operator_deepep_lueelu"
+    assert moved["closure"] == "deep_ep_lueelu"
+    environments = {step.get("environment") for step in moved["steps"]}
+    assert "deep_ep_lueelu" not in environments
+    # The base/npu requirement files are inherited, so their pip steps must not be repeated.
+    for step in moved["steps"]:
+        for requirement in dependency_plan.INHERITED_REQUIREMENTS:
+            assert requirement not in step.get("command", ""), step
+
+
+def test_two_operators_sharing_a_closure_do_not_share_a_venv(tmp_path):
+    left = operator_environments.resolve("deepep_lueelu", root=tmp_path)
+    right = operator_environments.resolve("megamoe_lueelu", root=tmp_path)
+    assert left["closure"] == right["closure"] == "deep_ep_lueelu"
+    assert left["environment"] != right["environment"]

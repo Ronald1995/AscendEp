@@ -99,12 +99,72 @@ def environments():
     return data
 
 
+def environment_map():
+    """The raw ``environments/map.yaml`` declaration."""
+    return yaml.safe_load(ENVIRONMENT_MAP.read_text(encoding="utf-8")) or {}
+
+
 def environment_assignments():
-    """``(default, {operator: environment})`` from ``environments/map.yaml``."""
-    data = yaml.safe_load(ENVIRONMENT_MAP.read_text(encoding="utf-8")) or {}
-    if data.get("schema_version") != 1:
-        raise ValueError("unsupported dependency environment map version")
-    return data.get("default") or "base", dict(data.get("operators") or {})
+    """``(default, {operator: environment})`` from ``environments/map.yaml``.
+
+    schema_version 2 makes the assignment the authority for *where an operator runs*; the
+    entry may be a plain string (schema 1 style) or a mapping with an ``environment`` key.
+    """
+    data = environment_map()
+    version = data.get("schema_version")
+    operators = data.get("operators") or {}
+    if version == 1:
+        assigned = {op: (value.get("environment") if isinstance(value, dict) else value)
+                    for op, value in operators.items()}
+        return data.get("default") or "base", assigned
+    if version == 2:
+        assigned = {op: (value.get("environment") if isinstance(value, dict) else value)
+                    for op, value in operators.items()}
+        if any(not name for name in assigned.values()):
+            raise ValueError("environments/map.yaml: an operator names no environment")
+        return data.get("default") or "operator_default", assigned
+    raise ValueError("unsupported dependency environment map version")
+
+
+def environment_closures():
+    """``{operator: closure environment}`` -- which dependency family a venv installs.
+
+    An operator-level environment is a fresh interpreter; the *closure* is the dependency
+    family whose packages land in it.  Keeping the two separate is what allows two
+    operators to share a closure without sharing an interpreter.
+    """
+    data = environment_map()
+    if data.get("schema_version") != 2:
+        return {}
+    closures = {}
+    for operator_id, value in (data.get("operators") or {}).items():
+        if isinstance(value, dict):
+            closures[operator_id] = value.get("closure") or "base"
+        else:
+            closures[operator_id] = value or "base"
+    return closures
+
+
+def environment_template():
+    """The environment file an implicit ``operator_<id>`` environment is materialised from."""
+    data = environment_map()
+    return data.get("template") if data.get("schema_version") == 2 else None
+
+
+def declared_environment(name, declared=None):
+    """The environment entry for ``name``, materialising the template when needed.
+
+    ``operator_<id>`` has no file of its own; it is the template with its id replaced.
+    Returning the materialised entry (instead of failing) is what makes "one operator, one
+    interpreter" the default without 35 near-identical YAML files.
+    """
+    declared = environments() if declared is None else declared
+    if name in declared:
+        return declared[name]
+    template = environment_template()
+    if template and name.startswith("operator_") and template in declared:
+        return {**declared[template], "id": name, "file": template, "implicit": True}
+    return None
 
 
 def hardware_family(soc):
@@ -216,7 +276,7 @@ def registry():
     operators = {}
     for operator_id, entry in data["operators"].items():
         environment = entry.get("environment") or assigned.get(operator_id) or default
-        if declared and environment not in declared:
+        if declared and declared_environment(environment, declared) is None:
             raise ValueError(f"{operator_id}: unknown dependency environment {environment!r}")
         spec = Operator(id=operator_id, **{
             **entry, "environment": environment,

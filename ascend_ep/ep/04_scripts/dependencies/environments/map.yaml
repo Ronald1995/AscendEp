@@ -1,50 +1,120 @@
-schema_version: 1
+schema_version: 2
 # Operator -> dependency environment.
 #
-# The environment decides *which interpreter* runs an operator. It only has to be set
-# when an operator's dependency family installs a module name that another family also
-# installs (deep_ep, moonep, npu_patch); everything else runs in `base`.
+# schema_version 2 makes the environment an operator-level decision: every enabled
+# operator names the environment that runs it, and by default that environment is its
+# own venv (`operator_<id>`), materialised from the `operator_default` template.
 #
-# common/registry.py attaches this to every Operator and refuses an operator without an
-# environment or an environment file that does not exist. Adding an operator means adding
-# it to the registry *and* here; the consistency test enforces both directions.
-default: base
+# `closure:` names the dependency family whose packages are installed into that venv:
+#   - closure: base            -> nothing beyond the inherited system stack is installed
+#   - closure: deep_ep_lueelu  -> that family's pinned packages are installed on top
+# The closure is what the dependency catalog describes; the environment is where it
+# lands, so two operators can share a closure without sharing an interpreter.
+default: operator_default
+template: operator_default
 operators:
-  # DeepEP (lueelu fork) family, including its experiments packages.
-  deepep_ascend: deep_ep_lueelu
-  deepep_lueelu: deep_ep_lueelu
-  deepep_direct_lueelu: deep_ep_lueelu
-  deepep_cann: deep_ep_lueelu
-  deepep_sglang: deep_ep_lueelu
-  ep_gmm_fused_lueelu: deep_ep_lueelu
-  megamoe_lueelu: deep_ep_lueelu
-  dispatch_ffn_combine_sglang: deep_ep_lueelu
-  fused_deep_moe_sglang: deep_ep_lueelu
-  # MoonEP branches.
-  moonep: moonep_npu
-  moonep_dynamic_planner: moonep_npu
-  moonep_server_dedup: moonep_dedup
-  # Everything else runs in the base environment (see environments/base.yaml).
-  allgather_hccl: base
-  alltoall_hccl: base
-  allgather_megatron: base
-  alltoall_megatron: base
-  allgather_fsdpturbo: base
-  alltoall_fsdpturbo: base
-  fused_fsdpturbo: base
-  chunkmoe_fsdpturbo: base
-  domino_fsdpturbo: base
-  mc2_fsdpturbo: base
-  megamoe_fsdpturbo: base
-  megamoe_td: base
-  megamoe_cann: base
-  megamoe_deepgemm_ascend: base
-  allgather_overlap_mindspeed: base
-  hierarchical_alltoallv_mindspeed: base
-  mc2_dispatch_cann: base
-  mc2_dispatch_cann_v1: base
-  mc2_dispatch_cann_v3: base
-  mc2_combine_add_rmsnorm_cann: base
-  alltoallv_gmm_cann: base
-  alltoallv_quant_gmm_cann: base
-  dispatch_ffn_combine_vllm_ascend: base
+  allgather_fsdpturbo:
+    environment: operator_allgather_fsdpturbo
+    closure: base
+  allgather_hccl:
+    environment: operator_allgather_hccl
+    closure: base
+  allgather_megatron:
+    environment: operator_allgather_megatron
+    closure: base
+  allgather_overlap_mindspeed:
+    environment: operator_allgather_overlap_mindspeed
+    closure: base
+  alltoall_fsdpturbo:
+    environment: operator_alltoall_fsdpturbo
+    closure: base
+  alltoall_hccl:
+    environment: operator_alltoall_hccl
+    closure: base
+  alltoall_megatron:
+    environment: operator_alltoall_megatron
+    closure: base
+  alltoallv_gmm_cann:
+    environment: operator_alltoallv_gmm_cann
+    closure: base
+  alltoallv_quant_gmm_cann:
+    environment: operator_alltoallv_quant_gmm_cann
+    closure: base
+  chunkmoe_fsdpturbo:
+    environment: operator_chunkmoe_fsdpturbo
+    closure: base
+  deepep_ascend:
+    environment: operator_deepep_ascend
+    closure: deep_ep_lueelu
+  deepep_cann:
+    environment: operator_deepep_cann
+    closure: deep_ep_lueelu
+  deepep_direct_lueelu:
+    environment: operator_deepep_direct_lueelu
+    closure: deep_ep_lueelu
+  deepep_lueelu:
+    environment: operator_deepep_lueelu
+    closure: deep_ep_lueelu
+  deepep_sglang:
+    environment: operator_deepep_sglang
+    closure: deep_ep_lueelu
+  dispatch_ffn_combine_sglang:
+    environment: operator_dispatch_ffn_combine_sglang
+    closure: deep_ep_lueelu
+  dispatch_ffn_combine_vllm_ascend:
+    environment: operator_dispatch_ffn_combine_vllm_ascend
+    closure: base
+  domino_fsdpturbo:
+    environment: operator_domino_fsdpturbo
+    closure: base
+  ep_gmm_fused_lueelu:
+    environment: operator_ep_gmm_fused_lueelu
+    closure: deep_ep_lueelu
+  fused_deep_moe_sglang:
+    environment: operator_fused_deep_moe_sglang
+    closure: deep_ep_lueelu
+  fused_fsdpturbo:
+    environment: operator_fused_fsdpturbo
+    closure: base
+  hierarchical_alltoallv_mindspeed:
+    environment: operator_hierarchical_alltoallv_mindspeed
+    closure: base
+  mc2_combine_add_rmsnorm_cann:
+    environment: operator_mc2_combine_add_rmsnorm_cann
+    closure: base
+  mc2_dispatch_cann:
+    environment: operator_mc2_dispatch_cann
+    closure: base
+  mc2_dispatch_cann_v1:
+    environment: operator_mc2_dispatch_cann_v1
+    closure: base
+  mc2_dispatch_cann_v3:
+    environment: operator_mc2_dispatch_cann_v3
+    closure: base
+  mc2_fsdpturbo:
+    environment: operator_mc2_fsdpturbo
+    closure: base
+  megamoe_cann:
+    environment: operator_megamoe_cann
+    closure: base
+  megamoe_deepgemm_ascend:
+    environment: operator_megamoe_deepgemm_ascend
+    closure: base
+  megamoe_fsdpturbo:
+    environment: operator_megamoe_fsdpturbo
+    closure: base
+  megamoe_lueelu:
+    environment: operator_megamoe_lueelu
+    closure: deep_ep_lueelu
+  megamoe_td:
+    environment: operator_megamoe_td
+    closure: base
+  moonep:
+    environment: operator_moonep
+    closure: moonep_npu
+  moonep_dynamic_planner:
+    environment: operator_moonep_dynamic_planner
+    closure: moonep_npu
+  moonep_server_dedup:
+    environment: operator_moonep_server_dedup
+    closure: moonep_dedup

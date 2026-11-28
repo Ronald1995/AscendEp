@@ -12,6 +12,7 @@ from uuid import uuid4
 import yaml
 
 from common.environment import capture
+from common import operator_environments
 from common.registry import ROOT
 from common.storage import fingerprint, load_json, write_json
 from schemas import RETRYABLE, result
@@ -136,7 +137,19 @@ def environment_for(task):
     if os.name == "nt":
         env.setdefault("USE_LIBUV", "0")
     env.setdefault("OMP_NUM_THREADS", "1")
-    return override.get("python", launch.get("python", sys.executable)), env
+    explicit = override.get("python") or launch.get("python")
+    resolved = operator_environments.resolve(task["backend_id"])
+    if not explicit and resolved["status"] == "missing" and task["config"].get("device") == "npu":
+        # An operator env that was never created is a blocker, not a reason to run the
+        # operator in the base interpreter and call the result isolated.
+        raise RuntimeError(
+            f"{task['backend_id']}: environment {resolved['environment']!r} is declared but "
+            f"has no interpreter at {resolved['path']}; create it with `python "
+            f"scripts/env_manager.py --create --environment {resolved['environment']}`")
+    python = explicit or resolved["interpreter"] or sys.executable
+    if resolved["status"] in ("ready", "base"):
+        env.setdefault("EP_OPERATOR_ENV", resolved["environment"])
+    return python, env
 
 
 def launch_worker(task, manifest_path, attempt, profile, args):

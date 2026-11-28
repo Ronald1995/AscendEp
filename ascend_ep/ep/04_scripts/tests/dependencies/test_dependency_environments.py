@@ -13,7 +13,7 @@ SCRIPTS = Path(__file__).resolve().parents[2]
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
-from common.registry import environment_assignments, registry  # noqa: E402
+from common.registry import declared_environment, environment_assignments, registry  # noqa: E402
 from scripts import doctor, source_catalog  # noqa: E402
 
 ENVIRONMENT_ROOT = SCRIPTS / "dependencies" / "environments"
@@ -67,10 +67,11 @@ def test_dependency_environment_isolated(manifest, entries):
 
     # The operator map only names environments that exist (and covers every operator).
     default, assigned = environment_assignments()
-    assert default in environments
+    assert declared_environment(default) is not None
     assert set(assigned) == set(registry())
     for operator_id, name in assigned.items():
-        assert name in environments, (operator_id, name)
+        # `operator_<id>` is the template with its id replaced, not a file on disk.
+        assert declared_environment(name) is not None, (operator_id, name)
 
     # The generated catalogue reports the same environment as the manifest: one statement
     # about where a checkout is installed, not two.

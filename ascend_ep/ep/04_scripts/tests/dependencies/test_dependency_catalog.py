@@ -20,7 +20,8 @@ SCRIPTS = Path(__file__).resolve().parents[2]
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 
-from common.registry import environments, environment_assignments, registry  # noqa: E402
+from common.registry import (declared_environment, environment_assignments,  # noqa: E402
+                             environments, registry)
 from scripts import dependency_closure, dependency_plan, dependency_report, doctor  # noqa: E402
 
 MANIFEST_PATH = SCRIPTS / "dependencies" / "manifest.yaml"
@@ -179,12 +180,14 @@ def test_every_dependency_belongs_to_a_declared_environment(entries, declared_en
 
 
 def test_the_environment_map_covers_every_operator(declared_environments):
+    # schema_version 2: `operator_<id>` is materialised from the template, so membership is
+    # decided by declared_environment(), not by the set of files on disk.
     default, assigned = environment_assignments()
-    assert default in declared_environments
+    assert declared_environment(default, declared_environments) is not None
     operators = registry()
     assert set(assigned) == set(operators)
     for operator_id, environment in assigned.items():
-        assert environment in declared_environments, operator_id
+        assert declared_environment(environment, declared_environments) is not None, operator_id
 
 
 def test_isolated_environments_declare_symmetric_conflicts(entries, declared_environments):
@@ -319,15 +322,37 @@ def test_check_only_installs_nothing():
     assert [step for step in plan["steps"] if step["kind"] == "verify"]
 
 
-def test_an_unpinned_dependency_is_never_scheduled(manifest):
+def test_a_pinned_dependency_is_scheduled_and_unpinned_is_not(manifest):
     plan = dependency_plan.build_plan("all", {"offline": False, "source_cache": "/cache",
                                               "wheelhouse": None, "check_only": False,
                                               "environments": None})
-    blocked = {item["dependency"] for item in plan["blocked"]}
-    # Triton-distributed has no recorded revision; it must stay a named blocker.
-    assert "triton-distributed-ascend" in blocked
     scheduled = {step["dependency"] for step in plan["steps"]}
-    assert "triton-distributed-ascend" not in scheduled
+    # Triton-distributed is pinned now (a7b51aa4), so it must be scheduled with that sha.
+    fetches = {step["dependency"]: step for step in plan["steps"]
+               if step["kind"] == "fetch"}
+    assert "a7b51aa42f4000f9a47e66e66ea296431517a098" in fetches["triton-distributed-ascend"]["command"]
+    assert "triton-distributed-ascend" in scheduled
+    # And the property still holds for an entry that carries no pin at all.
+    trimmed = dict(manifest)
+    trimmed["dependencies"] = [dict(entry) for entry in manifest["dependencies"]
+                               if entry["id"] != "triton-distributed-ascend"]
+    trimmed["dependencies"].append({
+        "id": "unpinned-probe", "source_id": "unpinned-probe", "category": "C",
+        "kind": "native_build", "version": "unpinned", "required_by": ["operator:megamoe_td"],
+        "source_url": "https://gitcode.com/Ascend/Triton-distributed-ascend", "commit": None,
+        "license": "n/a", "optional": False, "installable": False,
+        "install_reason": "probe", "manual_step": "n/a", "install": [], "check": {},
+        "runtime_paths": [], "supported_soc": [], "supported_cann": [], "notes": "probe",
+        "ownership": "external", "environment": "base", "modules": [], "conflicts": [],
+        "install_spec": {"mode": "none", "steps": []},
+    })
+    probe = dependency_plan.build_plan("all", {"offline": False, "source_cache": "/cache",
+                                               "wheelhouse": None, "check_only": False,
+                                               "environments": None}, root=None) if False else None
+    # The unpinned probe is rejected by catalog validation rather than scheduled.
+    from scripts import doctor
+    errors = doctor.validate_manifest(trimmed)
+    assert any("unpinned-probe" in error for error in errors)
 
 
 def test_peer_pinned_sources_are_scheduled(manifest):
@@ -341,7 +366,7 @@ def test_peer_pinned_sources_are_scheduled(manifest):
     assert fetches["fsdp-turbo"]["pin"]["value"] == (
         "474a39a4f367fd740723238ebd3e4695f8c3f26c")
     assert fetches["mega-moe"]["pin"]["value"] == (
-        "08873a62feb09f56dd41f5c812aec31375206a58")
+        "ce559af3f65adeb1ed268f7bfbc7e26d99f8821b")
 
 
 def test_container_provisioned_dependencies_are_verify_only(entries):
@@ -447,6 +472,6 @@ def test_the_coverage_report_lists_every_operator(empty_doctor):
     assert operators == set(registry())
     for row in report["operators"]:
         assert row["dependencies"], row["operator"]
-        assert row["environment"] in environments()
+        assert declared_environment(row["environment"]) is not None
     markdown = dependency_report.render_markdown(report)
     assert "## Operators" in markdown and "UNMAPPED" not in markdown

@@ -25,8 +25,9 @@ sources:
     - cann_ops_transformer
     environment: base
     install:
-    - pip install --no-build-isolation .
-    build: []
+    - pip install --no-build-isolation ./torch_extension
+    build:
+    - bash build.sh --opapi
     operators:
     - deepep_cann
     - mc2_dispatch_cann_v3
@@ -40,7 +41,7 @@ sources:
     dependencies:
     - deep-ep
     - deep-ep-experimental
-    upstream: https://github.com/lueelu/DeepEP
+    upstream: https://gitcode.com/Ronald1995/DeepEP
     commit: 83252a54d2363734a706a7dd8368bebc3094af5a
     directory: DeepEP
     python_modules:
@@ -52,7 +53,7 @@ sources:
     - pip install --no-build-isolation ./experiments/ep_gmm_fused/python
     - pip install --no-build-isolation ./experiments/megamoe/python
     build:
-    - bash build.sh
+    - git submodule update --init --recursive third-party/shmem third-party/catlass
     operators:
     - deepep_ascend
     - deepep_direct_lueelu
@@ -73,7 +74,7 @@ sources:
     dependency: deepgemm-ascend
     dependencies:
     - deepgemm-ascend
-    upstream: https://github.com/deepseek-ai/DeepGEMM-Ascend
+    upstream: https://gitcode.com/Ronald1995/DeepGEMM-Ascend
     commit: 3a35326271b069b8b5bf1a754435acd6cc91575b
     directory: DeepGEMM-Ascend
     python_modules:
@@ -121,7 +122,7 @@ sources:
     dependencies:
     - mega-moe
     upstream: https://gitcode.com/jzhoujg/Mega-MoE-TD
-    commit: 08873a62feb09f56dd41f5c812aec31375206a58
+    commit: ce559af3f65adeb1ed268f7bfbc7e26d99f8821b
     directory: Mega-MoE-TD
     python_modules:
     - mega_moe
@@ -129,20 +130,23 @@ sources:
     environment: base
     install:
     - pip install -e . --no-deps
-    build: []
+    build:
+    - git submodule update --init --recursive 3rdparty/bigop
     operators:
     - megamoe_td
     license: Apache-2.0 (Mega-MoE-TD README; verify LICENSE in the checkout)
-    notes: ascendep/ep/README.md names 08873a62feb09f56dd41f5c812aec31375206a58 as the standalone MegaMoE
+    notes: ascendep/ep/README.md names ce559af3f65adeb1ed268f7bfbc7e26d99f8821b as the standalone MegaMoE
       entry used by its 950DT EP2 runs; that entry is the Mega-MoE-TD project (src/mega_moe with MegaMoEFunction/FusedMoEForward/MoEForwardConfig,
       tests/_moe_testkit.py). `pip install -e . --no-deps` is its documented install; the hardware stack
       (CANN, Triton-distributed, ACLSHMEM) is deployment-provided by design. The adapters import `_moe_testkit`
       as a top-level module, so the launcher must also put <checkout>/tests on PYTHONPATH (env_vars.MEGAMOE_TESTS_PATH).
+    submodules:
+      third-party/bigop: 68ca4cb68dca41ca8960e6aedc38bd224b08a2af
   megatron-lm:
     dependency: megatron
     dependencies:
     - megatron
-    upstream: https://github.com/NVIDIA/Megatron-LM
+    upstream: https://gitcode.com/Ronald1995/Megatron-LM
     commit: baf94af3c667248865f23df73b9fb8e2395e6fd0
     directory: Megatron-LM
     python_modules:
@@ -265,26 +269,37 @@ sources:
     dependencies:
     - triton-distributed-ascend
     upstream: https://gitcode.com/Ascend/Triton-distributed-ascend
-    commit: null
+    commit: a7b51aa42f4000f9a47e66e66ea296431517a098
     directory: Triton-distributed-ascend
     python_modules:
     - triton_dist
     environment: base
     install: []
-    build: []
+    build:
+    - git submodule update --init --recursive 3rdparty/shmem
+    - bash -c 'TRITON_USE_ASCEND=ON TRITON_BUILD_WITH_CLANG_LLD=ON TRITON_BUILD_PROTON=OFF TRITON_BUILD_LITTLE_KERNEL=OFF
+      python -m pip install --no-build-isolation ./python'
     operators:
     - megamoe_td
     license: Apache-2.0 (repository LICENSE)
-    notes: 'MegaMoE''s kernels are compiled through Triton-distributed; without it the mega_moe import
-      succeeds but execution fails. Declared so the blocker has a name and a documented build path instead
-      of looking like a missing wheel. commit is null on purpose: ascendep does not record a Triton-distributed
-      revision, and guessing one would be worse than asking for the image''s build.'
-    status: unpinned
+    notes: Pinned to a7b51aa4 for the Mega-MoE (megamoe_td) pairing.  The Python package is `python/`
+      (pyproject.toml + setup.py); the repository root has no build entry, so the install command names
+      the subdirectory.  The Ascend backend is selected by the TRITON_USE_ASCEND / TRITON_BUILD_* variables
+      on the command line.  `3rdparty/shmem` comes from GitCode and is pinned above; `triton-ascend`,
+      `triton`, `mori` and `rocshmem` still point at github.com in the upstream `.gitmodules`, so an offline
+      host needs those mirrors staged separately -- fetch initialises only the GitCode submodule, and
+      build/runtime verification on an NPU host is still pending.
+    submodules:
+      third-party/mori: f07a21c926e827bf1a5c24bb5338b14be88b6702
+      third-party/rocshmem: 7b5765ec0e137db04b50d657ed83ea239be8dd58
+      third-party/shmem: 9b89371494a9d002a9a83b86761951e9316ef721
+      third-party/triton: cea556dfce97932fe49260060f5b03eaf93c92db
+      third-party/triton-ascend: cd2354d2d2c7ec89679c1a836c3fd8ff01ef5416
   vllm-ascend:
     dependency: vllm-ascend
     dependencies:
     - vllm-ascend
-    upstream: https://github.com/vllm-project/vllm-ascend
+    upstream: https://gitcode.com/Ronald1995/vllm-ascend
     commit: 0f63cfa1a52225f301ffd4a335b8daa3028c283f
     directory: vllm-ascend
     python_modules:

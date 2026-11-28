@@ -242,6 +242,48 @@ machine and answers "where does each pin stand", writing
 * a candidate is evidence, not a baseline: `decision: pending` until build, runtime and
   benchmark validation pass. The audit never edits the manifest or the catalogue.
 
+### 5.3 Operator-level environments
+
+`dependencies/environments/map.yaml` is schema_version 2: it names, per operator, the
+environment that runs it and the dependency *closure* installed into it.
+
+```yaml
+operators:
+  deepep_lueelu:
+    environment: operator_deepep_lueelu   # this operator's own venv
+    closure: deep_ep_lueelu               # the family whose packages land in it
+```
+
+* an operator without a dedicated environment file materialises `operator_default`, a venv
+  created with `--system-site-packages`, so the container's torch / torch_npu / CANN stack
+  is visible without being reinstalled;
+* `closure` keeps isolation cheap: an operator whose closure is `base` installs nothing on
+  top of the inherited stack, while `deep_ep_lueelu` installs that family's pinned packages
+  into the operator's own interpreter;
+* the build tools in `dependencies/python/bootstrap.txt` are re-checked for an *existing*
+  venv too, so a venv created before the file existed is repaired instead of reused broken;
+* commands that take an operator:
+
+```sh
+python scripts/env_manager.py --create --operator deepep_lueelu
+python scripts/dependency_plan.py --operator deepep_lueelu --dry-run
+python scripts/doctor.py --operator deepep_lueelu
+```
+
+* the runner asks `common/operator_environments.py` for the interpreter; an isolated
+  environment that does not exist is a **blocker** (`environment ... has no interpreter`),
+  never a silent run in the base interpreter.
+
+### 5.4 Source policy: GitCode only
+
+The A5 host cannot reach github.com, so every source on the install path is a GitCode URL:
+`DeepEP`, `DeepGEMM-Ascend`, `Megatron-LM` and `vllm-ascend` come from the user's mirrors
+(`gitcode.com/Ronald1995/...`), everything else from its upstream GitCode project.
+`scripts/audit_third_party.py` reports a pin upstream no longer has; a submodule whose
+`.gitmodules` still points at github.com is listed in
+`tests/dependencies/test_gitcode_sources.py` as an explicit, reviewed exception and has to
+be staged as a separate mirror before an offline build.
+
 ## 6. Test plan generation
 
 ```sh

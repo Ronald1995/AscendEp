@@ -1869,12 +1869,27 @@ def main(argv=None):
                         help="probe one dependency environment (base, deep_ep_lueelu, "
                              "moonep_npu, moonep_dedup) by running this doctor "
                              "inside that interpreter")
+    parser.add_argument("--operator", metavar="ID", default=None,
+                        help="check the environment that runs this operator "
+                             "(dependencies/environments/map.yaml, schema 2)")
     parser.add_argument("--all-environments", action="store_true",
                         help="probe every declared environment and summarise")
     parser.add_argument("--env-root", default=None,
                         help=f"where the isolated environments live (default $EP_ENV_ROOT "
                              f"or {DEFAULT_ENV_ROOT})")
     args = parser.parse_args(argv)
+    if getattr(args, "operator", None):
+        from common import operator_environments
+
+        record = operator_environments.resolve(args.operator)
+        if record["status"] == "missing":
+            print(f"{args.operator}: environment {record['environment']} has no interpreter "
+                  f"at {record['path']}; create it with `python scripts/env_manager.py "
+                  f"--create --operator {args.operator}`", file=sys.stderr)
+            return 2
+        print(f"operator {args.operator} -> environment {record['environment']} "
+              f"(closure {record['closure']}, interpreter {record['interpreter']})")
+        args.environment = record["environment"]
 
     if args.environment or args.all_environments:
         names = [args.environment] if args.environment else declared_environments()
