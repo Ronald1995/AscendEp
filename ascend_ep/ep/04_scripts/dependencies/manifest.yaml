@@ -1628,6 +1628,7 @@ dependencies:
   build_env:
     DEEPEP_NPU_ARCH: Ascend950
     DEEPEP_BUILD_EP_GMM_FUSED: "ON"
+    DEEPEP_BUILD_MEGAMOE: "ON"
   license: MIT (inherited from deepseek-ai/DeepEP; verify in the fork)
   optional: false
   installable: true
