@@ -1,0 +1,29 @@
+schema_version: 1
+id: megatron_core
+title: Megatron Core 0.20.0 environment
+description: >-
+  Isolated environment for the pure-Megatron operators (`allgather_megatron`,
+  `alltoall_megatron`), pinned to Megatron Core 0.20.0: release tag `core_v0.20.0` =
+  commit `685fb8bd970185e9ac3283fe32a5d6667bf4b268`. It cannot share an interpreter
+  with the `mindspeed` environment, because both install the module name `megatron`
+  (and the distribution name `megatron-core`) from different commits.
+isolated: true
+python: ">=3.12,<3.13"
+requirements:
+  - python/base.txt
+  - python/npu.txt
+inherits: base
+# MindSpeed core_r0.12.1 needs Megatron Core 0.12.1, i.e. `megatron-mindspeed` in `mindspeed`.
+conflicts_with:
+  - mindspeed
+members:
+  - megatron
+notes: >-
+  The Python floor is the pinned release's own: `pyproject.toml` at 685fb8bd declares
+  `requires-python >=3.12`, so an editable install on 3.10/3.11 fails inside pip. The
+  pin is the release tag, not "the newest 0.20.x" -- `core_v0.20.1` exists upstream and
+  is not this pin, and moving to it is an upgrade decision (build + run + benchmark
+  evidence), never a documentation fix. The checkout lives in
+  `<source-cache>/Megatron-LM-0.20.0`, a different directory from the MindSpeed pairing
+  (`Megatron-LM-r0.12.1`) for the same reason the environments are separate: an editable
+  install follows the directory, not the pin.

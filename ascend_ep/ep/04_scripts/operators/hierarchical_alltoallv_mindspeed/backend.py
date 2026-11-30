@@ -1,10 +1,10 @@
-"""MindSpeed core_r0.8.0 hierarchical AllGather/AllToAllV with the native overlap layer."""
+"""MindSpeed core_r0.12.1 hierarchical AllGather/AllToAllV with the native overlap layer."""
 from types import MethodType, SimpleNamespace
 
 from common.backend import BenchmarkUnavailable, EPBackend
 
-MINDSPEED = "3f2fb3701ea26507b739ee4c8ae5f04aea7fa556"
-MEGATRON = "baf94af3c667248865f23df73b9fb8e2395e6fd0"
+MINDSPEED = "81570f17ee091e783fa68428c04fa536da122dc1"
+MEGATRON = "a845aa7e12b3a117e24c2352b9e3e60bad2e3a17"
 
 
 class MindSpeedHierarchicalBackend(EPBackend):

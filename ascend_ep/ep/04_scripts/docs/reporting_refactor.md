@@ -183,7 +183,8 @@ $ python -m pytest -q
 
 The one failure is pre-existing and unrelated to this change:
 `tests/dependencies/test_doctor.py::test_torch_is_probed_by_import` fails because this host has
-`torch 2.7.1+cpu` while `dependencies/manifest.yaml` pins `==2.6.0`. Before the refactor the
+`torch 2.7.1+cpu` while `dependencies/manifest.yaml` pinned `==2.6.0` at the time (`==2.10.0`
+today; the manifest is the only authority). Before the refactor the
 same suite reported `1 failed, 340 passed, 6 skipped`, so 72 tests were added.
 
 | New test file | What it locks down |

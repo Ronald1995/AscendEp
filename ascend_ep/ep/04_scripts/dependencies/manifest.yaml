@@ -1,6 +1,7 @@
 schema_version: 2
 maintained_by: scripts/doctor.py (probes) + scripts/install_deps.sh (installs, via scripts/dependency_plan.py)
-  + common/registry.py (operator -> environment)
+  + common/registry.py (operator -> environment) + scripts/dependency_audit.py (the consistency
+  gate between manifest, environments, registry, catalogue and docs)
 matrix_owner: common/registry.py (operator ids must stay in sync)
 # The source catalogue.  `third_party/sources.yaml` is GENERATED from this manifest by
 # `python scripts/source_catalog.py --write`, and `--check` fails when the checked-in copy
@@ -571,7 +572,7 @@ dependencies:
   - '*'
   supported_cann:
   - '*'
-  notes: pyproject.toml declares requires-python >=3.10; 3.13 is excluded because the pinned torch 2.6
+  notes: pyproject.toml declares requires-python >=3.10; 3.13 is excluded because the pinned torch
     release has no 3.13 CPU wheel.  The code uses ``str | None`` annotations, so 3.9 is genuinely unsupported.
   manual_step_owner: host image
   ownership: host
@@ -593,6 +594,9 @@ dependencies:
   category: A
   kind: pip
   version: ==2.10.0
+  #: What `importlib.metadata.version('torch')` must report; the container
+  #: provides the wheel, this repository only verifies it.
+  distribution_version: 2.10.0
   required_by:
   - l0_memory
   - l0_transport
@@ -649,8 +653,8 @@ dependencies:
   supported_cann:
   - '*'
   notes: The pinned base version is shared by the CPU and NPU paths; the CPU path installs the +cpu local-tag
-    wheel, which PEP 440 accepts for ``==2.6.0``. The NPU path installs the same 2.6.0 torch next to torch_npu
-    2.6.0.post3.
+    wheel, which PEP 440 accepts for ``==2.10.0``. The NPU path installs the same 2.10.0 torch next to torch_npu
+    2.10.0.post4.
   ownership: external
   environment: base
   modules:
@@ -671,6 +675,7 @@ dependencies:
   category: A
   kind: pip
   version: ==2.2.6
+  distribution_version: 2.2.6
   required_by:
   - l0_memory
   - l0_transport
@@ -724,6 +729,7 @@ dependencies:
   category: A
   kind: pip
   version: ==6.0.4
+  distribution_version: 6.0.4
   required_by:
   - l0_memory
   - l0_transport
@@ -777,6 +783,7 @@ dependencies:
   category: A
   kind: pip
   version: ==4.26.0
+  distribution_version: 4.26.0
   required_by:
   - l0_memory
   - l0_transport
@@ -830,6 +837,7 @@ dependencies:
   category: A
   kind: pip
   version: ==2.2.3
+  distribution_version: 2.2.3
   required_by:
   - reporting
   source_url: https://github.com/pandas-dev/pandas
@@ -874,6 +882,7 @@ dependencies:
   category: A
   kind: pip
   version: ==3.10.9
+  distribution_version: 3.10.9
   required_by:
   - reporting
   source_url: https://github.com/matplotlib/matplotlib
@@ -1040,6 +1049,7 @@ dependencies:
   category: B
   kind: pip
   version: ==2.10.0.post4
+  distribution_version: 2.10.0.post4
   required_by:
   - l0_transport
   - l0_collectives
@@ -1087,7 +1097,7 @@ dependencies:
   - Ascend950
   supported_cann:
   - 8.2.RC1
-  notes: 'Must match the installed torch exactly (2.6.0) and the CANN row.  The probe does not import
+  notes: 'Must match the installed torch exactly (2.10.0) and the CANN row.  The probe does not import
     torch_npu: importing it loads libascendcl and initialises a device, which a diagnostic run must not
     do on a CPU-only host.'
   ownership: external
@@ -1399,6 +1409,8 @@ dependencies:
   category: C
   kind: native_build
   version: v1.8.0
+  #: The release tag the pin names, resolved to `commit` above.
+  release_tag: v1.8.0
   required_by:
   - l0_transport
   - l0_overlap
@@ -2078,11 +2090,39 @@ dependencies:
   install:
   - Nothing to install. Verify it with `python scripts/vendor_ascendep.py --check`; if it fails, restore
     the tree with `python scripts/vendor_ascendep.py --check --list`.
-- category: C
+# ---------------------------------------------------------------------------
+# Two Megatron revisions: two dependencies, two environments, two checkouts.
+#
+# Both install the module name `megatron` *and* the distribution name
+# `megatron-core`, at different commits, so one pin cannot serve both families:
+#
+#   megatron            Megatron Core 0.20.0   tag core_v0.20.0 = 685fb8bd
+#                       -> operator:allgather_megatron, operator:alltoall_megatron
+#   megatron-mindspeed  Megatron Core 0.12.1    tag core_v0.12.1  = baf94af3
+#                       -> the MindSpeed operators, because the pinned MindSpeed
+#                          core_r0.12.1 (3f2fb370) is built against that revision
+#
+# A single `megatron` pin of 0.20.0 would have silently changed what the MindSpeed
+# operators import; keeping 0.8.0 would have pinned the pure-Megatron operators to a
+# 2024 revision.  So each revision gets its own environment (`megatron_core` /
+# `mindspeed`) and its own checkout directory, and `import megatron` in the
+# interpreter that runs a case means exactly one revision.
+#
+# Neither entry is `core_v0.20.1` / `core_v0.8.1`: a newer tag is an upgrade decision,
+# not a documentation fix, and would need build + run + benchmark evidence.
+# ---------------------------------------------------------------------------
+- id: megatron
+  source_id: megatron-lm
+  category: C
   kind: python_import
-  version: core_v0.12.1
+  # Megatron Core 0.20.0 (`megatron/core/package_info.py` declares VERSION (0, 20, 0)).
+  version: 0.20.0
+  release_tag: core_v0.20.0
   source_url: https://gitcode.com/Ronald1995/Megatron-LM
-  commit: a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
+  # refs/tags/core_v0.20.0 of that repository (checked with `git ls-remote --tags`).
+  # The tag is only a name; the commit is what the measurement depends on.
+  commit: 685fb8bd970185e9ac3283fe32a5d6667bf4b268
+  commit_source: release_tag
   release_tag_pattern: '^core_v\d+\.\d+\.\d+$'
   license: Apache-2.0 (NVIDIA Megatron-LM); verify in the checkout
   optional: false
@@ -2102,46 +2142,125 @@ dependencies:
   supported_cann:
   - 8.2.RC1
   - 8.3.RC1
-  notes: The commit is the one operators/hierarchical_alltoallv_mindspeed records as its tested pairing
-    (MindSpeed core_r0.8.0 needs it). A different Megatron revision is a different adapter contract, so
-    the pin is part of the measurement.
+  notes: 'The pure-Megatron operators (`allgather_megatron`, `alltoall_megatron`) run
+    against Megatron Core 0.20.0, whose `pyproject.toml` declares `requires-python >=3.12`
+    (hence the `megatron_core` environment floor) and whose distribution is
+    `megatron-core`.  This is deliberately NOT the Megatron the MindSpeed operators use:
+    `megatron-mindspeed` pins Megatron Core 0.12.1 for MindSpeed core_r0.12.1, and the two
+    entries share the module name `megatron`, so they are two environments.  A different
+    Megatron revision is a different adapter contract, so the pin is part of the
+    measurement.'
   manual_step_owner: null
-  id: megatron
-  source_id: megatron-lm
   ownership: external
-  environment: base
+  environment: megatron_core
   modules:
   - megatron
   pin:
-    kind: commit
-    value: a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
-    verify: git rev-parse HEAD
-  conflicts: []
+    kind: release_tag
+    value: core_v0.20.0
+    resolve: git ls-remote --tags --refs https://gitcode.com/Ronald1995/Megatron-LM core_v0.20.0
+    verify: git -C <source-cache>/Megatron-LM-0.20.0 rev-parse HEAD
+  conflicts:
+  - megatron-mindspeed
   install_spec:
     mode: source
     source:
       url: https://gitcode.com/Ronald1995/Megatron-LM
-      directory: Megatron-LM
+      directory: Megatron-LM-0.20.0
       submodules: false
       pin:
-        kind: commit
-        value: a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
+        kind: release_tag
+        value: core_v0.20.0
     steps:
     - run: pip install --no-build-isolation -e .
     verify:
     - python -c "import megatron.core; print(megatron.__file__)"
   required_by:
   - operator:allgather_megatron
-  - operator:allgather_overlap_mindspeed
   - operator:alltoall_megatron
+  install:
+  - git clone https://gitcode.com/Ronald1995/Megatron-LM <source-cache>/Megatron-LM-0.20.0
+  - git -C <source-cache>/Megatron-LM-0.20.0 checkout tags/core_v0.20.0
+  - pip install --no-build-isolation -e .
+- id: megatron-mindspeed
+  source_id: megatron-lm-mindspeed
+  category: C
+  kind: python_import
+  # Megatron Core 0.12.1 (`megatron/core/package_info.py` declares VERSION (0, 8, 0)).
+  # The `version` string follows the MindSpeed branch it is paired with; the release tag
+  # below is what the checkout is pinned to.
+  version: 0.12.1
+  release_tag: core_v0.12.1
+  source_url: https://gitcode.com/Ronald1995/Megatron-LM
+  # refs/tags/core_v0.12.1 is an *annotated* tag (object 6f62ffe6) that dereferences to
+  # this commit: `git ls-remote --tags` prints both lines, and the installer compares
+  # `refs/tags/core_v0.12.1^{commit}`, never the tag object.
+  commit: a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
+  commit_source: release_tag
+  release_tag_pattern: '^core_v\d+\.\d+\.\d+$'
+  license: Apache-2.0 (NVIDIA Megatron-LM); verify in the checkout
+  optional: false
+  installable: true
+  install_reason: null
+  manual_step: null
+  check:
+    type: python_module
+    module: megatron
+    import: false
+  runtime_paths:
+  - <site-packages>/megatron
+  supported_soc:
+  - Ascend910B
+  - Ascend910_93
+  - Ascend950
+  supported_cann:
+  - 8.2.RC1
+  - 8.3.RC1
+  notes: 'The Megatron revision the MindSpeed operators need: MindSpeed core_r0.12.1
+    (`mindspeed`, commit 3f2fb370) is built against Megatron Core 0.12.1, and
+    `operators/hierarchical_alltoallv_mindspeed` records this commit as its tested
+    pairing.  It is a separate dependency from `megatron` (Megatron Core 0.20.0) even
+    though both install the module name `megatron` and the distribution
+    `megatron-core`: it lives in the `mindspeed` environment with its own checkout
+    directory (`Megatron-LM-r0.12.1`), so the two revisions never share an interpreter.
+    The PyPI `megatron-core` project is not this revision, so the pin is the release
+    tag resolved to a commit, never `pip install megatron-core`.'
+  manual_step_owner: null
+  ownership: external
+  environment: mindspeed
+  modules:
+  - megatron
+  pin:
+    kind: release_tag
+    value: core_v0.12.1
+    resolve: git ls-remote --tags --refs https://gitcode.com/Ronald1995/Megatron-LM core_v0.12.1
+    verify: git -C <source-cache>/Megatron-LM-r0.12.1 rev-parse HEAD
+  conflicts:
+  - megatron
+  install_spec:
+    mode: source
+    source:
+      url: https://gitcode.com/Ronald1995/Megatron-LM
+      directory: Megatron-LM-r0.12.1
+      submodules: false
+      pin:
+        kind: release_tag
+        value: core_v0.12.1
+    steps:
+    - run: pip install --no-build-isolation -e .
+    verify:
+    - python -c "import megatron.core; print(megatron.__file__)"
+  required_by:
+  - operator:allgather_overlap_mindspeed
   - operator:hierarchical_alltoallv_mindspeed
   install:
-  - git clone https://gitcode.com/Ronald1995/Megatron-LM <source-cache>/Megatron-LM
-  - git -C <source-cache>/Megatron-LM checkout a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
+  - git clone https://gitcode.com/Ronald1995/Megatron-LM <source-cache>/Megatron-LM-r0.12.1
+  - git -C <source-cache>/Megatron-LM-r0.12.1 checkout tags/core_v0.12.1
   - pip install --no-build-isolation -e .
 - category: C
   kind: python_import
-  version: core_r0.8.0
+  version: v26.1.0_core_r0.12.1
+  release_tag: v26.1.0_core_r0.12.1
   source_url: https://gitcode.com/Ascend/MindSpeed
   commit: 81570f17ee091e783fa68428c04fa536da122dc1
   release_tag_pattern: '^v?\d+\.\d+\.\d+_core_r\d+\.\d+\.\d+$'
@@ -2164,16 +2283,19 @@ dependencies:
   - 8.2.RC1
   - 8.3.RC1
   notes: 'The pin is a commit (3f2fb370), because a branch is not a version: `master` and the release
-    branch `core_r0.8.0` are candidates that move, and they are recorded here as alternatives only --
+    branch `core_r0.12.1` are candidates that move, and they are recorded here as alternatives only --
     changing which revision an operator runs is a version decision, not an install detail.  The commit
-    is the one operators/hierarchical_alltoallv_mindspeed records; MindSpeed core_r0.8.0 pairs with the
+    is the one operators/hierarchical_alltoallv_mindspeed records; MindSpeed core_r0.12.1 pairs with the
     pinned Megatron revision.  Upstream no longer contains the earlier pin c68e201, which is why the
     candidate branches exist at all.'
   manual_step_owner: null
   id: mindspeed
   source_id: mindspeed
   ownership: external
-  environment: base
+  # MindSpeed is not in `base`: it needs Megatron Core 0.12.1 (`megatron-mindspeed`),
+  # and `base` must not carry a `megatron` module that the pure-Megatron operators
+  # would then import instead of their own 0.20.0 pin.
+  environment: mindspeed
   modules:
   - mindspeed
   pin:

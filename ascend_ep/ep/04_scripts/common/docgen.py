@@ -482,13 +482,32 @@ def _l2_split(planned):
     return f"串行 {serial} / 原生 {native}"
 
 
+def implementation_cell(spec):
+    """How the measured path is built: execution type / compute implementation."""
+    block = spec.implementation or {}
+    kind = block.get("type") or "未声明"
+    compute = (block.get("compute") or {}).get("implementation") or "未声明"
+    return f"`{kind}` / `{compute}`"
+
+
+def overlap_cell(spec):
+    """The declared overlap capability and how it is measured."""
+    overlap = (spec.implementation or {}).get("overlap") or {}
+    if not overlap:
+        return "未声明"
+    if not overlap.get("capability"):
+        return "无（不适用）"
+    return f"是 / `{overlap.get('measurement_method')}`"
+
+
 def render_operator_matrix(specs, plans, dependencies=None, smoke=None, families=None):
     """The operator matrix: one row per adapter, with its evidence class."""
     dependencies = dependencies or {}
     families = families or {}
-    lines = ["| 算子 | Backend | 入口 API | 可执行层次 | L2 串行 / 原生 | SoC 范围 | EP Size | "
-             "Dtype | 数值契约 | Python 环境 | 依赖 | 实现状态 | 证据 |",
-             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    lines = ["| 算子 | Backend | 入口 API | 执行类型 / 计算实现 | 重叠能力 / 测量方式 | 可执行层次 | "
+             "L2 串行 / 原生 | SoC 范围 | EP Size | Dtype | 数值契约 | Python 环境 | 依赖 | "
+             "实现状态 | 证据 |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for operator in sorted(plans):
         spec = specs[operator]
         planned = plans[operator]
@@ -498,6 +517,8 @@ def render_operator_matrix(specs, plans, dependencies=None, smoke=None, families
             f"[`{operator}`]({operator}/README.md)",
             families.get(operator, "—"),
             f"`{spec.api}`",
+            implementation_cell(spec),
+            overlap_cell(spec),
             _levels_for(planned),
             _l2_split(planned),
             _soc_range(spec),

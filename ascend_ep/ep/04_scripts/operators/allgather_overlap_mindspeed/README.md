@@ -6,7 +6,7 @@
 - **布局和范围** · 参考适配配置为 BF16、EP2/EP8、24 个专家、Top-6、各 rank 等长。输入含 `[T,H]`、`[T,K]` 和本地专家权重，专家前向输出为 `[T,H]`。
 - **层次与能力** · L3。`moe_forward`、`moe_backward`、`router_weight_grad`、`expert_weight_grad`。 [注册表](../registry.yaml)
 - **计时和统计** · 必需布局转换和通信计入相应用例。有效专家前向 FLOPs 为 `6 × routes × H × I`，完整反向为其两倍。通信模型按实际 trace 统计。 [方法与计时边界](../../../03_benchmark/ep_benchmark_methodology.md)
-- **依赖** · 按上游模块 README 安装依赖并设置 `EP_ASCENDEP_ROOT`。
+- **依赖** · MindSpeed **v26.1.0_core_r0.12.1**：commit `81570f17ee091e783fa68428c04fa536da122dc1`（`https://gitcode.com/Ascend/MindSpeed`），配 Megatron Core **0.12.1**：release tag `core_v0.12.1` = commit `a845aa7e12b3a117e24c2352b9e3e60bad2e3a17`（`https://gitcode.com/Ronald1995/Megatron-LM`），装在环境 `mindspeed`（`dependencies/environments/mindspeed.yaml`，`<source-cache>/MindSpeed` 与 `<source-cache>/Megatron-LM-r0.12.1`）。**注意**：这不是纯 Megatron 算子用的那份 Megatron —— `allgather_megatron`/`alltoall_megatron` 用 Megatron Core 0.20.0、环境 `megatron_core`，两者共用模块名 `megatron` 但不共用解释器。版本只以 `dependencies/manifest.yaml` 为准。
 - **归档** · [测试矩阵](../README.md) · [EP8 历史报告](../../../05_results/ep_benchmark_ep8.md) · [结果索引](../../../05_results/raw/README.md)
 
 ```sh
@@ -23,4 +23,4 @@ python -m operators.allgather_overlap_mindspeed.benchmark --config operators/all
 - **Correctness contract**: `validate_moe` over the forward output and (for a training case) the input/expert weight gradients; overlap inside the native call is not instrumented, so the result is a latency comparison, not an overlap measurement.
 - **Timing contract**: `moe_case`; one timed call, `wait` is the identity, the sample closes after `ctx.synchronize()`.
 - **Registry constraints**: `ep_sizes=[2,8]`, `dtypes=[bfloat16]`, `top_k=6`, `num_experts=24`, `equal_tokens`, `contiguous_placement`, `swiglu_limit=10`; EP64/EP128 points are `unsupported`.
-- **Source**: vendored `operators/vendor/ascendep/ep/allgather_overlap_mindspeed/demo.py` at commit `24ff84d3ab8c01e1e2071802465173e624e1f89d`; native `mindspeed`/`megatron` still come from `dependencies/manifest.yaml`.
+- **Source**: vendored `operators/vendor/ascendep/ep/allgather_overlap_mindspeed/demo.py` at commit `24ff84d3ab8c01e1e2071802465173e624e1f89d`; the native `mindspeed` and `megatron` modules come from `dependencies/manifest.yaml` — MindSpeed `81570f17ee091e783fa68428c04fa536da122dc1` plus `megatron-mindspeed` (Megatron Core 0.12.1, `a845aa7e12b3a117e24c2352b9e3e60bad2e3a17`) in environment `mindspeed`. It is not the Megatron `megatron_core` pins for the pure-Megatron operators.

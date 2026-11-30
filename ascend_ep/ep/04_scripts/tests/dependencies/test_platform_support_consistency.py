@@ -31,9 +31,22 @@ def support():
     return platform_support.load()
 
 
-def test_every_documented_commit_matches_the_manifest(support, manifest):
+@pytest.fixture(scope="module")
+def support_raw():
+    """The file as written, including the ``upstream``/``commit`` metadata.
+
+    ``platform_support.load()`` normalises each row down to the per-SoC statuses, so the
+    two drift tests below must read the raw table -- reading the normalised one made them
+    vacuous, which is how ``mega-moe`` drifted back to a commit the manifest no longer
+    pinned without a failure.
+    """
+    data = yaml.safe_load((DEPENDENCIES / "platform_support.yaml").read_text(encoding="utf-8"))
+    return (data or {}).get("dependencies") or {}
+
+
+def test_every_documented_commit_matches_the_manifest(support_raw, manifest):
     drift = []
-    for dependency, entry in support.items():
+    for dependency, entry in support_raw.items():
         declared = entry.get("commit")
         if not declared:
             continue
@@ -47,9 +60,9 @@ def test_every_documented_commit_matches_the_manifest(support, manifest):
         f"(dependency, support, manifest): {drift}")
 
 
-def test_every_documented_upstream_matches_the_manifest(support, manifest):
+def test_every_documented_upstream_matches_the_manifest(support_raw, manifest):
     drift = []
-    for dependency, entry in support.items():
+    for dependency, entry in support_raw.items():
         declared = entry.get("upstream")
         authority = manifest.get(dependency)
         if not declared or authority is None or not authority.get("source_url"):

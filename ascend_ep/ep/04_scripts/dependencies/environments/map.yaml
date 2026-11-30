@@ -4,8 +4,11 @@
 # installed there.  An operator gets its own venv (`operator_<id>`) unless the entry
 # names a shared environment -- and a shared environment is only legal when it is the
 # operator's own closure, i.e. the family that was validated together (deep_ep_lueelu,
-# moonep_npu, moonep_dedup).  Those three install a module name another family also
-# installs, so sharing them is the isolation, not a shortcut.
+# moonep_npu, moonep_dedup, megatron_core, mindspeed).  Those install a module name
+# another family also installs (deep_ep, npu_patch, moonep, megatron), so sharing them
+# is the isolation, not a shortcut.  No operator may map to two Megatron families: the
+# pure-Megatron operators are the only ones in `megatron_core` (Core 0.20.0), the
+# MindSpeed operators the only ones in `mindspeed` (Core 0.8.0).
 schema_version: 2
 default: operator_default
 template: operator_default
@@ -17,11 +20,13 @@ operators:
     environment: operator_allgather_hccl
     closure: base
   allgather_megatron:
-    environment: operator_allgather_megatron
-    closure: base
+    # Megatron Core 0.20.0; `base` must never carry a `megatron` module.
+    environment: megatron_core
+    closure: megatron_core
   allgather_overlap_mindspeed:
-    environment: operator_allgather_overlap_mindspeed
-    closure: base
+    # MindSpeed core_r0.12.1 + Megatron Core 0.12.1, not the 0.20.0 pin above.
+    environment: mindspeed
+    closure: mindspeed
   alltoall_fsdpturbo:
     environment: operator_alltoall_fsdpturbo
     closure: base
@@ -29,8 +34,9 @@ operators:
     environment: operator_alltoall_hccl
     closure: base
   alltoall_megatron:
-    environment: operator_alltoall_megatron
-    closure: base
+    # Megatron Core 0.20.0, same closure as allgather_megatron.
+    environment: megatron_core
+    closure: megatron_core
   alltoallv_gmm_cann:
     environment: operator_alltoallv_gmm_cann
     closure: base
@@ -74,8 +80,9 @@ operators:
     environment: operator_fused_fsdpturbo
     closure: base
   hierarchical_alltoallv_mindspeed:
-    environment: operator_hierarchical_alltoallv_mindspeed
-    closure: base
+    # MindSpeed core_r0.12.1 + Megatron Core 0.12.1, same closure as allgather_overlap_mindspeed.
+    environment: mindspeed
+    closure: mindspeed
   mc2_combine_add_rmsnorm_cann:
     environment: operator_mc2_combine_add_rmsnorm_cann
     closure: base

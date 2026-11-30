@@ -94,7 +94,29 @@ def _bandwidth_bucket(row):
 
 
 def overlap_analysis(ctx):
-    return _document("Overlap Analysis", overlap.body(ctx))
+    """Overlap in full: the unified metrics and every withheld point with its reason."""
+    lines = _document("Overlap Analysis", overlap.body(ctx))
+    lines += ["## Not measurable, per task", "",
+              "The main report groups the withheld points by reason; this report lists every "
+              "one of them, including the block a task carries because it measured neither a "
+              "serial/overlap pair nor a profiler timeline.", ""]
+    entries = overlap.not_measurable_entries(ctx)
+    if not entries:
+        lines += ["_Every overlap block in this run carries a measurement._", ""]
+    else:
+        rows = [[F.text(entry["label"]), F.text(entry["case"]), F.text(entry["backend"]),
+                 F.text(entry["block"].get("status")),
+                 F.boolean(entry["block"].get("applicable")),
+                 F.text(entry["block"].get("measurement_method")),
+                 F.text(entry["block"].get("validation")),
+                 F.text(entry["block"].get("reason"))] for entry in entries]
+        lines += F.table(("Task", "Case", "Backend", "Status", "Applicable", "Method",
+                          "Validation", "Reason"), rows)
+        lines += ["A withheld overlap is `-`, never `0`: `not_measured` says the capability "
+                  "exists but nothing measured it, `not_exposed` says fused execution exists "
+                  "but no timeline can be observed, and `Applicable: no` says the case has no "
+                  "communication/compute overlap capability at all.", ""]
+    return lines
 
 
 def scalability_analysis(ctx):

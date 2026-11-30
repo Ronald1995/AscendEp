@@ -19,7 +19,7 @@ The declaration therefore has two levels:
 :mod:`common.smoke_profile` and ``scripts/npu_smoke.py`` all call it, so the Full
 Benchmark plan and the NPU Smoke plan cannot disagree about what a host can run.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from importlib import import_module
 from pathlib import Path
 
@@ -46,6 +46,21 @@ _FAMILY_ALIASES = {
     "ascend910b": "Ascend910B", "atlasa2": "Ascend910B", "a2": "Ascend910B",
     "atlas a2": "Ascend910B", "ascend910b4": "Ascend910B",
 }
+
+#: How an operator is actually implemented.  This is a *classification of the
+#: measured path*, not a capability: `native_framework` runs the upstream framework's
+#: complete MoE (dispatcher + experts + combine), `communication_plus_gmm` runs a
+#: native communication backend with the shared standard GMM, `native_fused` calls an
+#: upstream fused communication+compute operator, and `native_communication` measures
+#: communication only and runs no expert compute at all.  A result must record this
+#: value because a native-E2E latency and a communication+GMM latency are not the
+#: same measurement and must never be compared as if they were.
+IMPLEMENTATION_TYPES = ("native_framework", "communication_plus_gmm", "native_fused",
+                        "native_communication")
+COMMUNICATION_IMPLEMENTATIONS = ("native", "framework", "fused_native", "none")
+COMPUTE_IMPLEMENTATIONS = ("shared_gmm", "native_experts", "fused_native",
+                           "fused_epilogue", "none")
+OVERLAP_MEASUREMENT_METHODS = ("serial_vs_overlap", "profiler_timeline", "none")
 
 CAPABILITIES = (
     "dispatch", "combine", "cached_dispatch", "async_dispatch", "async_combine",
@@ -77,6 +92,17 @@ class Operator:
     environment: str = "base"
     #: ``{soc family: complete capability set}``; empty means "the baseline applies".
     capabilities_by_hardware: tuple = ()
+    #: How the measured path is built (see :data:`IMPLEMENTATION_TYPES`): the
+    #: communication implementation, the compute implementation, the declared overlap
+    #: capability and measurement method, the dependency environment this operator is
+    #: pinned to, and which correctness/gradient checks the adapter claims.  Written by
+    #: the registry and copied into every result, so a latency can never be read without
+    #: knowing which implementation produced it.
+    implementation: dict = field(default_factory=dict)
+
+    def execution_type(self):
+        """The declared implementation type, or ``None`` when the registry omits it."""
+        return (self.implementation or {}).get("type")
 
     def hardware_overrides(self):
         """``{soc family: frozenset(capabilities)}`` declared in the registry."""
@@ -267,6 +293,66 @@ def _hardware_capabilities(operator_id, entry):
     return tuple(sorted(normalised.items()))
 
 
+def _implementation(operator_id, entry):
+    """Validate and normalise one operator's ``implementation`` declaration.
+
+    The block is required: a benchmark result that cannot say whether it measured a
+    native framework E2E path, a native communication + shared GMM path or a native
+    fused operator cannot be compared with anything.  Every vocabulary is checked at
+    load time so a typo is a hard error instead of a value that silently reaches a
+    report.
+    """
+    declared = entry.get("implementation")
+    if not isinstance(declared, dict):
+        raise ValueError(f"{operator_id}: registry entry has no implementation block")
+    kind = declared.get("type")
+    if kind not in IMPLEMENTATION_TYPES:
+        raise ValueError(f"{operator_id}: implementation.type {kind!r} is not one of "
+                         f"{IMPLEMENTATION_TYPES}")
+    communication = declared.get("communication") or {}
+    compute = declared.get("compute") or {}
+    overlap = declared.get("overlap") or {}
+    dependencies = declared.get("dependencies") or {}
+    validation = declared.get("validation") or {}
+    for name, value, vocabulary in (
+        ("communication.implementation", communication.get("implementation"),
+         COMMUNICATION_IMPLEMENTATIONS),
+        ("compute.implementation", compute.get("implementation"), COMPUTE_IMPLEMENTATIONS),
+    ):
+        if value not in vocabulary:
+            raise ValueError(f"{operator_id}: {name} {value!r} is not one of {vocabulary}")
+    method = overlap.get("measurement_method")
+    if method not in OVERLAP_MEASUREMENT_METHODS:
+        raise ValueError(f"{operator_id}: overlap.measurement_method {method!r} is not one "
+                         f"of {OVERLAP_MEASUREMENT_METHODS}")
+    if not isinstance(overlap.get("capability"), bool):
+        raise ValueError(f"{operator_id}: overlap.capability must be a boolean")
+    if not overlap.get("capability") and method != "none":
+        raise ValueError(f"{operator_id}: an operator without overlap capability cannot "
+                         f"declare measurement_method {method!r}")
+    if overlap.get("capability") and method == "none":
+        raise ValueError(f"{operator_id}: an overlap-capable operator must declare how the "
+                         f"overlap is measured")
+    for key, value in validation.items():
+        if not isinstance(value, bool):
+            raise ValueError(f"{operator_id}: implementation.validation.{key} must be a boolean")
+    for key in ("forward", "backward", "router_weight_grad", "expert_weight_grad"):
+        if key not in validation:
+            raise ValueError(f"{operator_id}: implementation.validation.{key} is required")
+    if not dependencies.get("environment"):
+        raise ValueError(f"{operator_id}: implementation.dependencies.environment is required")
+    if not isinstance(dependencies.get("lock_reference"), list):
+        raise ValueError(f"{operator_id}: implementation.dependencies.lock_reference must be a list")
+    return {
+        "type": kind,
+        "communication": communication,
+        "compute": compute,
+        "overlap": overlap,
+        "dependencies": dependencies,
+        "validation": validation,
+    }
+
+
 def registry():
     data = yaml.safe_load((OPERATORS / "registry.yaml").read_text(encoding="utf-8"))
     if data["schema_version"] != 1:
@@ -278,10 +364,21 @@ def registry():
         environment = entry.get("environment") or assigned.get(operator_id) or default
         if declared and declared_environment(environment, declared) is None:
             raise ValueError(f"{operator_id}: unknown dependency environment {environment!r}")
+        # Capability declarations are validated first: a per-family capability set is
+        # the older, independent contract, and its errors must not be masked by a
+        # missing implementation block in a synthetic registry.
+        capabilities_by_hardware = _hardware_capabilities(operator_id, entry)
+        implementation = _implementation(operator_id, entry)
+        if implementation["dependencies"]["environment"] != environment:
+            raise ValueError(
+                f"{operator_id}: implementation.dependencies.environment "
+                f"{implementation['dependencies']['environment']!r} disagrees with the "
+                f"environment map {environment!r}")
         spec = Operator(id=operator_id, **{
             **entry, "environment": environment,
+            "implementation": implementation,
             "capabilities": tuple(entry.get("capabilities", ())),
-            "capabilities_by_hardware": _hardware_capabilities(operator_id, entry),
+            "capabilities_by_hardware": capabilities_by_hardware,
             "dependencies": tuple(entry.get("dependencies", ())),
         })
         if set(spec.capabilities) - set(CAPABILITIES):

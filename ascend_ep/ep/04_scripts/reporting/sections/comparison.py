@@ -106,13 +106,38 @@ def _samples_text(group):
     return ", ".join(f"{backend}={count}" for backend, count in group["samples"].items())
 
 
+def _implementation_cells(record):
+    """``(execution type, compute implementation, environment, native revision)``.
+
+    A latency without the implementation that produced it is not comparable, so the
+    comparison table carries the four fields next to every backend.  A record written
+    before the metadata existed shows ``-`` for each: the report never back-fills a
+    value it does not have.
+    """
+    record = record or {}
+    implementation = record.get("implementation") or {}
+    compute = implementation.get("compute") or {}
+    communication = implementation.get("communication") or {}
+    dependencies = implementation.get("dependencies") or {}
+    execution = record.get("execution_type") or implementation.get("type")
+    revision = (communication.get("source_commit") or
+                (record.get("source_versions") or {}).get("adapter_commit"))
+    if isinstance(revision, str) and len(revision) > 12:
+        revision = revision[:12]
+    return (F.text(execution), F.text(compute.get("implementation")),
+            F.text(dependencies.get("environment")), F.text(revision))
+
+
 def _group_block(group, index, records=None):
     title = (f"#### Group {index + 1}: `{group['case_id']}` · variant `{group['variant']}` · "
              f"EP{group['ep_size']} · {group['timing']} timing")
     lines = [title, "", "Conditions: " + _conditions(group) + ".", ""]
     rows = []
     for member in group["members"]:
-        rows.append([_backend_cell(member, records), F.number(member["p50_ms"]),
+        record = (records or {}).get(member.get("task_id"))
+        columns = _implementation_cells(record)
+        rows.append([_backend_cell(member, records), *columns,
+                     F.number(member["p50_ms"]),
                      F.number(member["p95_ms"]),
                      F.text(member["tokens_per_second"]) if member["has_throughput"]
                      else F.na("no throughput model for this case"),
@@ -121,11 +146,15 @@ def _group_block(group, index, records=None):
                      F.percent((member.get("difference_percent") or 0) / 100),
                      F.number(member.get("latency_delta_ms")),
                      F.text(member["completion"])])
-    lines += F.table(("Backend", "P50 ms", "P95 ms", "Throughput tok/s", "Payload GB/s",
+    lines += F.table(("Backend", "Execution type", "Compute", "Environment", "Native revision",
+                      "P50 ms", "P95 ms", "Throughput tok/s", "Payload GB/s",
                       "Effective TFLOPS", "Iterations", "Speedup vs slowest", "Slower than "
                       "fastest by", "Latency delta ms", "Completion"), rows)
     lines += [f"Spread between fastest and slowest backend: {F.number(group['spread_ratio'])}x. "
-              f"Backend IDs of this group: {F.join(group['backends'])}.", ""]
+              f"Backend IDs of this group: {F.join(group['backends'])}.", "",
+              "Only results of the same execution type share a group: a native-framework E2E "
+              "latency, a native-communication + shared-GMM latency and a native fused "
+              "operator latency answer different questions.", ""]
     return lines
 
 

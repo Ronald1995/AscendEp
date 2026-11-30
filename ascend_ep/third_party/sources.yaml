@@ -156,23 +156,51 @@ sources:
     dependencies:
     - megatron
     upstream: https://gitcode.com/Ronald1995/Megatron-LM
-    commit: a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
-    directory: Megatron-LM
+    commit: 685fb8bd970185e9ac3283fe32a5d6667bf4b268
+    tag: core_v0.20.0
+    directory: Megatron-LM-0.20.0
     python_modules:
     - megatron
-    environment: base
+    environment: megatron_core
     install:
     - pip install --no-build-isolation -e .
     build: []
     operators:
     - allgather_megatron
-    - allgather_overlap_mindspeed
     - alltoall_megatron
+    license: Apache-2.0 (NVIDIA Megatron-LM); verify in the checkout
+    notes: 'The pure-Megatron operators (`allgather_megatron`, `alltoall_megatron`) run against Megatron
+      Core 0.20.0, whose `pyproject.toml` declares `requires-python >=3.12` (hence the `megatron_core`
+      environment floor) and whose distribution is `megatron-core`.  This is deliberately NOT the Megatron
+      the MindSpeed operators use: `megatron-mindspeed` pins Megatron Core 0.12.1 for MindSpeed core_r0.12.1,
+      and the two entries share the module name `megatron`, so they are two environments.  A different
+      Megatron revision is a different adapter contract, so the pin is part of the measurement.'
+    release_tag_pattern: ^core_v\d+\.\d+\.\d+$
+  megatron-lm-mindspeed:
+    dependency: megatron-mindspeed
+    dependencies:
+    - megatron-mindspeed
+    upstream: https://gitcode.com/Ronald1995/Megatron-LM
+    commit: a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
+    tag: core_v0.12.1
+    directory: Megatron-LM-r0.12.1
+    python_modules:
+    - megatron
+    environment: mindspeed
+    install:
+    - pip install --no-build-isolation -e .
+    build: []
+    operators:
+    - allgather_overlap_mindspeed
     - hierarchical_alltoallv_mindspeed
     license: Apache-2.0 (NVIDIA Megatron-LM); verify in the checkout
-    notes: The commit is the one operators/hierarchical_alltoallv_mindspeed records as its tested pairing
-      (MindSpeed core_r0.8.0 needs it). A different Megatron revision is a different adapter contract,
-      so the pin is part of the measurement.
+    notes: 'The Megatron revision the MindSpeed operators need: MindSpeed core_r0.12.1 (`mindspeed`, commit
+      3f2fb370) is built against Megatron Core 0.12.1, and `operators/hierarchical_alltoallv_mindspeed`
+      records this commit as its tested pairing.  It is a separate dependency from `megatron` (Megatron
+      Core 0.20.0) even though both install the module name `megatron` and the distribution `megatron-core`:
+      it lives in the `mindspeed` environment with its own checkout directory (`Megatron-LM-r0.12.1`),
+      so the two revisions never share an interpreter. The PyPI `megatron-core` project is not this revision,
+      so the pin is the release tag resolved to a commit, never `pip install megatron-core`.'
     release_tag_pattern: ^core_v\d+\.\d+\.\d+$
   mindspeed:
     dependency: mindspeed
@@ -183,7 +211,7 @@ sources:
     directory: MindSpeed
     python_modules:
     - mindspeed
-    environment: base
+    environment: mindspeed
     install:
     - pip install --no-build-isolation -e .
     build: []
@@ -192,9 +220,9 @@ sources:
     - hierarchical_alltoallv_mindspeed
     license: Apache-2.0 (Ascend MindSpeed); verify in the checkout
     notes: 'The pin is a commit (3f2fb370), because a branch is not a version: `master` and the release
-      branch `core_r0.8.0` are candidates that move, and they are recorded here as alternatives only --
-      changing which revision an operator runs is a version decision, not an install detail.  The commit
-      is the one operators/hierarchical_alltoallv_mindspeed records; MindSpeed core_r0.8.0 pairs with
+      branch `core_r0.12.1` are candidates that move, and they are recorded here as alternatives only
+      -- changing which revision an operator runs is a version decision, not an install detail.  The commit
+      is the one operators/hierarchical_alltoallv_mindspeed records; MindSpeed core_r0.12.1 pairs with
       the pinned Megatron revision.  Upstream no longer contains the earlier pin c68e201, which is why
       the candidate branches exist at all.'
     release_tag_pattern: ^v?\d+\.\d+\.\d+_core_r\d+\.\d+\.\d+$

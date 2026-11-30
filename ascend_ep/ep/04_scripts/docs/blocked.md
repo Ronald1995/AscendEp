@@ -46,7 +46,7 @@ and none of the items below may be described as working.
 | Dependency | State here | Missing | Verification condition |
 |---|---|---|---|
 | CANN toolkit, driver, HCCL/HCOMM, `npu-smi` | not installed (`doctor`: `CANN not installed`) | host image | `doctor --profile npu` has no `fail` |
-| `torch_npu` (`==2.6.0.post3` in the manifest) | not installed | pip wheel matching the CANN release | `doctor` reports the pinned version as `pass` |
+| `torch_npu` (`==2.10.0.post4` in the manifest) | not installed | pip wheel matching the CANN release | `doctor` reports the pinned version as `pass` |
 | Native transport bridge (`l0-native-bridges`) | not built | CANN + HCCL headers, a C++ toolchain on the target | `bridge.describe()` returns channels; `LINK-*` runs |
 | DeepEP (`deep_ep`, `deep_ep_experimental`, v2), `fsdp_turbo`, `mega_moe`, `npu_patch`, `mindspeed`, `megatron`, `cann_ops_transformer`, `shmem` | not installed | source builds against the target CANN | the corresponding operators stop returning `dependency_missing` |
 | `mc2_combine_add_rmsnorm_cann` | host side implemented (`cann_special.CombineRMSNormBackend`), registry status `integrated` | **upstream `ep/mc2_combine_add_rmsnorm_cann/demo.py` does not exist** in the pinned ascendep tree (21 adapters are vendored; this is not one of them), so `operators/ascendep.py::_import_demo` raises `source_unavailable` | either an upstream adapter is added and vendored, or the operator is re-based on a direct `torch_npu` call; until then `COMM-011` is planned but cannot run |
