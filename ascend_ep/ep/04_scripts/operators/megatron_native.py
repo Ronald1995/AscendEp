@@ -325,7 +325,15 @@ def expert_model_parallel_rank():
     """
     parallel = _optional(PARALLEL_STATE_MODULE)
     getter = getattr(parallel, "get_expert_model_parallel_rank", None) if parallel else None
-    return getter() if getter is not None else None
+    if getter is None:
+        return None
+    try:
+        return getter()
+    except AssertionError:
+        # Megatron's model-parallel state exists but carries no expert group yet.
+        # prepare() runs this check before build_layer() initialises the state, so
+        # "not initialised" must read as "no opinion", not as a crash.
+        return None
 
 
 def default_pg_collection():
@@ -1020,6 +1028,7 @@ class MegatronNativeBackend(AscendEPBackend):
                 f"Megatron's {self.KIND} dispatcher requires contiguous local expert "
                 f"indices; rank {rank} owns {local} but a contiguous block starting at "
                 f"{first} is required (expert_placement must be the default layout)")
+        ensure_model_parallel(world)
         ep_rank = expert_model_parallel_rank()
         if ep_rank is not None and int(ep_rank) != rank:
             raise BenchmarkUnavailable(
