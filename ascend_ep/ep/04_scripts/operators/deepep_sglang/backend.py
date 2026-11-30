@@ -46,7 +46,11 @@ class DeepEPSGLangBackend(AscendEPBackend):
         # The native kernels use the group's communication window as scratch; the
         # runner's barriers and gradient collectives stay on WORLD.
         group = dist.new_group(backend="hccl")
-        buffer = Buffer(group, int(2e9), num_qps_per_rank=1)
+        # The fork's mesh-clos Buffer is an explicit-size MTE runtime: it accepts only the
+        # documented defaults, so num_qps_per_rank stays 24 and the runtime must be told to
+        # release explicitly -- otherwise __init__ raises NotImplementedError
+        # ("Buffer supports only the single-domain MTE resource runtime").
+        buffer = Buffer(group, int(2e9), explicitly_destroy=True)
         self.layer.sgl_group = group
         self.layer.buffer = buffer
 
