@@ -22,8 +22,14 @@ class ExpandedDeepEPBackend(AscendEPBackend):
                 raise BenchmarkUnavailable("environment_unavailable", "set benchmark.deepep_transport to mte or udma")
             return ElasticBuffer, {"transport": transport, "use_1g_huge_pages": False}
         if self.spec.id == "deepep_ascend":
-            from deep_ep import EPBuffer
-            return EPBuffer, {"allow_hybrid_mode": False}
+            # Upstream DeepEP exports EPBuffer; the pinned fork exports Buffer.  Both are the
+            # classic V1 buffer, so fall back to the name the checkout actually provides.
+            try:
+                from deep_ep import EPBuffer
+                return EPBuffer, {"allow_hybrid_mode": False}
+            except ImportError:
+                from deep_ep import Buffer
+                return Buffer, {}
         from deep_ep import ElasticBuffer
         return ElasticBuffer, {"use_1g_huge_pages": False}
 

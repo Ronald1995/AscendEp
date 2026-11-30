@@ -129,6 +129,24 @@ def wait_for(path, timeout):
     raise TimeoutError(f"timed out waiting for coordinator artifact {path}")
 
 
+def _deep_ep_endpoint(backend_id, env):
+    """Give a DeepEP task the rendezvous endpoint its runtime requires.
+
+    deep_ep/_runtime.py raises `Set DEEPEP_SHMEM_ENDPOINT=tcp://<IPv4>:<unused-port>` before
+    any buffer is created, and every rank of one job has to pass the same value.  The env
+    dict is built once per task and inherited by every worker, so one allocation is enough.
+    """
+    if "DEEPEP_SHMEM_ENDPOINT" in env:
+        return env
+    if not backend_id.startswith(("deepep", "dispatch_ffn_combine_sglang", "fused_deep_moe_sglang")):
+        return env
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    env["DEEPEP_SHMEM_ENDPOINT"] = f"tcp://127.0.0.1:{port}"
+    return env
+
+
 def environment_for(task):
     launch = task["config"].get("launch", {})
     override = launch.get("operators", {}).get(task["backend_id"], {})
@@ -137,6 +155,7 @@ def environment_for(task):
     if os.name == "nt":
         env.setdefault("USE_LIBUV", "0")
     env.setdefault("OMP_NUM_THREADS", "1")
+    _deep_ep_endpoint(task["backend_id"], env)
     explicit = override.get("python") or launch.get("python")
     resolved = operator_environments.resolve(task["backend_id"])
     if not explicit and resolved["status"] == "missing" and task["config"].get("device") == "npu":

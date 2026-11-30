@@ -27,6 +27,8 @@ workload:
   seed: 42
 
 benchmark:
+  # DeepEP direct backend: mte (single-domain resource runtime) or udma.
+  deepep_transport: mte
   warmup: 20
   iterations: 50
   # The complete matrix runs every level; a suite may narrow this.
