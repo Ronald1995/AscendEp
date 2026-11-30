@@ -2079,9 +2079,9 @@ dependencies:
     the tree with `python scripts/vendor_ascendep.py --check --list`.
 - category: C
   kind: python_import
-  version: baf94af
+  version: core_v0.12.1
   source_url: https://gitcode.com/Ronald1995/Megatron-LM
-  commit: baf94af3c667248865f23df73b9fb8e2395e6fd0
+  commit: a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
   release_tag_pattern: '^core_v\d+\.\d+\.\d+$'
   license: Apache-2.0 (NVIDIA Megatron-LM); verify in the checkout
   optional: false
@@ -2113,7 +2113,7 @@ dependencies:
   - megatron
   pin:
     kind: commit
-    value: baf94af3c667248865f23df73b9fb8e2395e6fd0
+    value: a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
     verify: git rev-parse HEAD
   conflicts: []
   install_spec:
@@ -2124,7 +2124,7 @@ dependencies:
       submodules: false
       pin:
         kind: commit
-        value: baf94af3c667248865f23df73b9fb8e2395e6fd0
+        value: a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
     steps:
     - run: pip install --no-build-isolation -e .
     verify:
@@ -2136,13 +2136,13 @@ dependencies:
   - operator:hierarchical_alltoallv_mindspeed
   install:
   - git clone https://gitcode.com/Ronald1995/Megatron-LM <source-cache>/Megatron-LM
-  - git -C <source-cache>/Megatron-LM checkout baf94af3c667248865f23df73b9fb8e2395e6fd0
+  - git -C <source-cache>/Megatron-LM checkout a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
   - pip install --no-build-isolation -e .
 - category: C
   kind: python_import
   version: core_r0.8.0
   source_url: https://gitcode.com/Ascend/MindSpeed
-  commit: 3f2fb3701ea26507b739ee4c8ae5f04aea7fa556
+  commit: 81570f17ee091e783fa68428c04fa536da122dc1
   release_tag_pattern: '^v?\d+\.\d+\.\d+_core_r\d+\.\d+\.\d+$'
   license: Apache-2.0 (Ascend MindSpeed); verify in the checkout
   optional: false
@@ -2177,7 +2177,7 @@ dependencies:
   - mindspeed
   pin:
     kind: commit
-    value: 3f2fb3701ea26507b739ee4c8ae5f04aea7fa556
+    value: 81570f17ee091e783fa68428c04fa536da122dc1
     verify: git rev-parse HEAD
   conflicts: []
   install_spec:
@@ -2188,7 +2188,7 @@ dependencies:
       submodules: false
       pin:
         kind: commit
-        value: 3f2fb3701ea26507b739ee4c8ae5f04aea7fa556
+        value: 81570f17ee091e783fa68428c04fa536da122dc1
     steps:
     - run: pip install --no-build-isolation -e .
     verify:
@@ -2198,7 +2198,7 @@ dependencies:
   - operator:hierarchical_alltoallv_mindspeed
   install:
   - git clone https://gitcode.com/Ascend/MindSpeed <source-cache>/MindSpeed
-  - git -C <source-cache>/MindSpeed checkout 3f2fb3701ea26507b739ee4c8ae5f04aea7fa556
+  - git -C <source-cache>/MindSpeed checkout 81570f17ee091e783fa68428c04fa536da122dc1
   - pip install --no-build-isolation -e .
 - category: C
   kind: native_build

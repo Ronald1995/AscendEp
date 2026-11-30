@@ -152,7 +152,7 @@ sources:
     dependencies:
     - megatron
     upstream: https://gitcode.com/Ronald1995/Megatron-LM
-    commit: baf94af3c667248865f23df73b9fb8e2395e6fd0
+    commit: a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
     directory: Megatron-LM
     python_modules:
     - megatron
@@ -175,7 +175,7 @@ sources:
     dependencies:
     - mindspeed
     upstream: https://gitcode.com/Ascend/MindSpeed
-    commit: 3f2fb3701ea26507b739ee4c8ae5f04aea7fa556
+    commit: 81570f17ee091e783fa68428c04fa536da122dc1
     directory: MindSpeed
     python_modules:
     - mindspeed
