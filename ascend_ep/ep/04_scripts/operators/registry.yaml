@@ -483,6 +483,9 @@
       "source": "https://github.com/Ascend/op-plugin",
       "commit": "c83e36b808c4e053c9245f95c7bc45cfaae0000d",
       "api": "npu_moe_distribute_combine_add_rms_norm",
+      # The fused combine reuses the dispatch demo's Exchange/Dispatch primitives; the
+      # vendored tree has no ep.mc2_combine_add_rmsnorm_cann.demo of its own.
+      "upstream": "mc2_dispatch_cann",
       "capabilities": [
         "dispatch",
         "combine_add_rmsnorm"
