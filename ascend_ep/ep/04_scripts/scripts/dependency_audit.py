@@ -9,7 +9,7 @@ requirement files, the installers and the documentation.  Each of them has drift
 least once in this repository:
 
 * one ``megatron`` pin served two families that need different Megatron Core releases
-  (0.20.0 for the pure-Megatron operators, 0.8.0 for MindSpeed core_r0.8.0), so a run
+  (0.20.0 for the pure-Megatron operators, 0.12.1 for MindSpeed v26.1.0_core_r0.12.1), so a run
   imported whichever revision was installed last;
 * ``dependencies/README.md`` and ``dependencies/platform_support.yaml`` still quoted the
   ``mega-moe`` commit the manifest had already replaced;
@@ -107,6 +107,11 @@ PIP_PIN = re.compile(r"\b([A-Za-z0-9][A-Za-z0-9._-]*)==([0-9][0-9A-Za-z.+!_-]*)"
 MEGATRON_VERSION = re.compile(
     r"(core_v\d+\.\d+\.\d+)|(core_r\d+\.\d+\.\d+)|Megatron(?:\s+Core)?[\s*_`]*(\d+\.\d+\.\d+)")
 PLAIN_VERSION = re.compile(r"\b(\d+\.\d+\.\d+)\b")
+#: A MindSpeed release tag/branch contains a ``core_rX.Y.Z`` substring but names the
+#: MindSpeed pin.  Stripped before Megatron-claim matching so "MindSpeed
+#: v26.1.0_core_r0.12.1 pairs with Megatron Core 0.12.1" is one claim, not a conflict.
+MINDSPEED_RELEASE = re.compile(r"v?\d+\.\d+\.\d+_core_r\d+\.\d+\.\d+")
+MINDSPEED_BRANCH = re.compile(r"MindSpeed\s*(?:[：:]\s*)?(?:\*\*)?core_r\d+\.\d+\.\d+")
 #: A line that names a revision in order to say it is *not* the pin.
 NOT_PIN_MARKERS = (
     "not the pin", "not this pin", "no longer", "gone upstream", "is history",
@@ -618,18 +623,27 @@ def _megatron_families(context):
 
 
 def _megatron_claims(line):
-    """The Megatron revision claims on one line, normalised to its declared form."""
+    """The Megatron revision claims on one line, normalised to its declared form.
+
+    A MindSpeed release tag or branch (``v26.1.0_core_r0.12.1``, ``core_r0.12.1``)
+    contains the substring ``core_rX.Y.Z`` but names the MindSpeed pin, not a Megatron
+    Core revision.  Those are removed before matching, so a correct sentence such as
+    "MindSpeed v26.1.0_core_r0.12.1 is built against Megatron Core 0.12.1" yields one
+    Megatron claim (0.12.1), not a spurious one (0.12.1 / 0.12.1 from the tag).
+    """
+    text = MINDSPEED_RELEASE.sub("", line)
+    text = MINDSPEED_BRANCH.sub("", text)
     claims = []
-    for match in MEGATRON_VERSION.finditer(line):
+    for match in MEGATRON_VERSION.finditer(text):
         if match.group(1):
             claims.append(match.group(1))
         elif match.group(2):
             claims.append(match.group(2))
         else:
             claims.append(match.group(3))
-    if "megatron" in line.casefold():
-        # "Megatron：Core 0.8.0" and "Megatron Core **0.8.0**" are claims too.
-        claims.extend(PLAIN_VERSION.findall(line))
+    if "megatron" in text.casefold():
+        # "Megatron：Core 0.12.1" and "Megatron Core **0.12.1**" are claims too.
+        claims.extend(PLAIN_VERSION.findall(text))
     return sorted(set(claims))
 
 
@@ -944,27 +958,30 @@ def render_console(result):
 FIX_LOG = (
     {"before": "megatron = baf94af3 (Megatron Core 0.8.0, environment base)",
      "after": "megatron = core_v0.20.0 / 685fb8bd (Megatron Core 0.20.0, environment megatron_core)",
-     "reason": "the single pin served two incompatible families: the pure-Megatron operators "
-               "must run Megatron Core 0.20.0, and MindSpeed core_r0.8.0 needs 0.8.0",
+     "reason": "one pin served two families: the pure-Megatron operators must run Megatron "
+               "Core 0.20.0, while the MindSpeed operators need the Megatron revision their "
+               "Adapters are built against.  The pure pin keeps 0.20.0; the MindSpeed revision "
+               "gets its own id below.",
      "verification": "megatron/core/package_info.py at 685fb8bd declares VERSION (0, 20, 0); "
                      "`git ls-remote --tags` resolves refs/tags/core_v0.20.0 to it",
      "operators": ["allgather_megatron", "alltoall_megatron"], "commit": "685fb8bd"},
     {"before": "(no such dependency; megatron 0.8.0 was shared with the pure-Megatron operators)",
-     "after": "megatron-mindspeed = core_r0.8.0 / baf94af3 (Megatron Core 0.8.0, environment mindspeed)",
-     "reason": "MindSpeed core_r0.8.0 (3f2fb370) is built against Megatron Core 0.8.0; the "
-               "revision needs its own id so it can be required, verified and reported separately",
-     "verification": "megatron/core/package_info.py at baf94af3 declares VERSION (0, 8, 0); "
-                     "refs/tags/core_v0.8.0 is an annotated tag (object 6f62ffe6) that "
-                     "dereferences to baf94af3",
+     "after": "megatron-mindspeed = core_v0.12.1 / a845aa7e (Megatron Core 0.12.1, environment mindspeed)",
+     "reason": "MindSpeed v26.1.0_core_r0.12.1 is built against Megatron Core 0.12.1, and the "
+               "vendor adapters pass `moe_permute_fusion=False`, a field 0.8.0 does not define; "
+               "the revision needs its own id so it can be required and verified separately",
+     "verification": "megatron/core/package_info.py at a845aa7e declares VERSION (0, 12, 1); "
+                     "refs/tags/core_v0.12.1 resolves to a845aa7e",
      "operators": ["allgather_overlap_mindspeed", "hierarchical_alltoallv_mindspeed"],
-     "commit": "baf94af3"},
-    {"before": "mindspeed = 3f2fb370 (environment base)",
-     "after": "mindspeed = 3f2fb370 (environment mindspeed)",
-     "reason": "the same module-name collision as Megatron: MindSpeed ships next to its own "
-               "Megatron revision, and `base` must not carry a `megatron` module at all",
-     "verification": "no version change; the pin, source and install steps are unchanged",
+     "commit": "a845aa7e"},
+    {"before": "mindspeed = 3f2fb370 (commit on the core_r0.8.0 branch, environment base)",
+     "after": "mindspeed = 81570f17 (release tag v26.1.0_core_r0.12.1, environment mindspeed)",
+     "reason": "the MindSpeed family moved to its release pair: the tag is a verifiable release, "
+               "the branch commit was a moving master.  The environment split is unchanged.",
+     "verification": "`git ls-remote --tags https://gitcode.com/Ascend/MindSpeed` resolves "
+                     "v26.1.0_core_r0.12.1 to 81570f17ee091e783fa68428c04fa536da122dc1",
      "operators": ["allgather_overlap_mindspeed", "hierarchical_alltoallv_mindspeed"],
-     "commit": "3f2fb370"},
+     "commit": "81570f17"},
     {"before": "map.yaml: *_megatron and *_mindspeed -> operator_<id> venv, closure base",
      "after": "map.yaml: *_megatron -> megatron_core (2 operators); *_mindspeed -> mindspeed (2)",
      "reason": "the closure must install the family's Megatron revision, and the two families "
@@ -999,7 +1016,7 @@ CANNOT_VERIFY = (
     ("isolated venv installations", "no `megatron_core` / `mindspeed` venv was created "
                                     "(`python scripts/env_manager.py --create` refuses without "
                                     "a usable NPU stack), so `pip install -e .` of the pinned "
-                                    "Megatron 0.20.0 / 0.8.0 checkouts and of MindSpeed was "
+                                    "Megatron 0.20.0 / 0.12.1 checkouts and of MindSpeed was "
                                     "not run. The pins are verified against `git ls-remote` "
                                     "and the checkout's own `package_info.py`, not by import."),
     ("Megatron API compatibility", "the 0.20.0 adapters were not compiled or run against "
@@ -1059,9 +1076,9 @@ def build_report(result, context):
             {"environment": "mindspeed", "operators": ["allgather_overlap_mindspeed",
                                                        "hierarchical_alltoallv_mindspeed"],
              "members": ["mindspeed", "megatron-mindspeed"],
-             "checkout": "MindSpeed, Megatron-LM-r0.8.0",
-             "pin": "mindspeed 3f2fb3701ea26507b739ee4c8ae5f04aea7fa556 + Megatron "
-                    "core_v0.8.0 = baf94af3c667248865f23df73b9fb8e2395e6fd0"},
+             "checkout": "MindSpeed, Megatron-LM-r0.12.1",
+             "pin": "mindspeed 81570f17ee091e783fa68428c04fa536da122dc1 + Megatron "
+                    "core_v0.12.1 = a845aa7e12b3a117e24c2352b9e3e60bad2e3a17"},
         ],
     }
 
@@ -1112,7 +1129,7 @@ def _conflict_rows(result, context):
         {"conflict": "manifest vs generated catalogue",
          "before": "sources.yaml carried the single Megatron-LM checkout at 0.8.0",
          "after": "two sources: megatron-lm (685fb8bd, Megatron-LM-0.20.0) and "
-                  "megatron-lm-mindspeed (baf94af3, Megatron-LM-r0.8.0)",
+                  "megatron-lm-mindspeed (a845aa7e, Megatron-LM-r0.12.1)",
          "status": by_check["c. generated source catalogue"]["status"]},
         {"conflict": "environment vs manifest",
          "before": "megatron and mindspeed both lived in `base`; map.yaml gave the four "
@@ -1132,16 +1149,17 @@ def _conflict_rows(result, context):
                   "the benchmark image is not this box)",
          "status": by_check["h. installed vs declared (runtime)"]["status"]},
         {"conflict": "upstream API incompatibility",
-         "before": "one Megatron pin had to satisfy a 2024 MindSpeed adapter and a Megatron-Core "
-                   "0.20.0 adapter: `megatron` imported whichever revision was installed last, "
-                   "so an API change in either direction was invisible. The two revisions are "
-                   "not interchangeable: `megatron/core/transformer/moe/` is 8 modules at "
-                   "0.8.0 and 20 at 0.20.0 (0.20.0 adds moe_layer_config, router_diagnostics, "
-                   "fused_a2a, shared_experts, paged_stash, token_dispatcher_inference; it "
-                   "drops grouped_gemm_util), and 0.20.0's pyproject.toml declares "
-                   "requires-python >=3.12 while 0.8.0 declares none",
+         "before": "one Megatron pin had to satisfy the MindSpeed adapter and the pure-Megatron "
+                   "adapter: `megatron` imported whichever revision was installed last, so an API "
+                   "change in either direction was invisible.  The revisions are not "
+                   "interchangeable: the vendor adapters pass `moe_permute_fusion=False` to "
+                   "TransformerConfig, which Megatron Core 0.12.1 defines "
+                   "(transformer_config.py:449) and the older 0.8.0 pairing did not, while the "
+                   "pure-Megatron adapter drives the 0.20 six-step dispatch/combine pipeline "
+                   "(`dispatch_preprocess`/`token_dispatch`/`dispatch_postprocess`) that 0.12.1 "
+                   "does not have, and 0.20.0's pyproject.toml declares requires-python >=3.12",
          "after": "the families are two dependencies, two environments and two checkouts; an "
-                  "API mismatch is now confined to one family and visible in its pin. NOT "
+                  "API mismatch is now confined to one family and visible in its pin.  NOT "
                   "executed here (no NPU) -- see the cannot-verify list",
          "status": "NOT VERIFIED"},
         {"conflict": "cross-operator (Megatron vs MindSpeed split)",
@@ -1149,7 +1167,7 @@ def _conflict_rows(result, context):
                    "MindSpeed operators did",
          "after": "allgather_megatron / alltoall_megatron -> Megatron Core 0.20.0 "
                   "(megatron_core); allgather_overlap_mindspeed / "
-                  "hierarchical_alltoallv_mindspeed -> Megatron Core 0.8.0 (mindspeed)",
+                  "hierarchical_alltoallv_mindspeed -> Megatron Core 0.12.1 (mindspeed)",
          "status": by_check["a. required_by <-> operator registry"]["status"]},
     ]
 

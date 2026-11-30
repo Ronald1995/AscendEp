@@ -80,9 +80,9 @@ Pinned revisions a reader is most likely to mis-remember:
 | Dependency | Pin | Not the pin |
 |---|---|---|
 | `mega-moe` | commit `ce559af3f65adeb1ed268f7bfbc7e26d99f8821b` | the old `41d4793…` (upstream no longer has the object) and the intermediate `08873a6…` |
-| `megatron` | Megatron Core 0.20.0: release tag `core_v0.20.0` = commit `685fb8bd970185e9ac3283fe32a5d6667bf4b268`, environment `megatron_core`, directory `Megatron-LM-0.20.0` | `baf94af3…` (that is `megatron-mindspeed`, Megatron Core 0.8.0) and the newer `core_v0.20.1` tag (an upgrade, not this pin) |
-| `megatron-mindspeed` | Megatron Core 0.8.0: release tag `core_v0.8.0` = commit `baf94af3c667248865f23df73b9fb8e2395e6fd0`, environment `mindspeed`, directory `Megatron-LM-r0.8.0` | `685fb8bd…` (that is the pure-Megatron pin). `core_v0.8.0` is an *annotated* tag, so the installer compares `refs/tags/core_v0.8.0^{commit}`, never the tag object |
-| `mindspeed` | commit `3f2fb3701ea26507b739ee4c8ae5f04aea7fa556` (`pin.kind: commit`, environment `mindspeed`) | the branches `master` and `core_r0.8.0` are *candidates* that move; they are recorded as alternatives, never as the pin |
+| `megatron` | Megatron Core 0.20.0: release tag `core_v0.20.0` = commit `685fb8bd970185e9ac3283fe32a5d6667bf4b268`, environment `megatron_core`, directory `Megatron-LM-0.20.0` | `baf94af3…` (that is `megatron-mindspeed`, Megatron Core 0.12.1) and the newer `core_v0.20.1` tag (an upgrade, not this pin) |
+| `megatron-mindspeed` | Megatron Core 0.12.1: release tag `core_v0.12.1` = commit `a845aa7e12b3a117e24c2352b9e3e60bad2e3a17`, environment `mindspeed`, directory `Megatron-LM-r0.12.1` | `685fb8bd…` (that is the pure-Megatron pin). `core_v0.12.1` is an *annotated* tag, so the installer compares `refs/tags/core_v0.12.1^{commit}`, never the tag object |
+| `mindspeed` | release tag `v26.1.0_core_r0.12.1` = commit `81570f17ee091e783fa68428c04fa536da122dc1` (`pin.kind: release_tag`, environment `mindspeed`) | the moving `master` branch and the older branch pin are *candidates*; they are recorded as alternatives, never as the pin |
 | `shmem` | release tag `v1.8.0` = commit `ed07fa687d1ca30e636b5a86e1e6ceba82d88535` | CANN release names such as `8.2.RC1` / `8.3.RC1` are not SHMEM tags |
 | MoonEP | `dev_npu` = `b4127ba…` in `MoonEP_dev_npu` (env `moonep_npu`); `dev_server_dedup` = `d8495c4…` in `MoonEP_dev_server_dedup` (env `moonep_dedup`) | one shared `MoonEP` directory: two commits in one mutable directory is exactly the collision the two directories remove |
 | DeepEP | `deep-ep` = `83252a5…` (lueelu fork, env `deep_ep_lueelu`), also the source of `deep_ep_experimental` | a single pinned source: one `deep_ep` module, one interpreter |
@@ -91,7 +91,7 @@ Two Megatron revisions exist because the module name `megatron` (and the distrib
 `megatron-core`) is the same at both commits: `megatron` serves
 `allgather_megatron`/`alltoall_megatron` from environment `megatron_core`, and
 `megatron-mindspeed` serves the MindSpeed operators from environment `mindspeed`, because
-MindSpeed core_r0.8.0 is built against Megatron Core 0.8.0. `base` installs neither, so an
+MindSpeed core_r0.12.1 is built against Megatron Core 0.12.1. `base` installs neither, so an
 operator interpreter can only ever import its own family's revision.
 
 `mega_moe` imports `_moe_testkit` as a top-level module, so the MegaMoE launcher must put
@@ -289,7 +289,7 @@ Dependency families that install the **same module name** cannot share an interp
 | `moonep_npu` | `moonep` + `npu_patch` from MoonEP `dev_npu` @b4127ba | `MoonEP_dev_npu` | `moonep_dedup` |
 | `moonep_dedup` | `moonep` + `npu_patch` from MoonEP `dev_server_dedup` @d8495c4 | `MoonEP_dev_server_dedup` | `moonep_npu` |
 | `megatron_core` | `megatron` = Megatron Core 0.20.0 (tag `core_v0.20.0` @685fb8bd) | `Megatron-LM-0.20.0` | `mindspeed` |
-| `mindspeed` | `mindspeed` @3f2fb370 + `megatron-mindspeed` = Megatron Core 0.8.0 (tag `core_v0.8.0` @baf94af3) | `MindSpeed`, `Megatron-LM-r0.8.0` | `megatron_core` |
+| `mindspeed` | `mindspeed` @81570f17 + `megatron-mindspeed` = Megatron Core 0.12.1 (tag `core_v0.12.1` @a845aa7e) | `MindSpeed`, `Megatron-LM-r0.12.1` | `megatron_core` |
 
 The two MoonEP branches are two *commits of the same repository*, so they are two
 directories as well as two environments: with one shared `MoonEP` directory `pip install

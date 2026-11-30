@@ -268,14 +268,14 @@ families install the same module name:
 | `moonep_npu` | `moonep`, `moonep_dynamic_planner` | `moonep` + `npu_patch` @b4127ba |
 | `moonep_dedup` | `moonep_server_dedup` | `moonep` + `npu_patch` @d8495c4 |
 | `megatron_core` | `allgather_megatron`, `alltoall_megatron` | `megatron` = Megatron Core 0.20.0 (`core_v0.20.0` @685fb8bd) |
-| `mindspeed` | `allgather_overlap_mindspeed`, `hierarchical_alltoallv_mindspeed` | `mindspeed` @3f2fb370 + `megatron-mindspeed` = Megatron Core 0.8.0 (`core_v0.8.0` @baf94af3) |
+| `mindspeed` | `allgather_overlap_mindspeed`, `hierarchical_alltoallv_mindspeed` | `mindspeed` @81570f17 (`v26.1.0_core_r0.12.1`) + `megatron-mindspeed` = Megatron Core 0.12.1 (`core_v0.12.1` @a845aa7e) |
 
 * every other operator materialises `operator_default`: its own venv, created with
   `--system-site-packages`, so the container's torch / torch_npu / CANN stack is visible
   without being reinstalled. `closure` keeps isolation cheap: an operator whose closure is
   `base` installs nothing on top of the inherited stack;
 * **a full benchmark groups operators by environment and runs each group in that group's
-  interpreter.** Never assume one shared Python environment: `megatron` at 0.8.0 and at
+  interpreter.** Never assume one shared Python environment: `megatron` at 0.12.1 and at
   0.20.0 cannot both be importable, and a run that installs one over the other silently
   measures a different revision. `scripts/dependency_report.py` prints the grouping;
 * the declared environment has to agree with the manifest's `environment` for every

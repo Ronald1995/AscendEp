@@ -641,7 +641,7 @@
     "hierarchical_alltoallv_mindspeed": {
       "status": "integrated",
       "source": "https://gitcode.com/Ascend/MindSpeed",
-      "commit": "3f2fb3701ea26507b739ee4c8ae5f04aea7fa556",
+      "commit": "81570f17ee091e783fa68428c04fa536da122dc1",
       "api": "MoELayerOverlapAll2All with TP-extend-EP hierarchical dispatcher",
       "capabilities": [
         "moe_forward",
@@ -651,8 +651,8 @@
         "router_layer"
       ],
       "dependencies": [
-        "MindSpeed core_r0.8.0",
-        "Megatron-LM baf94af3c667248865f23df73b9fb8e2395e6fd0",
+        "MindSpeed core_r0.12.1",
+        "Megatron-LM a845aa7e12b3a117e24c2352b9e3e60bad2e3a17",
         "torch_npu"
       ],
       "constraints": {
@@ -673,7 +673,7 @@
           "implementation": "native",
           "api": "MoELayerOverlapAll2All with TP-extend-EP hierarchical dispatcher",
           "source_repository": "https://gitcode.com/Ascend/MindSpeed",
-          "source_commit": "3f2fb3701ea26507b739ee4c8ae5f04aea7fa556"
+          "source_commit": "81570f17ee091e783fa68428c04fa536da122dc1"
         },
         "compute": {
           "implementation": "native_experts",

@@ -209,7 +209,7 @@ Families that install the **same** Python module name cannot share an interprete
 | `moonep_npu` | `moonep`, `npu_patch` (MoonEP `dev_npu` @b4127ba) | `moonep_dedup` |
 | `moonep_dedup` | `moonep`, `npu_patch` (MoonEP `dev_server_dedup` @d8495c4) | `moonep_npu` |
 | `megatron_core` | `megatron` = Megatron Core 0.20.0 (`core_v0.20.0` @685fb8bd) for `allgather_megatron`/`alltoall_megatron` | `mindspeed` |
-| `mindspeed` | `mindspeed` @3f2fb370 + `megatron-mindspeed` = Megatron Core 0.8.0 (`core_v0.8.0` @baf94af3) for the MindSpeed operators | `megatron_core` |
+| `mindspeed` | `mindspeed` @81570f17 + `megatron-mindspeed` = Megatron Core 0.12.1 (`core_v0.12.1` @a845aa7e) for the MindSpeed operators | `megatron_core` |
 
 `dependencies/environments/map.yaml` assigns every operator to an environment and
 `common/registry.py` exposes it as `Operator.environment`. To run one operator family in its

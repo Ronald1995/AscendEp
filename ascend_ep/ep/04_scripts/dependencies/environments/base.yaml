@@ -21,6 +21,6 @@ notes: >-
   environment (see deep_ep_lueelu, moonep_npu, moonep_dedup, megatron_core, mindspeed)
   instead of being installed over the other.  Megatron and MindSpeed are therefore not
   here: `megatron` (Megatron Core 0.20.0) lives in `megatron_core`, and `mindspeed` with
-  `megatron-mindspeed` (Megatron Core 0.8.0) lives in `mindspeed`, because both install
+  `megatron-mindspeed` (Megatron Core 0.12.1) lives in `mindspeed`, because both install
   the module name `megatron`.  `base` carries no `megatron` module at all, so
   `import megatron` in an operator interpreter can only be the family's own pin.

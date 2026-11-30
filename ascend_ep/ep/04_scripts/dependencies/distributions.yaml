@@ -33,7 +33,7 @@ distributions:
     pypi_same_name: megatron-core
     substitutable: false
     reason: >-
-      Megatron Core 0.8.0 for MindSpeed core_r0.8.0: the same module and distribution
+      Megatron Core 0.12.1 for MindSpeed core_r0.12.1: the same module and distribution
       name as `megatron` at a different commit.  A PyPI `megatron-core` wheel is
       neither revision, and the two revisions cannot share an interpreter.
   mindspeed:

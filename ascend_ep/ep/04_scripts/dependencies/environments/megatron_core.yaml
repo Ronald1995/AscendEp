@@ -13,7 +13,7 @@ requirements:
   - python/base.txt
   - python/npu.txt
 inherits: base
-# MindSpeed core_r0.8.0 needs Megatron Core 0.8.0, i.e. `megatron-mindspeed` in `mindspeed`.
+# MindSpeed core_r0.12.1 needs Megatron Core 0.12.1, i.e. `megatron-mindspeed` in `mindspeed`.
 conflicts_with:
   - mindspeed
 members:
@@ -25,5 +25,5 @@ notes: >-
   is not this pin, and moving to it is an upgrade decision (build + run + benchmark
   evidence), never a documentation fix. The checkout lives in
   `<source-cache>/Megatron-LM-0.20.0`, a different directory from the MindSpeed pairing
-  (`Megatron-LM-r0.8.0`) for the same reason the environments are separate: an editable
+  (`Megatron-LM-r0.12.1`) for the same reason the environments are separate: an editable
   install follows the directory, not the pin.

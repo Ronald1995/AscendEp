@@ -6,7 +6,7 @@
 - **布局和范围** · 参考适配配置为 BF16、EP2/EP8、24 个专家、Top-6、各 rank 等长。输入含 `[T,H]`、`[T,K]` 和本地专家权重，专家前向输出为 `[T,H]`。
 - **层次与能力** · L3。`moe_forward`、`moe_backward`、`router_weight_grad`、`expert_weight_grad`。 [注册表](../registry.yaml)
 - **计时和统计** · 必需布局转换和通信计入相应用例。有效专家前向 FLOPs 为 `6 × routes × H × I`，完整反向为其两倍。通信模型按实际 trace 统计。 [方法与计时边界](../../../03_benchmark/ep_benchmark_methodology.md)
-- **依赖** · Megatron Core **0.20.0**：release tag `core_v0.20.0` = commit `685fb8bd970185e9ac3283fe32a5d6667bf4b268`，来源 `https://gitcode.com/Ronald1995/Megatron-LM`，安装在环境 `megatron_core`（`dependencies/environments/megatron_core.yaml`，`<source-cache>/Megatron-LM-0.20.0`）。MindSpeed 算子（`*_mindspeed`）用的是**另一套** Megatron：Core 0.8.0（`baf94af3c667248865f23df73b9fb8e2395e6fd0`）、环境 `mindspeed`；两者共用模块名 `megatron`，因此不共用解释器。版本只以 `dependencies/manifest.yaml` 为准。
+- **依赖** · Megatron Core **0.20.0**：release tag `core_v0.20.0` = commit `685fb8bd970185e9ac3283fe32a5d6667bf4b268`，来源 `https://gitcode.com/Ronald1995/Megatron-LM`，安装在环境 `megatron_core`（`dependencies/environments/megatron_core.yaml`，`<source-cache>/Megatron-LM-0.20.0`）。MindSpeed 算子（`*_mindspeed`）用的是**另一套** Megatron：Core 0.12.1（`a845aa7e12b3a117e24c2352b9e3e60bad2e3a17`）、环境 `mindspeed`；两者共用模块名 `megatron`，因此不共用解释器。版本只以 `dependencies/manifest.yaml` 为准。
 - **归档** · [测试矩阵](../README.md) · [EP8 历史报告](../../../05_results/ep_benchmark_ep8.md) · [结果索引](../../../05_results/raw/README.md)
 
 ```sh

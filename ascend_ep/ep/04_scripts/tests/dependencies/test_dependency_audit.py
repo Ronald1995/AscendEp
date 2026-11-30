@@ -30,8 +30,8 @@ from scripts import dependency_audit as audit            # noqa: E402
 from scripts import source_catalog                       # noqa: E402
 
 MEGATRON_COMMIT = "685fb8bd970185e9ac3283fe32a5d6667bf4b268"
-MEGATRON_MINDSPEED_COMMIT = "baf94af3c667248865f23df73b9fb8e2395e6fd0"
-MINDSPEED_COMMIT = "3f2fb3701ea26507b739ee4c8ae5f04aea7fa556"
+MEGATRON_MINDSPEED_COMMIT = "a845aa7e12b3a117e24c2352b9e3e60bad2e3a17"
+MINDSPEED_COMMIT = "81570f17ee091e783fa68428c04fa536da122dc1"
 PURE_OPERATORS = ("allgather_megatron", "alltoall_megatron")
 MINDSPEED_OPERATORS = ("allgather_overlap_mindspeed", "hierarchical_alltoallv_mindspeed")
 
@@ -87,11 +87,11 @@ def test_the_manifest_declares_the_two_megatron_revisions(context):
     assert sorted(megatron["required_by"]) == sorted(f"operator:{name}" for name in PURE_OPERATORS)
 
     mindspeed_megatron = dependency(context, "megatron-mindspeed")
-    assert mindspeed_megatron["version"] == "core_r0.8.0"
-    assert mindspeed_megatron["release_tag"] == "core_v0.8.0"
+    assert mindspeed_megatron["version"] == "0.12.1"
+    assert mindspeed_megatron["release_tag"] == "core_v0.12.1"
     assert mindspeed_megatron["commit"] == MEGATRON_MINDSPEED_COMMIT
     assert mindspeed_megatron["environment"] == "mindspeed"
-    assert mindspeed_megatron["install_spec"]["source"]["directory"] == "Megatron-LM-r0.8.0"
+    assert mindspeed_megatron["install_spec"]["source"]["directory"] == "Megatron-LM-r0.12.1"
     assert sorted(mindspeed_megatron["required_by"]) == \
         sorted(f"operator:{name}" for name in MINDSPEED_OPERATORS)
 
@@ -145,7 +145,7 @@ def test_the_generated_catalogue_lists_both_checkouts(context):
         (MEGATRON_COMMIT, "core_v0.20.0", "Megatron-LM-0.20.0", "megatron_core")
     assert (mindspeed["commit"], mindspeed["tag"], mindspeed["directory"],
             mindspeed["environment"]) == \
-        (MEGATRON_MINDSPEED_COMMIT, "core_v0.8.0", "Megatron-LM-r0.8.0", "mindspeed")
+        (MEGATRON_MINDSPEED_COMMIT, "core_v0.12.1", "Megatron-LM-r0.12.1", "mindspeed")
     assert pure["operators"] == list(PURE_OPERATORS)
     assert mindspeed["operators"] == sorted(MINDSPEED_OPERATORS)
     assert source_catalog.check(context.manifest,
@@ -160,10 +160,10 @@ def test_the_operator_readmes_state_the_real_pins(context):
                                MEGATRON_MINDSPEED_COMMIT),
         "alltoall_megatron": (MEGATRON_COMMIT, "megatron_core", "Megatron Core 0.20.0",
                               MEGATRON_MINDSPEED_COMMIT),
-        "allgather_overlap_mindspeed": (MINDSPEED_COMMIT, "mindspeed", "Megatron Core 0.8.0",
+        "allgather_overlap_mindspeed": (MINDSPEED_COMMIT, "mindspeed", "Megatron Core 0.12.1",
                                         MEGATRON_MINDSPEED_COMMIT),
         "hierarchical_alltoallv_mindspeed": (MINDSPEED_COMMIT, "mindspeed",
-                                             "Megatron Core 0.8.0", MEGATRON_MINDSPEED_COMMIT),
+                                             "Megatron Core 0.12.1", MEGATRON_MINDSPEED_COMMIT),
     }
     for operator_id, needles in expectations.items():
         text = (SCRIPTS / "operators" / operator_id / "README.md").read_text(encoding="utf-8")
@@ -411,10 +411,10 @@ def _megatron_context(tmp_path, readme_text, operator="allgather_megatron"):
          "version": "0.20.0", "release_tag": "core_v0.20.0",
          "commit": MEGATRON_COMMIT, "required_by": [f"operator:{operator}"]},
         {"id": "megatron-mindspeed", "environment": "mindspeed", "modules": ["megatron"],
-         "version": "core_r0.8.0", "release_tag": "core_v0.8.0",
+         "version": "core_r0.12.1", "release_tag": "core_v0.12.1",
          "commit": MEGATRON_MINDSPEED_COMMIT, "required_by": []},
         {"id": "mindspeed", "environment": "mindspeed", "modules": ["mindspeed"],
-         "version": "core_r0.8.0", "commit": MINDSPEED_COMMIT, "required_by": []}]}
+         "version": "core_r0.12.1", "commit": MINDSPEED_COMMIT, "required_by": []}]}
     directory = tmp_path / "operators" / operator
     directory.mkdir(parents=True)
     readme = directory / "README.md"
@@ -442,12 +442,12 @@ def test_a_pre_split_megatron_claim_fails(tmp_path):
 
 
 def test_the_other_family_revision_needs_to_be_attributed(tmp_path):
-    bad = _megatron_context(tmp_path, "Megatron Core 0.8.0 is what this runs\n")
+    bad = _megatron_context(tmp_path, "Megatron Core 0.12.1 is what this runs\n")
     status, _item = status_of([audit.check_megatron_versions(bad)], "f.")
     assert status == audit.FAIL
 
     good = _megatron_context(tmp_path / "qualified",
-                             "Megatron Core 0.8.0 is the `mindspeed` family, not this one\n")
+                             "Megatron Core 0.12.1 is the `mindspeed` family, not this one\n")
     status, _item = status_of([audit.check_megatron_versions(good)], "f.")
     assert status == audit.PASS
 

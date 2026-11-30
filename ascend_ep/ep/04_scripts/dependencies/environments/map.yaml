@@ -24,7 +24,7 @@ operators:
     environment: megatron_core
     closure: megatron_core
   allgather_overlap_mindspeed:
-    # MindSpeed core_r0.8.0 + Megatron Core 0.8.0, not the 0.20.0 pin above.
+    # MindSpeed core_r0.12.1 + Megatron Core 0.12.1, not the 0.20.0 pin above.
     environment: mindspeed
     closure: mindspeed
   alltoall_fsdpturbo:
@@ -80,7 +80,7 @@ operators:
     environment: operator_fused_fsdpturbo
     closure: base
   hierarchical_alltoallv_mindspeed:
-    # MindSpeed core_r0.8.0 + Megatron Core 0.8.0, same closure as allgather_overlap_mindspeed.
+    # MindSpeed core_r0.12.1 + Megatron Core 0.12.1, same closure as allgather_overlap_mindspeed.
     environment: mindspeed
     closure: mindspeed
   mc2_combine_add_rmsnorm_cann:
