@@ -72,7 +72,7 @@ def test_isolated_environment_seeds_its_build_tools():
     bootstrap = ROOT / "dependencies" / "python" / "bootstrap.txt"
     pins = dict(line.split("==") for line in bootstrap.read_text(encoding="utf-8").splitlines()
                 if line.strip() and not line.startswith("#"))
-    assert set(pins) == {"setuptools", "wheel", "packaging"}
+    assert set(pins) == {"setuptools", "wheel", "packaging", "pybind11"}
 
     script = dependency_plan.render_script({
         "profile": "all", "mode": "online", "source_cache": "third_party",

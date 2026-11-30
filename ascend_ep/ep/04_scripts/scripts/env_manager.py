@@ -53,7 +53,8 @@ def bootstrap_state(python):
     """Is setuptools/wheel/packaging importable in that interpreter?"""
     if not python:
         return False
-    result = subprocess.run([str(python), "-c", "import setuptools, wheel, packaging"],
+    result = subprocess.run([str(python), "-c",
+                             "import setuptools, wheel, packaging, pybind11"],
                             capture_output=True, text=True)
     return result.returncode == 0
 
