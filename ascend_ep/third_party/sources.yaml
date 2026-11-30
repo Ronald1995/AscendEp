@@ -19,7 +19,8 @@ sources:
     dependencies:
     - cann-ops-transformer
     upstream: https://gitcode.com/cann/ops-transformer
-    commit: 68a67e130417593f37ea3cece1ebfb4be366b95f
+    commit: 8fbf1ffea0cf0c401407fdf202743a75e0a427b7
+    tag: v9.2.1
     directory: ops-transformer
     python_modules:
     - cann_ops_transformer
