@@ -278,8 +278,33 @@ def resolve_ref(path, ref):
     return None
 
 
-def fetch(catalogue, only=None, shallow=False, cache=None):
-    """Clone the pinned checkouts.  Requires network; never called by a run."""
+def _repair_checkout(path, entry, ref):
+    """Fetch the pinned ref and detach the checkout at it."""
+    url = entry.get("upstream")
+    print(f"{path.name}: HEAD is not {ref}, repairing from {url}", flush=True)
+    for command in (
+        ["git", "-C", str(path), "fetch", "--tags", "--force", url],
+        ["git", "-C", str(path), "checkout", "--detach", ref],
+    ):
+        if subprocess.run(command, timeout=3600).returncode != 0:
+            return {"id": path.name, "status": COMMIT_MISMATCH,
+                    "reason": f"repair failed at {' '.join(command[3:5])}"}
+    head = _git(path, "rev-parse", "HEAD")
+    if head == ref or resolve_ref(path, ref) == head:
+        return {"id": path.name, "status": FOUND, "actual_commit": head}
+    return {"id": path.name, "status": COMMIT_MISMATCH,
+            "reason": f"repaired checkout is at {head}, expected {ref}"}
+
+
+def fetch(catalogue, only=None, shallow=False, cache=None, repair=False):
+    """Clone the pinned checkouts.  Requires network; never called by a run.
+
+    An existing checkout is reconciled with the catalogue: when its HEAD is not the
+    pinned commit the run reports COMMIT_MISMATCH, and ``repair=True`` fetches the
+    pin and checks it out instead.  Without that, a pin bump silently rebuilt the
+    old tree (which is exactly how the ops-transformer v9.2.1 bump first went
+    wrong): the clone stayed at the previous commit and the build read it.
+    """
     names = list(catalogue["sources"])
     if only:
         names = only
@@ -296,7 +321,10 @@ def fetch(catalogue, only=None, shallow=False, cache=None):
         if path.is_dir() and (path / ".git").exists() and ref:
             commit = resolve_ref(path, ref)
             if commit:
-                results.append(inspect(catalogue, name, cache))
+                state = inspect(catalogue, name, cache)
+                if state["status"] == COMMIT_MISMATCH and repair:
+                    state = _repair_checkout(path, entry, ref)
+                results.append(state)
                 continue
             print(f"{name}: present checkout does not contain {ref}, re-cloning", flush=True)
             shutil.rmtree(path, ignore_errors=True)
@@ -357,6 +385,8 @@ def main(argv=None):
                         help="print the licence each checkout carries")
     parser.add_argument("--only", type=lambda value: [v.strip() for v in value.split(",") if v.strip()])
     parser.add_argument("--shallow", action="store_true", help="with --fetch: --depth 1")
+    parser.add_argument("--repair", action="store_true",
+                        help="with --fetch: check an existing checkout out at the pinned commit")
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--catalogue", type=Path,
                         help="read this catalogue file instead of deriving it from the manifest")
@@ -378,7 +408,7 @@ def main(argv=None):
     state = catalogue_state(catalogue, args.catalogue, manifest)
 
     if args.fetch:
-        records = fetch(catalogue, args.only, args.shallow, cache)
+        records = fetch(catalogue, args.only, args.shallow, cache, repair=args.repair)
     else:
         records = inspect_all(catalogue, args.only, cache)
 
