@@ -1629,7 +1629,7 @@ dependencies:
   install:
   - git clone https://gitcode.com/Ronald1995/DeepEP <source-cache>/DeepEP
   - git -C <source-cache>/DeepEP checkout 83252a54d2363734a706a7dd8368bebc3094af5a
-  - git -C <source-cache>/DeepEP submodule update --init --recursive third-party/shmem third-party/catlass
+  - git -C <source-cache>/DeepEP submodule update --init third-party/shmem third-party/catlass
   - pip install --no-build-isolation .
   submodules:
     third-party/catlass: 2b4bd7cbf7e67ebab23d7d5a99d472c83f90d9a1
@@ -1676,7 +1676,7 @@ dependencies:
         kind: commit
         value: 83252a54d2363734a706a7dd8368bebc3094af5a
     steps:
-    - run: git submodule update --init --recursive third-party/shmem third-party/catlass
+    - run: git submodule update --init third-party/shmem third-party/catlass
     - run: pip install --no-build-isolation .
     verify:
     - python -c "import deep_ep; print(deep_ep.__file__)"
