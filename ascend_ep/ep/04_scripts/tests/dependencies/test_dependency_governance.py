@@ -48,8 +48,11 @@ def test_deep_ep_records_every_vendored_submodule_at_a_full_sha():
 def test_ops_transformer_installs_the_python_extension_not_the_repo_root():
     steps = install_steps(manifest_entries()["cann-ops-transformer"])
     assert "pip install --no-build-isolation ." not in steps
-    assert any("./torch_extension" in step for step in steps)
-    assert any("build.sh --opapi" in step for step in steps)
+    # The extension is installed from torchextension/, and the build runs on a local disk
+    # because the NFS checkout never finishes the cmake configure step on the A5 host.
+    assert any("torch_extension" in step for step in steps), steps
+    assert any("build.sh --opapi" in step for step in steps), steps
+    assert any("/tmp/ascendep-ops-transformer" in step for step in steps), steps
 
 
 def test_catalog_carries_the_branch_and_submodules_into_sources_yaml():

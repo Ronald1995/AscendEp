@@ -1125,8 +1125,8 @@ dependencies:
   install:
   - git clone https://gitcode.com/cann/ops-transformer <source-cache>/ops-transformer
   - git -C <source-cache>/ops-transformer checkout 68a67e130417593f37ea3cece1ebfb4be366b95f
-  - bash build.sh --opapi
-  - pip install --no-build-isolation ./torch_extension
+  - bash -c 'rm -rf /tmp/ascendep-ops-transformer && cp -a . /tmp/ascendep-ops-transformer && cd /tmp/ascendep-ops-transformer && bash build.sh --opapi -j32'
+  - pip install --no-build-isolation /tmp/ascendep-ops-transformer/torch_extension
   check:
     type: python_module
     module: cann_ops_transformer
@@ -1162,8 +1162,8 @@ dependencies:
         kind: commit
         value: 68a67e130417593f37ea3cece1ebfb4be366b95f
     steps:
-    - run: bash build.sh --opapi
-    - run: pip install --no-build-isolation ./torch_extension
+    - run: bash -c 'rm -rf /tmp/ascendep-ops-transformer && cp -a . /tmp/ascendep-ops-transformer && cd /tmp/ascendep-ops-transformer && bash build.sh --opapi -j32'
+    - run: pip install --no-build-isolation /tmp/ascendep-ops-transformer/torch_extension
     verify:
     - python -c "import cann_ops_transformer; print(cann_ops_transformer.__file__)"
 - id: hccl
@@ -1627,6 +1627,7 @@ dependencies:
   commit: 83252a54d2363734a706a7dd8368bebc3094af5a
   build_env:
     DEEPEP_NPU_ARCH: Ascend950
+    DEEPEP_BUILD_EP_GMM_FUSED: "ON"
   license: MIT (inherited from deepseek-ai/DeepEP; verify in the fork)
   optional: false
   installable: true
@@ -1713,8 +1714,10 @@ dependencies:
   install:
   - git clone https://gitcode.com/Ronald1995/DeepEP <source-cache>/DeepEP
   - git -C <source-cache>/DeepEP checkout 83252a54d2363734a706a7dd8368bebc3094af5a
-  - pip install --no-build-isolation ./experiments/ep_gmm_fused/python
-  - pip install --no-build-isolation ./experiments/megamoe/python
+  - python -m pip install "setuptools==79.0.1" "wheel==0.47.0" "build==1.2.2.post1" "pybind11==3.0.4"
+  - bash scripts/prepare_ep_gmm_fused_dependencies.sh
+  - python -m build --wheel --no-isolation
+  - python -m pip install --no-deps --force-reinstall dist/ascend_deepep-*.whl
   check:
     type: python_module
     module: deep_ep_experimental
@@ -1750,8 +1753,10 @@ dependencies:
         kind: commit
         value: 83252a54d2363734a706a7dd8368bebc3094af5a
     steps:
-    - run: pip install --no-build-isolation ./experiments/ep_gmm_fused/python
-    - run: pip install --no-build-isolation ./experiments/megamoe/python
+    - run: python -m pip install "setuptools==79.0.1" "wheel==0.47.0" "build==1.2.2.post1" "pybind11==3.0.4"
+    - run: bash scripts/prepare_ep_gmm_fused_dependencies.sh
+    - run: python -m build --wheel --no-isolation
+    - run: python -m pip install --no-deps --force-reinstall dist/ascend_deepep-*.whl
     verify:
     - python -c "import deep_ep_experimental, deep_ep_experimental.ep_gmm_fused; print(deep_ep_experimental.__file__)"
     subdirectories:

@@ -25,9 +25,10 @@ sources:
     - cann_ops_transformer
     environment: base
     install:
-    - pip install --no-build-isolation ./torch_extension
+    - pip install --no-build-isolation /tmp/ascendep-ops-transformer/torch_extension
     build:
-    - bash build.sh --opapi
+    - bash -c 'rm -rf /tmp/ascendep-ops-transformer && cp -a . /tmp/ascendep-ops-transformer && cd /tmp/ascendep-ops-transformer
+      && bash build.sh --opapi -j32'
     operators:
     - deepep_cann
     - mc2_dispatch_cann_v3
@@ -51,11 +52,13 @@ sources:
     install:
     - python -m pip install "pybind11==3.0.4"
     - pip install --no-build-isolation .
-    - pip install --no-build-isolation ./experiments/ep_gmm_fused/python
-    - pip install --no-build-isolation ./experiments/megamoe/python
+    - python -m pip install "setuptools==79.0.1" "wheel==0.47.0" "build==1.2.2.post1" "pybind11==3.0.4"
+    - python -m pip install --no-deps --force-reinstall dist/ascend_deepep-*.whl
     build:
     - git submodule update --init third-party/shmem third-party/catlass
     - test -f third-party/shmem/install/shmem/deepep-sdk.json || python scripts/build_shmem.py
+    - bash scripts/prepare_ep_gmm_fused_dependencies.sh
+    - python -m build --wheel --no-isolation
     operators:
     - deepep_ascend
     - deepep_direct_lueelu
