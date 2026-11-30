@@ -16,6 +16,7 @@ inherits: base
 # share an interpreter.
 conflicts_with:
   - deep_ep_sglang
+  - mc2_v3_legacy
 members:
   - deep-ep
   - deep-ep-experimental

@@ -4,14 +4,14 @@
 # A candidate is *evidence that something moved*, not a new baseline:
 # `decision` stays `pending` until build, runtime and benchmark validation pass.
 schema_version: 1
-generated_at: 2026-11-30T15:27:48+00:00
+generated_at: 2026-11-30T16:38:10+00:00
 candidates:
   cann-ops-transformer:
     current_pin: 8fbf1ffea0cf0c401407fdf202743a75e0a427b7
     latest_upstream:
       branch: "master"
-      commit: "bb5db4ac0b0122d1cd78921c55b8d02be230c0e2"
-      commit_date: "2026-11-30T23:24:58+08:00"
+      commit: "646907a4e60f259b764ca60f28cacf10de22b7c3"
+      commit_date: "2026-12-01T00:09:40+08:00"
     latest_release:
       tag: "v9.3.0-beta.1"
       commit: "bf792a315334832f2743f930fb5ecb26f7bba86e"
@@ -24,6 +24,24 @@ candidates:
       benchmark: pending
     decision: pending
     status: DIVERGED
+  cann-ops-transformer-legacy:
+    current_pin: 68a67e130417593f37ea3cece1ebfb4be366b95f
+    latest_upstream:
+      branch: "master"
+      commit: "646907a4e60f259b764ca60f28cacf10de22b7c3"
+      commit_date: "2026-12-01T00:09:40+08:00"
+    latest_release:
+      tag: "v9.3.0-beta.1"
+      commit: "bf792a315334832f2743f930fb5ecb26f7bba86e"
+    candidate_upgrade:
+      commit: null
+      reason: "evaluate the newer commits as an upgrade candidate; do not move the pin without a validated build and benchmark"
+    validation:
+      build: pending
+      runtime: pending
+      benchmark: pending
+    decision: pending
+    status: LAGGING
   deep-ep:
     current_pin: 83252a54d2363734a706a7dd8368bebc3094af5a
     latest_upstream:

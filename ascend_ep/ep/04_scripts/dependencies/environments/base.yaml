@@ -8,6 +8,10 @@ description: >-
   vendored ascendep adapter tree. Everything that does not install a module name another
   family also installs lives here, so a normal benchmark needs one interpreter.
 isolated: false
+# `cann_ops_transformer` also exists as a legacy build in mc2_v3_legacy; an interpreter
+# that could import both is ambiguous, so the two environments exclude each other.
+conflicts_with:
+  - mc2_v3_legacy
 python: ">=3.10,<3.13"
 requirements:
   - python/base.txt

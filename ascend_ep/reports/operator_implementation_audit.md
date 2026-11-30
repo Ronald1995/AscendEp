@@ -40,7 +40,7 @@ the last real run (see `operators/README.md`).
 | `mc2_combine_add_rmsnorm_cann` | `native_fused` | `fused_native` | `fused_epilogue` | no | `operator_mc2_combine_add_rmsnorm_cann` | PASS: measured path calls the native fused operator |
 | `mc2_dispatch_cann` | `communication_plus_gmm` | `native` | `shared_gmm` | no | `operator_mc2_dispatch_cann` | PASS: measured path reaches the shared grouped matmul |
 | `mc2_dispatch_cann_v1` | `communication_plus_gmm` | `native` | `shared_gmm` | no | `operator_mc2_dispatch_cann_v1` | PASS: measured path reaches the shared grouped matmul |
-| `mc2_dispatch_cann_v3` | `communication_plus_gmm` | `native` | `shared_gmm` | no | `operator_mc2_dispatch_cann_v3` | PASS: measured path reaches the shared grouped matmul |
+| `mc2_dispatch_cann_v3` | `communication_plus_gmm` | `native` | `shared_gmm` | no | `mc2_v3_legacy` | PASS: measured path reaches the shared grouped matmul |
 | `mc2_fsdpturbo` | `native_fused` | `fused_native` | `fused_native` | `profiler_timeline` | `operator_mc2_fsdpturbo` | PASS: measured path calls the native fused operator |
 | `megamoe_cann` | `native_fused` | `fused_native` | `fused_native` | `profiler_timeline` | `operator_megamoe_cann` | PASS: measured path calls the native fused operator |
 | `megamoe_deepgemm_ascend` | `native_fused` | `fused_native` | `fused_native` | `profiler_timeline` | `operator_megamoe_deepgemm_ascend` | PASS: measured path calls the native fused operator |

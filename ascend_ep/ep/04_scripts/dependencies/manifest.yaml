@@ -1148,6 +1148,72 @@ dependencies:
     note: 'provisioned by the benchmark container image (liurong_vllm): the image defines the driver/firmware/CANN/torch/torch_npu
       stack; this repository verifies the observed versions and never installs or upgrades them'
   provisioned_by: container
+- id: cann-ops-transformer-legacy
+  source_id: cann-ops-transformer-legacy
+  category: B
+  kind: native_build
+  version: 68a67e1
+  required_by:
+  - operator:mc2_dispatch_cann_v3
+  source_url: https://gitcode.com/cann/ops-transformer
+  commit: 68a67e130417593f37ea3cece1ebfb4be366b95f
+  license: CANN Open Software License Agreement v2.0
+  optional: false
+  installable: true
+  install_reason: null
+  manual_step: null
+  install:
+  - git clone https://gitcode.com/cann/ops-transformer <source-cache>/ops-transformer-legacy
+  - git -C <source-cache>/ops-transformer-legacy checkout 68a67e130417593f37ea3cece1ebfb4be366b95f
+  - bash -c 'rm -rf /tmp/ascendep-ops-transformer-legacy && cp -a . /tmp/ascendep-ops-transformer-legacy && cd /tmp/ascendep-ops-transformer-legacy && bash build.sh --opapi -j32'
+  - pip install --no-build-isolation /tmp/ascendep-ops-transformer-legacy/torch_extension
+  check:
+    type: python_module
+    module: cann_ops_transformer
+    distribution: cann-ops-transformer
+    import: false
+  runtime_paths:
+  - <site-packages>/cann_ops_transformer
+  supported_soc:
+  - Ascend950
+  supported_cann:
+  - 9.2.1
+  notes: >-
+    The V3 context dispatch (aclnnMoeDistributeDispatchV5) computes its tiling window
+    against this pre-9.2 build; the v9.2.1 build rejects the same arguments with
+    "Get WinSize failed".  DeepEP's CANN path needs v9.2.1, so the two builds cannot
+    share an interpreter: this one is installed into its own environment.
+  ownership: external
+  environment: mc2_v3_legacy
+  modules:
+  - cann_ops_transformer
+  conflicts:
+  - cann-ops-transformer
+  pin:
+    kind: commit
+    value: 68a67e130417593f37ea3cece1ebfb4be366b95f
+    verify: git rev-parse HEAD
+  install_spec:
+    mode: source
+    source:
+      url: https://gitcode.com/cann/ops-transformer
+      directory: ops-transformer-legacy
+      submodules: false
+      pin:
+        kind: commit
+        value: 68a67e130417593f37ea3cece1ebfb4be366b95f
+    steps:
+    - run: bash -c 'rm -rf /tmp/ascendep-ops-transformer-legacy && cp -a . /tmp/ascendep-ops-transformer-legacy && cd /tmp/ascendep-ops-transformer-legacy && bash build.sh --opapi -j32'
+    - run: pip install --no-build-isolation /tmp/ascendep-ops-transformer-legacy/torch_extension
+    verify:
+    - python -c "import cann_ops_transformer; print(cann_ops_transformer.__file__)"
+  package:
+    distribution: cann_ops_transformer
+    version: 1.0.0
+    version_kind: exact
+    modules:
+    - cann_ops_transformer
+
 - id: cann-ops-transformer
   source_id: cann-ops-transformer
   category: B
@@ -1155,7 +1221,6 @@ dependencies:
   version: v9.2.1
   required_by:
   - operator:deepep_cann
-  - operator:mc2_dispatch_cann_v3
   - operator:megamoe_cann
   source_url: https://gitcode.com/cann/ops-transformer
   commit: 8fbf1ffea0cf0c401407fdf202743a75e0a427b7
@@ -1199,13 +1264,14 @@ dependencies:
   environment: base
   modules:
   - cann_ops_transformer
+  conflicts:
+  - cann-ops-transformer-legacy
   pin:
     kind: release_tag
     value: v9.2.1
     resolve: git ls-remote --tags --refs https://gitcode.com/cann/ops-transformer v9.2.1
     verify: git -C <source-cache>/ops-transformer rev-parse HEAD
     verify: git rev-parse HEAD
-  conflicts: []
   install_spec:
     mode: source
     source:

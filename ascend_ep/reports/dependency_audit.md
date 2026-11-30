@@ -1,13 +1,14 @@
 # Third-party dependency audit
 
-- generated: 2026-11-30T15:27:48+00:00
+- generated: 2026-11-30T16:38:10+00:00
 - deep (ahead/behind, commit dates): True
-- sources audited: 14
+- sources audited: 15
 - this report never changes a pin; candidates are written separately
 
 | dependency | current pin | branch head | latest release | diff (a/b) | pin exists | status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cann-ops-transformer` | `8fbf1ffea0cf` | `bb5db4ac0b01` | v9.3.0-beta.1 `bf792a315334` | 530/3066 | yes | **DIVERGED** |
+| `cann-ops-transformer` | `8fbf1ffea0cf` | `646907a4e60f` | v9.3.0-beta.1 `bf792a315334` | 530/3071 | yes | **DIVERGED** |
+| `cann-ops-transformer-legacy` | `68a67e130417` | `646907a4e60f` | v9.3.0-beta.1 `bf792a315334` | 0/310 | yes | **LAGGING** |
 | `deep-ep` | `83252a54d236` | `5eab714f8cfc` | v1.0.0-beta.1 `89e19399260c` | 0/10 | yes | **LAGGING** |
 | `deepgemm-ascend` | `3a35326271b0` | `fd5d22d85e17` | - | 0/3 | yes | **LAGGING** |
 | `fsdp-turbo` | `474a39a4f367` | `118e5829d07e` | v26.2.0 `89ac6ef663e0` | 0/23 | yes | **LAGGING** |
@@ -26,8 +27,13 @@
 
 ### `cann-ops-transformer` - DIVERGED
 
-- pin and branch diverged (ahead 530, behind 3066)
+- pin and branch diverged (ahead 530, behind 3071)
 - recommendation: compare the diverged history before choosing a candidate
+
+### `cann-ops-transformer-legacy` - LAGGING
+
+- pin is 310 commit(s) behind the branch head
+- recommendation: evaluate the newer commits as an upgrade candidate; do not move the pin without a validated build and benchmark
 
 ### `deep-ep` - LAGGING
 

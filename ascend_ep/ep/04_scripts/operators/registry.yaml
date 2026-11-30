@@ -912,9 +912,9 @@
           "reason": "dispatch/combine are synchronous in this adapter; the full MoE forward exists only on Atlas A3"
         },
         "dependencies": {
-          "environment": "operator_mc2_dispatch_cann_v3",
+          "environment": "mc2_v3_legacy",
           "lock_reference": [
-            "cann-ops-transformer"
+            "cann-ops-transformer-legacy"
           ]
         },
         "validation": {

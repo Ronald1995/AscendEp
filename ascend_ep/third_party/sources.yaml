@@ -32,13 +32,40 @@ sources:
       && bash build.sh --opapi -j32'
     operators:
     - deepep_cann
-    - mc2_dispatch_cann_v3
     - megamoe_cann
     license: CANN Open Software License Agreement v2.0
     notes: 'The context Torch extension compiles Ascend C kernels, so the build needs the CANN toolkit
       plus ccec on the target.  The pin follows the CANN release: tag v9.2.1 matches the installed CANN
       9.2.1. The previous commit (68a67e1) predates that tag, and its mc2 wrappers call aclnnMegaMoe/
       ElasticBuffer with an ABI the 9.2.1 runtime rejects (expertTokenNumsOut null, SIGSEGV).'
+    package:
+      distribution: cann_ops_transformer
+      modules:
+      - cann_ops_transformer
+      version: 1.0.0
+      version_kind: exact
+  cann-ops-transformer-legacy:
+    dependency: cann-ops-transformer-legacy
+    dependencies:
+    - cann-ops-transformer-legacy
+    upstream: https://gitcode.com/cann/ops-transformer
+    commit: 68a67e130417593f37ea3cece1ebfb4be366b95f
+    directory: ops-transformer-legacy
+    python_modules:
+    - cann_ops_transformer
+    environment: mc2_v3_legacy
+    install:
+    - pip install --no-build-isolation /tmp/ascendep-ops-transformer-legacy/torch_extension
+    build:
+    - bash -c 'rm -rf /tmp/ascendep-ops-transformer-legacy && cp -a . /tmp/ascendep-ops-transformer-legacy
+      && cd /tmp/ascendep-ops-transformer-legacy && bash build.sh --opapi -j32'
+    operators:
+    - mc2_dispatch_cann_v3
+    license: CANN Open Software License Agreement v2.0
+    notes: 'The V3 context dispatch (aclnnMoeDistributeDispatchV5) computes its tiling window against
+      this pre-9.2 build; the v9.2.1 build rejects the same arguments with "Get WinSize failed".  DeepEP''s
+      CANN path needs v9.2.1, so the two builds cannot share an interpreter: this one is installed into
+      its own environment.'
     package:
       distribution: cann_ops_transformer
       modules:

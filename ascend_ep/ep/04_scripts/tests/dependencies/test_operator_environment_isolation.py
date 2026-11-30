@@ -28,9 +28,11 @@ def test_every_operator_has_its_own_environment_or_its_own_closure():
     # The validated families are the only shared environments: deep_ep_lueelu (9 operators),
     # moonep_npu (2), moonep_dedup (1), plus the two Megatron families added when the single
     # `megatron` pin was split -- megatron_core (2 operators, Core 0.20.0) and mindspeed
-    # (2 operators, Core 0.12.1).  A Megatron operator that is *not* in these counts would be
-    # running against a revision nobody validated.
-    assert shared == 16, shared
+    # (2 operators, Core 0.12.1), and mc2_v3_legacy (1 operator, the V3 context dispatch,
+    # whose tiling window contract needs ops-transformer 68a67e1 instead of the CANN 9.2.1
+    # build).  A Megatron operator that is *not* in these counts would be running against a
+    # revision nobody validated.
+    assert shared == 17, shared
     for operator_id in ("allgather_megatron", "alltoall_megatron"):
         assert assigned[operator_id] == closures[operator_id] == "megatron_core", operator_id
     for operator_id in ("allgather_overlap_mindspeed", "hierarchical_alltoallv_mindspeed"):

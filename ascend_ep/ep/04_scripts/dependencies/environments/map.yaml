@@ -97,8 +97,10 @@ operators:
     environment: operator_mc2_dispatch_cann_v1
     closure: base
   mc2_dispatch_cann_v3:
-    environment: operator_mc2_dispatch_cann_v3
-    closure: base
+    # The V3 tiling window contract is satisfied by ops-transformer 68a67e1, not by
+    # the CANN 9.2.1 build; see environments/mc2_v3_legacy.yaml.
+    environment: mc2_v3_legacy
+    closure: mc2_v3_legacy
   mc2_fsdpturbo:
     environment: operator_mc2_fsdpturbo
     closure: base

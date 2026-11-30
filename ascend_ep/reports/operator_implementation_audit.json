@@ -2359,7 +2359,7 @@
     },
     "mc2_dispatch_cann_v3": {
       "execution_type": "communication_plus_gmm",
-      "environment": "operator_mc2_dispatch_cann_v3",
+      "environment": "mc2_v3_legacy",
       "status": "integrated",
       "evidence": {
         "adapter": "operators/mc2_dispatch_cann_v3/backend.py",

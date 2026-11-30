@@ -1,0 +1,20 @@
+schema_version: 1
+id: mc2_v3_legacy
+title: MC2 V3 context dispatch on the legacy ops-transformer build
+description: >-
+  Isolated environment for the V3 context dispatch path.  Its tiling window contract is
+  satisfied by the pre-9.2 ops-transformer build (68a67e1); the CANN 9.2.1 build
+  (v9.2.1) rejects the same arguments, while DeepEP's CANN path needs v9.2.1.  Both
+  install the module name `cann_ops_transformer`, so each family gets its own
+  interpreter.
+isolated: true
+python: ">=3.10,<3.13"
+requirements:
+  - python/base.txt
+  - python/npu.txt
+inherits: base
+conflicts_with:
+  - base
+  - deep_ep_lueelu
+members:
+  - cann-ops-transformer-legacy
