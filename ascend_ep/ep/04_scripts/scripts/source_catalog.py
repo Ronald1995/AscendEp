@@ -196,8 +196,23 @@ def _resolved_tag(entry):
     return pin.get("value") if pin.get("kind") == "release_tag" else None
 
 
+#: A shell assignment prefix (`VAR=value`) or `env VAR=value` does not change what a step
+#: installs; it only says how the build is configured.
+_ASSIGNMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+
+
+def _strip_env_prefix(tokens):
+    """Drop `env` and `VAR=value` prefixes, returning the command that actually runs."""
+    index = 0
+    if index < len(tokens) and tokens[index].lower() == "env":
+        index += 1
+    while index < len(tokens) and _ASSIGNMENT.match(tokens[index]):
+        index += 1
+    return tokens[index:]
+
+
 def _is_install_step(command):
-    tokens = str(command or "").strip().split()
+    tokens = _strip_env_prefix(str(command or "").strip().split())
     if not tokens:
         return False
     head = tokens[0].lower()

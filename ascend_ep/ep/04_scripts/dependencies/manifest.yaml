@@ -1621,6 +1621,8 @@ dependencies:
   - operator:fused_deep_moe_sglang
   source_url: https://gitcode.com/Ronald1995/DeepEP
   commit: 83252a54d2363734a706a7dd8368bebc3094af5a
+  build_env:
+    DEEPEP_NPU_ARCH: Ascend950
   license: MIT (inherited from deepseek-ai/DeepEP; verify in the fork)
   optional: false
   installable: true

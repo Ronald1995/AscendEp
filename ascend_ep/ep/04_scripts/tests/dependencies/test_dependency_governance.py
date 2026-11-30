@@ -88,3 +88,23 @@ def test_every_enabled_source_has_a_full_pin_or_is_declared_unpinned():
             assert entry["notes"], f"{name} is unpinned without a reason"
             continue
         assert FULL_SHA.match(str(entry["commit"])), f"{name}: {entry['commit']!r}"
+
+
+def test_an_env_prefixed_pip_step_is_still_an_install_step():
+    """`DEEPEP_NPU_ARCH=... python -m pip install .` installs; the prefix is not the command."""
+    from scripts import source_catalog
+
+    assert source_catalog._is_install_step("DEEPEP_NPU_ARCH=Ascend950 python -m pip install .")
+    assert source_catalog._is_install_step("env A=1 B=2 pip install --no-build-isolation .")
+    assert not source_catalog._is_install_step("bash build.sh --opapi")
+
+
+def test_a_dependency_build_env_reaches_the_install_plan():
+    from scripts import dependency_plan
+
+    # Online mode: the install steps are emitted for the pinned checkout unconditionally.
+    plan = dependency_plan.build_plan(
+        "all", {"offline": False, "source_cache": "/cache", "wheelhouse": None,
+                "check_only": False, "environments": ["deep_ep_lueelu"]})
+    commands = [step["command"] for step in plan["steps"] if step["kind"] == "install"]
+    assert any("DEEPEP_NPU_ARCH=Ascend950" in command for command in commands), commands

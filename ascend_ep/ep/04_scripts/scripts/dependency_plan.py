@@ -362,10 +362,16 @@ def _source_steps(entry, environment, options, environments, data):
                       "environment": environment,
                       "command": f"require_path {entry['id']} {target}/{subdirectory}",
                       "path": f"{target}/{subdirectory}"})
+    build_env = entry.get("build_env") or {}
     for command in spec.get("steps") or ():
         raw = command["run"]
         if raw.startswith(("pip ", "pip3 ")):
             raw = f"{python} -m {raw}"
+        if build_env:
+            # A source build may need to be told which SoC it targets; the value belongs to
+            # the catalog entry, not to each operator's environment.
+            assignments = " ".join(f"{key}={value}" for key, value in sorted(build_env.items()))
+            raw = f"env {assignments} {raw}"
         steps.append({"kind": "install", "dependency": entry["id"],
                       "environment": environment,
                       "command": f"run_in {target} {raw}",
@@ -536,10 +542,14 @@ def _offline_source_steps(entry, environment, options, environments, pin=None, s
         # Blocked: the verify step above is the only thing that should run.
         return steps
     python = _interpreter(environment, environments)
+    build_env = entry.get("build_env") or {}
     for command in entry["install_spec"].get("steps") or ():
         raw = command["run"]
         if raw.startswith(("pip ", "pip3 ")):
             raw = f"{python} -m {raw}"
+        if build_env:
+            assignments = " ".join(f"{key}={value}" for key, value in sorted(build_env.items()))
+            raw = f"env {assignments} {raw}"
         steps.append({"kind": "install", "dependency": entry["id"],
                       "environment": environment,
                       "command": f"run_in {target} {raw}",
