@@ -4,13 +4,13 @@
 # A candidate is *evidence that something moved*, not a new baseline:
 # `decision` stays `pending` until build, runtime and benchmark validation pass.
 schema_version: 1
-generated_at: 2026-11-30T12:33:05+00:00
+generated_at: 2026-11-30T13:13:24+00:00
 candidates:
   cann-ops-transformer:
-    current_pin: 68a67e130417593f37ea3cece1ebfb4be366b95f
+    current_pin: 8fbf1ffea0cf0c401407fdf202743a75e0a427b7
     latest_upstream:
       branch: "master"
-      commit: "7b4a41b9dae9c1e50596838a9663bf00ebc0d0f8"
+      commit: "f624c3e173f4c1628d46ecb8cc02d5884e742681"
       commit_date: null
     latest_release:
       tag: "v9.3.0-beta.1"
@@ -208,7 +208,7 @@ candidates:
     current_pin: ed07fa687d1ca30e636b5a86e1e6ceba82d88535
     latest_upstream:
       branch: "master"
-      commit: "96ed43095ecc3f2ae1bf0fac8186114e006eec22"
+      commit: "4565bf1a15a497f8f176c2cb368689b151a468d2"
       commit_date: null
     latest_release:
       tag: "v1.8.0"

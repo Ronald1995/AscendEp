@@ -25,28 +25,28 @@
 
 **DEP-005** (BLOCKED) module path (runtime)
 - ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1151: base interpreter probe: cann_ops_transformer is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1689: deep-ep in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1784: deep-ep-experimental in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2624: base interpreter probe: deep_gemm is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2107: base interpreter probe: fsdp_turbo is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2179: base interpreter probe: mega_moe is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2179: base interpreter probe: _moe_testkit is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2342: megatron in isolated environment 'megatron_core': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2421: megatron-mindspeed in isolated environment 'mindspeed': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2547: mindspeed in isolated environment 'mindspeed': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2076: moonep-dedup-runtime in isolated environment 'moonep_dedup': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1973: moonep-runtime in isolated environment 'moonep_npu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1541: npu-patch in isolated environment 'moonep_npu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1656: npu-patch-dedup in isolated environment 'moonep_dedup': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1696: deep-ep in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1791: deep-ep-experimental in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2631: base interpreter probe: deep_gemm is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2114: base interpreter probe: fsdp_turbo is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2186: base interpreter probe: mega_moe is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2186: base interpreter probe: _moe_testkit is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2349: megatron in isolated environment 'megatron_core': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2428: megatron-mindspeed in isolated environment 'mindspeed': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2554: mindspeed in isolated environment 'mindspeed': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2083: moonep-dedup-runtime in isolated environment 'moonep_dedup': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1980: moonep-runtime in isolated environment 'moonep_npu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1548: npu-patch in isolated environment 'moonep_npu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1663: npu-patch-dedup in isolated environment 'moonep_dedup': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
 - ascend_ep\ep\04_scripts\dependencies\manifest.yaml:868: base interpreter probe: pandas is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1863: sgl-kernel-npu-deep-ep in isolated environment 'deep_ep_sglang': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1446: base interpreter probe: shmem is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1870: sgl-kernel-npu-deep-ep in isolated environment 'deep_ep_sglang': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1453: base interpreter probe: shmem is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
 - ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1080: base interpreter probe: torch_npu is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:3231: base interpreter probe: triton_dist is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2687: base interpreter probe: vllm_ascend is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:3238: base interpreter probe: triton_dist is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:2694: base interpreter probe: vllm_ascend is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)
 
 **DEP-006** (BLOCKED) API compatibility
-- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1863: sgl-kernel-npu-deep-ep in 'deep_ep_sglang': environment has no interpreter; API unverified (BLOCKED)
+- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1870: sgl-kernel-npu-deep-ep in 'deep_ep_sglang': environment has no interpreter; API unverified (BLOCKED)
 
 **DEP-010** (WARNING) runtime stack
 - cann-ops-transformer: cann_ops_transformer is not importable here (declared 1.0.0)
@@ -92,7 +92,7 @@
 | `asc-comm-build-toolchain` | (none) | >=3.20 (cmake) + any C++17 g++ + the CANN ASC-COMM toolchain | not probed (run --runtime) | `—` | `base` | declared (host) |
 | `asc-comm-kernels` | (none) | ABI 1 (build id in build/manifest.json) | present in this repository (no checkout) | `—` | `base` | declared (in_repo) |
 | `ascendc-toolchain` | (none) | >=8.1.RC1 | container-provided; not probed (container) | `—` | `base` | declared (container) |
-| `cann-ops-transformer` | `deepep_cann`, `mc2_dispatch_cann_v3`, `megamoe_cann` | 1.0.0 | pin `68a67e1304` | `68a67e130417` | `base` | declared (not installed here) |
+| `cann-ops-transformer` | `deepep_cann`, `mc2_dispatch_cann_v3`, `megamoe_cann` | 1.0.0 (tag `v9.2.1`) | pin `8fbf1ffea0` | `8fbf1ffea0cf` | `base` | declared (not installed here) |
 | `cann-toolkit` | (none) | >=9.0.0,<9.3 | container-provided; not probed (container) | `—` | `base` | declared (container) |
 | `deep-ep` | `deepep_ascend`, `deepep_direct_lueelu`, `deepep_lueelu`, `deepep_sglang` | 0.1.0.dev5 | pin `83252a54d2` | `83252a54d236` | `deep_ep_lueelu` | declared (not installed here) |
 | `deep-ep-experimental` | `ep_gmm_fused_lueelu`, `megamoe_lueelu` | 0.1.0.dev5 | pin `83252a54d2` | `83252a54d236` | `deep_ep_lueelu` | declared (not installed here) |
@@ -234,8 +234,8 @@ Every BLOCKED/SKIPPED item that this report is **not** claiming as verified:
 - **environment operator_megamoe_deepgemm_ascend** (SKIP) — no dependency is assigned to this environment; its closure is probed under that closure's environment
 - **environment operator_megamoe_fsdpturbo** (SKIP) — no dependency is assigned to this environment; its closure is probed under that closure's environment
 - **environment operator_megamoe_td** (SKIP) — no dependency is assigned to this environment; its closure is probed under that closure's environment
-- **DEP-005 module path (runtime)** (BLOCKED) — origin unverified for 20; 5 module(s) inside, 20 unverified, 0 outside -- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1151: base interpreter probe: cann_ops_transformer is not installed (host fact, not an isolation gap); origin unverified (BLOCKED); ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1689: deep-ep in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS); ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1784: deep-ep-experimental in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
-- **DEP-006 API compatibility** (BLOCKED) — API compatibility not executed for 1 declaration(s); 8 declared API item(s), 0 probe(s) executed, 1 blocked, 0 problem(s) -- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1863: sgl-kernel-npu-deep-ep in 'deep_ep_sglang': environment has no interpreter; API unverified (BLOCKED)
+- **DEP-005 module path (runtime)** (BLOCKED) — origin unverified for 20; 5 module(s) inside, 20 unverified, 0 outside -- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1151: base interpreter probe: cann_ops_transformer is not installed (host fact, not an isolation gap); origin unverified (BLOCKED); ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1696: deep-ep in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS); ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1791: deep-ep-experimental in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)
+- **DEP-006 API compatibility** (BLOCKED) — API compatibility not executed for 1 declaration(s); 8 declared API item(s), 0 probe(s) executed, 1 blocked, 0 problem(s) -- ascend_ep\ep\04_scripts\dependencies\manifest.yaml:1870: sgl-kernel-npu-deep-ep in 'deep_ep_sglang': environment has no interpreter; API unverified (BLOCKED)
 - **NPU execution** (NOT VERIFIED) — this host has no Ascend device (`torch.npu` is unavailable and there is no /dev/davinci*), so no operator was executed and no latency, correctness or overlap result exists. NOT a pass.
 - **torch_npu / CANN** (NOT VERIFIED) — torch_npu is not importable and no CANN toolkit is installed, so the declared torch_npu 2.10.0.post4 / CANN pairing was never resolved on this host. The audit reports the declared pin only.
 - **isolated venv installations** (NOT VERIFIED) — no `megatron_core` / `mindspeed` venv was created (`python scripts/env_manager.py --create` refuses without a usable NPU stack), so `pip install -e .` of the pinned Megatron 0.20.0 / 0.12.1 checkouts and of MindSpeed was not run. The pins are verified against `git ls-remote` and the checkout's own `package_info.py`, not by import.

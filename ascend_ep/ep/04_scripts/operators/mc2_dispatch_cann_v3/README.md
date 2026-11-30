@@ -36,7 +36,7 @@ _This table is the normative dependency list for this operator; version prose el
 ### Runtime dependencies
 | Dependency | Distribution | Version | Source commit | Environment |
 |---|---|---|---|---|
-| `cann-ops-transformer` | `cann_ops_transformer` | `1.0.0` | `68a67e13…` | `base` |
+| `cann-ops-transformer` | `cann_ops_transformer` | `1.0.0` | `8fbf1ffe…` (tag `v9.2.1`) | `base` |
 
 Operator environment: `operator_mc2_dispatch_cann_v3` (`dependencies/environments/map.yaml`).
 

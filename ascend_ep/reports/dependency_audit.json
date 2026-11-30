@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T12:33:05+00:00",
+  "generated_at": "2026-11-30T13:13:24+00:00",
   "deep": false,
   "catalogue": {
     "sources": 14
@@ -12,8 +12,8 @@
         "cann-ops-transformer"
       ],
       "upstream": "https://gitcode.com/cann/ops-transformer",
-      "current_pin": "68a67e130417593f37ea3cece1ebfb4be366b95f",
-      "current_tag": null,
+      "current_pin": "8fbf1ffea0cf0c401407fdf202743a75e0a427b7",
+      "current_tag": "v9.2.1",
       "branch": "master",
       "operators": [
         "deepep_cann",
@@ -23,7 +23,7 @@
       "status": "PIN_UNVERIFIED",
       "latest_upstream": {
         "branch": "master",
-        "commit": "7b4a41b9dae9c1e50596838a9663bf00ebc0d0f8",
+        "commit": "f624c3e173f4c1628d46ecb8cc02d5884e742681",
         "commit_date": null
       },
       "latest_release": {
@@ -392,7 +392,7 @@
       "status": "RELEASE_PINNED",
       "latest_upstream": {
         "branch": "master",
-        "commit": "96ed43095ecc3f2ae1bf0fac8186114e006eec22",
+        "commit": "4565bf1a15a497f8f176c2cb368689b151a468d2",
         "commit_date": null
       },
       "latest_release": {

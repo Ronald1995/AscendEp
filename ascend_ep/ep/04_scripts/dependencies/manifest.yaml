@@ -1152,13 +1152,15 @@ dependencies:
   source_id: cann-ops-transformer
   category: B
   kind: native_build
-  version: 68a67e1
+  version: v9.2.1
   required_by:
   - operator:deepep_cann
   - operator:mc2_dispatch_cann_v3
   - operator:megamoe_cann
   source_url: https://gitcode.com/cann/ops-transformer
-  commit: 68a67e130417593f37ea3cece1ebfb4be366b95f
+  commit: 8fbf1ffea0cf0c401407fdf202743a75e0a427b7
+  release_tag: v9.2.1
+  commit_source: release_tag
   license: CANN Open Software License Agreement v2.0
   optional: false
   installable: true
@@ -1166,7 +1168,7 @@ dependencies:
   manual_step: null
   install:
   - git clone https://gitcode.com/cann/ops-transformer <source-cache>/ops-transformer
-  - git -C <source-cache>/ops-transformer checkout 68a67e130417593f37ea3cece1ebfb4be366b95f
+  - git -C <source-cache>/ops-transformer checkout tags/v9.2.1
   - bash -c 'rm -rf /tmp/ascendep-ops-transformer && cp -a . /tmp/ascendep-ops-transformer && cd /tmp/ascendep-ops-transformer && bash build.sh --opapi -j32'
   - pip install --no-build-isolation /tmp/ascendep-ops-transformer/torch_extension
   package:
@@ -1190,15 +1192,18 @@ dependencies:
   - 8.2.RC1
   - 8.3.RC1
   notes: 'The context Torch extension compiles Ascend C kernels, so the build needs the CANN toolkit plus
-    ccec on the target.  ``pinned by commit, not by a version string``: ops-transformer has no stable
-    release tag.'
+    ccec on the target.  The pin follows the CANN release: tag v9.2.1 matches the installed CANN 9.2.1.
+    The previous commit (68a67e1) predates that tag, and its mc2 wrappers call aclnnMegaMoe/
+    ElasticBuffer with an ABI the 9.2.1 runtime rejects (expertTokenNumsOut null, SIGSEGV).'
   ownership: external
   environment: base
   modules:
   - cann_ops_transformer
   pin:
-    kind: commit
-    value: 68a67e130417593f37ea3cece1ebfb4be366b95f
+    kind: release_tag
+    value: v9.2.1
+    resolve: git ls-remote --tags --refs https://gitcode.com/cann/ops-transformer v9.2.1
+    verify: git -C <source-cache>/ops-transformer rev-parse HEAD
     verify: git rev-parse HEAD
   conflicts: []
   install_spec:
@@ -1208,8 +1213,10 @@ dependencies:
       directory: ops-transformer
       submodules: false
       pin:
-        kind: commit
-        value: 68a67e130417593f37ea3cece1ebfb4be366b95f
+        kind: release_tag
+        value: v9.2.1
+        resolve: git ls-remote --tags --refs https://gitcode.com/cann/ops-transformer v9.2.1
+        verify: git -C <source-cache>/ops-transformer rev-parse HEAD
     steps:
     - run: bash -c 'rm -rf /tmp/ascendep-ops-transformer && cp -a . /tmp/ascendep-ops-transformer && cd /tmp/ascendep-ops-transformer && bash build.sh --opapi -j32'
     - run: pip install --no-build-isolation /tmp/ascendep-ops-transformer/torch_extension

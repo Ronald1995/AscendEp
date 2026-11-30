@@ -1,13 +1,13 @@
 # Third-party dependency audit
 
-- generated: 2026-11-30T12:33:05+00:00
+- generated: 2026-11-30T13:13:24+00:00
 - deep (ahead/behind, commit dates): False
 - sources audited: 14
 - this report never changes a pin; candidates are written separately
 
 | dependency | current pin | branch head | latest release | diff (a/b) | pin exists | status |
 | --- | --- | --- | --- | --- | --- | --- |
-| `cann-ops-transformer` | `68a67e130417` | `7b4a41b9dae9` | v9.3.0-beta.1 `bf792a315334` | not measured | not checked | **PIN_UNVERIFIED** |
+| `cann-ops-transformer` | `8fbf1ffea0cf` | `f624c3e173f4` | v9.3.0-beta.1 `bf792a315334` | not measured | not checked | **PIN_UNVERIFIED** |
 | `deep-ep` | `83252a54d236` | `5eab714f8cfc` | v1.0.0-beta.1 `89e19399260c` | not measured | not checked | **PIN_UNVERIFIED** |
 | `deepgemm-ascend` | `3a35326271b0` | `fd5d22d85e17` | - | not measured | not checked | **PIN_UNVERIFIED** |
 | `fsdp-turbo` | `474a39a4f367` | `118e5829d07e` | v26.2.0 `89ac6ef663e0` | not measured | not checked | **PIN_UNVERIFIED** |
@@ -18,7 +18,7 @@
 | `moonep-dev-npu` | `b4127baa1bec` | `b4127baa1bec` | - | not measured | not checked | **OK** |
 | `moonep-dev-server-dedup` | `d8495c4745ba` | `d8495c4745ba` | - | not measured | not checked | **OK** |
 | `sgl-kernel-npu` | `458e72caf6cd` | `214414c5e945` | 2026.9.8 `a5917f5472b4` | not measured | not checked | **PIN_UNVERIFIED** |
-| `shmem` | `ed07fa687d1c` | `96ed43095ecc` | v1.8.0 `ed07fa687d1c` | not measured | not checked | **RELEASE_PINNED** |
+| `shmem` | `ed07fa687d1c` | `4565bf1a15a4` | v1.8.0 `ed07fa687d1c` | not measured | not checked | **RELEASE_PINNED** |
 | `triton-distributed-ascend` | `a7b51aa42f40` | `50162c109cc7` | - | not measured | not checked | **PIN_UNVERIFIED** |
 | `vllm-ascend` | `0f63cfa1a522` | `100d6cd60edb` | v0.32.0rc1 `24487f4f48ee` | not measured | not checked | **PIN_UNVERIFIED** |
 

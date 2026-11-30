@@ -129,25 +129,25 @@
       "summary": "origin unverified for 20; 5 module(s) inside, 20 unverified, 0 outside",
       "details": [
         "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1151: base interpreter probe: cann_ops_transformer is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1689: deep-ep in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1784: deep-ep-experimental in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2624: base interpreter probe: deep_gemm is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2107: base interpreter probe: fsdp_turbo is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2179: base interpreter probe: mega_moe is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2179: base interpreter probe: _moe_testkit is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2342: megatron in isolated environment 'megatron_core': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2421: megatron-mindspeed in isolated environment 'mindspeed': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2547: mindspeed in isolated environment 'mindspeed': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2076: moonep-dedup-runtime in isolated environment 'moonep_dedup': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1973: moonep-runtime in isolated environment 'moonep_npu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1541: npu-patch in isolated environment 'moonep_npu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1656: npu-patch-dedup in isolated environment 'moonep_dedup': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1696: deep-ep in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1791: deep-ep-experimental in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2631: base interpreter probe: deep_gemm is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2114: base interpreter probe: fsdp_turbo is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2186: base interpreter probe: mega_moe is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2186: base interpreter probe: _moe_testkit is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2349: megatron in isolated environment 'megatron_core': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2428: megatron-mindspeed in isolated environment 'mindspeed': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2554: mindspeed in isolated environment 'mindspeed': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2083: moonep-dedup-runtime in isolated environment 'moonep_dedup': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1980: moonep-runtime in isolated environment 'moonep_npu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1548: npu-patch in isolated environment 'moonep_npu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1663: npu-patch-dedup in isolated environment 'moonep_dedup': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
         "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:868: base interpreter probe: pandas is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1863: sgl-kernel-npu-deep-ep in isolated environment 'deep_ep_sglang': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1446: base interpreter probe: shmem is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1870: sgl-kernel-npu-deep-ep in isolated environment 'deep_ep_sglang': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1453: base interpreter probe: shmem is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
         "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1080: base interpreter probe: torch_npu is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:3231: base interpreter probe: triton_dist is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2687: base interpreter probe: vllm_ascend is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)"
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:3238: base interpreter probe: triton_dist is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2694: base interpreter probe: vllm_ascend is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)"
       ],
       "title": "module path (runtime)"
     },
@@ -156,7 +156,7 @@
       "status": "BLOCKED",
       "summary": "API compatibility not executed for 1 declaration(s); 8 declared API item(s), 0 probe(s) executed, 1 blocked, 0 problem(s)",
       "details": [
-        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1863: sgl-kernel-npu-deep-ep in 'deep_ep_sglang': environment has no interpreter; API unverified (BLOCKED)"
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1870: sgl-kernel-npu-deep-ep in 'deep_ep_sglang': environment has no interpreter; API unverified (BLOCKED)"
       ],
       "title": "API compatibility"
     },
@@ -220,7 +220,7 @@
         "cann-ops-transformer": {
           "module": "cann_ops_transformer",
           "declared": "1.0.0",
-          "version": "68a67e1",
+          "version": "v9.2.1",
           "installed": null,
           "status": "missing"
         },
@@ -946,11 +946,11 @@
       "declared_version": "1.0.0",
       "declared_distribution": "cann_ops_transformer",
       "version_kind": "exact",
-      "release_tag": null,
+      "release_tag": "v9.2.1",
       "distribution_version": null,
       "actual_version": "not installed on this host",
-      "commit": "68a67e130417593f37ea3cece1ebfb4be366b95f",
-      "pin_kind": "commit",
+      "commit": "8fbf1ffea0cf0c401407fdf202743a75e0a427b7",
+      "pin_kind": "release_tag",
       "environment": "base",
       "category": "B",
       "kind": "native_build",
@@ -2140,12 +2140,12 @@
     {
       "area": "DEP-005 module path (runtime)",
       "status": "BLOCKED",
-      "why": "origin unverified for 20; 5 module(s) inside, 20 unverified, 0 outside -- ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1151: base interpreter probe: cann_ops_transformer is not installed (host fact, not an isolation gap); origin unverified (BLOCKED); ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1689: deep-ep in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS); ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1784: deep-ep-experimental in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)"
+      "why": "origin unverified for 20; 5 module(s) inside, 20 unverified, 0 outside -- ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1151: base interpreter probe: cann_ops_transformer is not installed (host fact, not an isolation gap); origin unverified (BLOCKED); ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1696: deep-ep in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS); ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1791: deep-ep-experimental in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)"
     },
     {
       "area": "DEP-006 API compatibility",
       "status": "BLOCKED",
-      "why": "API compatibility not executed for 1 declaration(s); 8 declared API item(s), 0 probe(s) executed, 1 blocked, 0 problem(s) -- ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1863: sgl-kernel-npu-deep-ep in 'deep_ep_sglang': environment has no interpreter; API unverified (BLOCKED)"
+      "why": "API compatibility not executed for 1 declaration(s); 8 declared API item(s), 0 probe(s) executed, 1 blocked, 0 problem(s) -- ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1870: sgl-kernel-npu-deep-ep in 'deep_ep_sglang': environment has no interpreter; API unverified (BLOCKED)"
     },
     {
       "area": "NPU execution",
