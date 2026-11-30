@@ -40,19 +40,22 @@ class DeepEPSGLangBackend(AscendEPBackend):
         buffer = getattr(self.layer, "buffer", None)
         if buffer is not None:
             return buffer
+        import inspect
+
         from deep_ep import Buffer
 
         dist = self.context.dist
         # The native kernels use the group's communication window as scratch; the
         # runner's barriers and gradient collectives stay on WORLD.
         group = dist.new_group(backend="hccl")
-        # The fork's mesh-clos Buffer is an explicit-size MTE runtime: it accepts only the
-        # documented defaults, so num_qps_per_rank stays 24 and the runtime must be told to
-        # release explicitly -- otherwise __init__ raises NotImplementedError
-        # ("Buffer supports only the single-domain MTE resource runtime").
-        # The mesh-clos runtime requires the capacity to be a multiple of 2 MiB;
-        # int(2e9) is not (2e9 % 2 MiB != 0) and __init__ rejects it.
-        buffer = Buffer(group, 2 * 1024 ** 3, explicitly_destroy=True)
+        # Two DeepEP builds expose this operator's API: the lueelu fork's mesh-clos
+        # Buffer (an explicit-size MTE runtime: only its defaults are accepted, the
+        # capacity must be 2 MiB-aligned, and it must be told to release explicitly)
+        # and the sgl-kernel-npu Buffer (no such keyword).  Ask the class what it
+        # accepts instead of hard-coding one build's contract.
+        accepted = inspect.signature(Buffer.__init__).parameters
+        options = {"explicitly_destroy": True} if "explicitly_destroy" in accepted else {}
+        buffer = Buffer(group, 2 * 1024 ** 3, **options)
         self.layer.sgl_group = group
         self.layer.buffer = buffer
 

@@ -1,37 +1,58 @@
-"""The sglang backend must build the fork's mesh-clos Buffer with documented options.
+"""The sglang backend builds the DeepEP Buffer of whichever build is installed.
 
-The fork raises NotImplementedError("Buffer supports only the single-domain MTE
-resource runtime") unless num_qps_per_rank keeps its default 24 and
-explicitly_destroy is True; the adapter used num_qps_per_rank=1.
+Two builds expose this operator's API:
+
+* the lueelu fork's mesh-clos ``Buffer`` -- it rejects anything but its defaults,
+  requires ``explicitly_destroy=True`` and a 2 MiB-aligned capacity;
+* the sgl-kernel-npu ``Buffer`` -- it has no ``explicitly_destroy`` parameter.
+
+The adapter therefore asks the class what it accepts instead of hard-coding one
+build's contract, and this test pins both branches.
 """
 import sys
 import types
 
-import torch
-
 from operators.deepep_sglang import backend as sglang
 
 
-class _FakeBuffer:
+class _MeshClosBuffer:
     calls = []
 
-    def __init__(self, group, num_bytes, **kwargs):
-        type(self).calls.append({"group": group, "bytes": num_bytes, "kwargs": kwargs})
+    def __init__(self, group, num_bytes, explicitly_destroy=False):
+        type(self).calls.append({"bytes": num_bytes,
+                                 "kwargs": {"explicitly_destroy": explicitly_destroy}})
 
 
-def test_sglang_buffer_uses_the_supported_runtime_options(monkeypatch):
+class _SglKernelBuffer:
+    calls = []
+
+    def __init__(self, group, num_num_bytes, num_rdma_bytes=0, low_latency_mode=False):
+        type(self).calls.append({"bytes": num_num_bytes,
+                                 "kwargs": {"num_rdma_bytes": num_rdma_bytes}})
+
+
+def _build(monkeypatch, buffer_class):
     module = types.ModuleType("deep_ep")
-    module.Buffer = _FakeBuffer
+    module.Buffer = buffer_class
     monkeypatch.setitem(sys.modules, "deep_ep", module)
 
-    dist = types.SimpleNamespace(new_group=lambda backend: "group", destroy_process_group=lambda g: None)
-    context = types.SimpleNamespace(dist=dist)
-    fake = types.SimpleNamespace(layer=types.SimpleNamespace(), context=context)
+    dist = types.SimpleNamespace(new_group=lambda backend: "group",
+                                 destroy_process_group=lambda group: None)
+    fake = types.SimpleNamespace(layer=types.SimpleNamespace(),
+                                 context=types.SimpleNamespace(dist=dist))
+    buffer_class.calls.clear()
+    return sglang.DeepEPSGLangBackend.sglang_buffer(fake, types.SimpleNamespace())
 
-    _FakeBuffer.calls.clear()
-    buffer = sglang.DeepEPSGLangBackend.sglang_buffer(fake, types.SimpleNamespace())
 
-    assert isinstance(buffer, _FakeBuffer)
-    assert _FakeBuffer.calls[0]["kwargs"] == {"explicitly_destroy": True}
-    capacity = _FakeBuffer.calls[0]["bytes"]
+def test_mesh_clos_buffer_gets_its_documented_options(monkeypatch):
+    buffer = _build(monkeypatch, _MeshClosBuffer)
+    assert isinstance(buffer, _MeshClosBuffer)
+    assert _MeshClosBuffer.calls[0]["kwargs"] == {"explicitly_destroy": True}
+    capacity = _MeshClosBuffer.calls[0]["bytes"]
     assert capacity % (2 << 20) == 0, "the mesh-clos runtime requires 2 MiB alignment"
+
+
+def test_sgl_kernel_buffer_is_not_given_foreign_keywords(monkeypatch):
+    buffer = _build(monkeypatch, _SglKernelBuffer)
+    assert isinstance(buffer, _SglKernelBuffer)
+    assert _SglKernelBuffer.calls[0]["kwargs"] == {"num_rdma_bytes": 0}
