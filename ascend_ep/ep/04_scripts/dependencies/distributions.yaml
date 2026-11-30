@@ -2,10 +2,15 @@
 #
 # Four dependencies in this project share a *name* with an unrelated PyPI project:
 #
-#   megatron (NVIDIA Megatron-LM @baf94af)   vs  PyPI `megatron` / `megatron-core`
-#   mindspeed (Ascend MindSpeed @3f2fb37)    vs  PyPI `mindspeed` (a 0.0.1.dev1 stub)
-#   deep_ep (lueelu DeepEP @83252a5)         vs  PyPI `deep-ep` (1.0.0, unrelated)
-#   deep_gemm (DeepGEMM-Ascend @3a35326)     vs  PyPI `deep-gemm` (1.0.0, unrelated)
+#   megatron (NVIDIA Megatron-LM @685fb8b)  vs  PyPI `megatron` / `megatron-core`
+#   mindspeed (Ascend MindSpeed @3f2fb37)   vs  PyPI `mindspeed` (a 0.0.1.dev1 stub)
+#   deep_ep (lueelu DeepEP @83252a5)        vs  PyPI `deep-ep` (1.0.0, unrelated)
+#   deep_gemm (DeepGEMM-Ascend @3a35326)    vs  PyPI `deep-gemm` (1.0.0, unrelated)
+#
+# `megatron-mindspeed` (NVIDIA Megatron-LM @baf94af) is the second Megatron checkout: the
+# same module and distribution name at a different commit, which is why it lives in
+# another environment.  The `megatron` row below is the pure-Megatron pin (0.20.0); both
+# rows must stay non-substitutable.
 #
 # `pip install <name>` succeeding therefore proves nothing about the code that will
 # run.  This table records the mapping explicitly so the installer and the doctor
@@ -20,7 +25,17 @@ distributions:
     substitutable: false
     reason: >-
       PyPI `megatron-core` is a different distribution (a library split, not the
-      pinned commit), and PyPI `megatron` is an unrelated project.
+      pinned commit), and PyPI `megatron` is an unrelated project.  This row is the
+      Megatron Core 0.20.0 pin used by the pure-Megatron operators.
+  megatron-mindspeed:
+    package_name: null
+    import_modules: [megatron]
+    pypi_same_name: megatron-core
+    substitutable: false
+    reason: >-
+      Megatron Core 0.8.0 for MindSpeed core_r0.8.0: the same module and distribution
+      name as `megatron` at a different commit.  A PyPI `megatron-core` wheel is
+      neither revision, and the two revisions cannot share an interpreter.
   mindspeed:
     package_name: null
     import_modules: [mindspeed]

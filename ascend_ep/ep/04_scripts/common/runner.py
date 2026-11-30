@@ -29,6 +29,7 @@ from common.environment import capture
 from common.observation import from_traffic, unavailable as no_traffic
 from common.registry import registry
 from common.storage import fingerprint, load_json, write_json
+from metrics import overlap as overlap_metrics
 from schemas import result
 
 
@@ -245,6 +246,76 @@ def _rank_checks(item):
     return {"rank": item["rank"], **payload}
 
 
+def _default_overlap(backend, case):
+    """The overlap block a record carries when nothing measured overlap for it.
+
+    ``direct_metrics["overlap"]`` -- a real measurement -- replaces this verbatim after
+    the run, so this is only the honest "nothing was measured here" statement.  It is
+    capability-aware: an operator whose registry entry declares no overlap capability,
+    and a case that never runs communication and compute concurrently, are
+    ``not_applicable`` rather than a claim that an overlap attempt failed.  No ratio is
+    ever written here.
+    """
+    spec = getattr(backend, "spec", None)
+    capability = overlap_metrics.overlap_capability(spec)
+    if capability is False:
+        return overlap_metrics.not_applicable(
+            "the operator declares no communication/compute overlap capability "
+            "(implementation.overlap.capability is false), so there is nothing to measure")
+    if capability is True:
+        if overlap_metrics.declared_measurement_method(spec) == "profiler_timeline":
+            # The operator's overlap only exists on the device timeline, and this task
+            # carries no parsed profiler artifact: the fused execution happened, but it
+            # cannot be observed.
+            return overlap_metrics.not_exposed(
+                "the operator's overlap is only observable on a device timeline, and this "
+                "task carries no parsed profiler artifact, so the interval intersection "
+                "cannot be computed")
+        return overlap_metrics.not_measured(
+            "the operator declares a communication/compute overlap capability, but this "
+            "task measured neither a serial/overlap pair nor a parsed profiler timeline")
+    category = getattr(case, "category", None) or "non-overlap"
+    if category != "overlap":
+        return overlap_metrics.not_applicable(
+            f"a '{category}' case runs no communication and compute concurrently, so no "
+            f"overlap exists to measure; no serial/overlap pair and no profiler timeline "
+            f"describe it")
+    return overlap_metrics.not_measured(
+        "the case has no serial/overlap pair and no profiler timeline was parsed for it")
+
+
+#: Cases that measure the *same* work twice -- a serial composition and a fused entry
+#: point -- so the operator's overlap is proven by a phase pair rather than observed on a
+#: timeline.  These are the pairs ``analysis.comparison.fusion`` joins; that module is a
+#: downstream layer, so the set is restated here instead of imported.
+SERIAL_OVERLAP_PAIR_CASES = frozenset({"FUSE-001", "FUSE-002", "FUSE-003", "FUSE-004"})
+
+
+def _implementation(backend):
+    """The operator's declared ``implementation`` block, or ``None``.
+
+    ``getattr`` keeps an old adapter or a hardware baseline (no spec at all) from raising;
+    the block is written to the record verbatim so a result can never be read without the
+    path that produced it.
+    """
+    block = getattr(getattr(backend, "spec", None), "implementation", None)
+    return block if isinstance(block, dict) else None
+
+
+def _overlap_mode(backend, case):
+    """``none``/``serial``/``overlapped``/``timeline_only`` for this record's operator.
+
+    A hardware baseline carries no operator spec.  Its overlap family *is* the
+    communication-only / compute-only / concurrent triple, so the mode is ``overlapped``
+    by construction; every other spec-less case declares nothing and gets ``None``.
+    """
+    spec = getattr(backend, "spec", None)
+    if spec is None:
+        return "overlapped" if getattr(case, "category", None) == "overlap" else None
+    return overlap_metrics.overlap_mode(spec, case=case,
+                                        pair_cases=SERIAL_OVERLAP_PAIR_CASES)
+
+
 # ----------------------------------------------------------------- execution --
 
 def run_task(ctx, task, record, output, profile):
@@ -421,7 +492,17 @@ def run_task(ctx, task, record, output, profile):
                           rank_checks),
                       raw_samples=ranks, latency=timings,
                       memory={"ranks": [item["memory"] for item in ranks], "unit": "bytes", "scope": "per rank"},
-                      overlap={"internal_overlap_ratio": None, "reason": "requires separate profiling and internal instrumentation"})
+                      # A real overlap measurement (`direct_metrics["overlap"]` below)
+                      # replaces this block verbatim; without one the record says what is
+                      # missing instead of carrying a placeholder ratio.
+                      overlap=_default_overlap(backend, case),
+                      # The operator's declared implementation, written whole (never a
+                      # subset) and read defensively so a spec without the block -- or a
+                      # hardware task with no spec at all -- cannot raise here.
+                      implementation=_implementation(backend),
+                      execution_type=overlap_metrics.execution_type(
+                          getattr(backend, "spec", None)),
+                      overlap_mode=_overlap_mode(backend, case))
         if traces:
             tokens = works[0].route.tokens
             record["workload"] = {**cfg["model"], "tokens_per_rank": tokens,

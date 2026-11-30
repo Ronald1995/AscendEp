@@ -200,14 +200,16 @@ python run_benchmark.py pipeline --config configs/smoke_cpu.yaml \
 
 ## 6. Isolated environments
 
-Two families install the **same** Python module name, so they cannot share an interpreter:
+Families that install the **same** Python module name cannot share an interpreter:
 
 | Environment | Installs | Conflicts with |
 |---|---|---|
-| `base` | framework, CANN extensions, SHMEM, FSDPTurbo, MegaMoE, Megatron, MindSpeed, DeepGEMM, vllm-ascend, vendored ascendep | -- |
+| `base` | framework, CANN extensions, SHMEM, FSDPTurbo, MegaMoE, DeepGEMM, vllm-ascend, vendored ascendep (no Megatron, no MindSpeed) | -- |
 | `deep_ep_lueelu` | `deep_ep`, `deep_ep_experimental` (lueelu/DeepEP @83252a5) | -- |
 | `moonep_npu` | `moonep`, `npu_patch` (MoonEP `dev_npu` @b4127ba) | `moonep_dedup` |
 | `moonep_dedup` | `moonep`, `npu_patch` (MoonEP `dev_server_dedup` @d8495c4) | `moonep_npu` |
+| `megatron_core` | `megatron` = Megatron Core 0.20.0 (`core_v0.20.0` @685fb8bd) for `allgather_megatron`/`alltoall_megatron` | `mindspeed` |
+| `mindspeed` | `mindspeed` @3f2fb370 + `megatron-mindspeed` = Megatron Core 0.8.0 (`core_v0.8.0` @baf94af3) for the MindSpeed operators | `megatron_core` |
 
 `dependencies/environments/map.yaml` assigns every operator to an environment and
 `common/registry.py` exposes it as `Operator.environment`. To run one operator family in its
@@ -221,6 +223,19 @@ own interpreter:
 The doctor's `environment.isolation` check fails when two conflicting families are
 importable in one interpreter, because that is how a run silently measures the wrong
 implementation.
+
+`dependencies/manifest.yaml` is the only version authority: the environment files name
+what a venv installs, never a numeric version, and `third_party/sources.yaml` is generated
+from the manifest (`python scripts/source_catalog.py --check`). After changing a pin or an
+environment run
+
+```sh
+python scripts/source_catalog.py --check     # manifest -> catalogue, no drift
+python scripts/dependency_audit.py --check   # manifest <-> map <-> registry <-> docs
+```
+
+and never upgrade a dependency to make an audit green: an upgrade is a version decision
+that needs build + run + benchmark evidence, not a documentation fix.
 
 ## Common blockers
 

@@ -4,10 +4,9 @@ title: Framework and CANN extension environment
 description: >-
   The default environment. It carries the framework (torch, numpy, PyYAML, jsonschema),
   the CANN extensions (torch_npu, cann_ops_transformer), the source builds that have no
-  conflicting sibling (SHMEM, FSDPTurbo, MegaMoE, Megatron, MindSpeed, DeepGEMM,
-  vllm-ascend) and the vendored ascendep adapter tree. Everything that does not install a
-  module name another family also installs lives here, so a normal benchmark needs one
-  interpreter.
+  conflicting sibling (SHMEM, FSDPTurbo, MegaMoE, DeepGEMM, vllm-ascend) and the
+  vendored ascendep adapter tree. Everything that does not install a module name another
+  family also installs lives here, so a normal benchmark needs one interpreter.
 isolated: false
 python: ">=3.10,<3.13"
 requirements:
@@ -19,5 +18,9 @@ installs:
 notes: >-
   A dependency joins this environment when its `modules` are unique in the catalog. When
   two dependencies claim the same module, at least one of them must move to an isolated
-  environment (see deep_ep_lueelu, moonep_npu, moonep_dedup) instead of being installed
-  over the other.
+  environment (see deep_ep_lueelu, moonep_npu, moonep_dedup, megatron_core, mindspeed)
+  instead of being installed over the other.  Megatron and MindSpeed are therefore not
+  here: `megatron` (Megatron Core 0.20.0) lives in `megatron_core`, and `mindspeed` with
+  `megatron-mindspeed` (Megatron Core 0.8.0) lives in `mindspeed`, because both install
+  the module name `megatron`.  `base` carries no `megatron` module at all, so
+  `import megatron` in an operator interpreter can only be the family's own pin.

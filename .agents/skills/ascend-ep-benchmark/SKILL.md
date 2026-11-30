@@ -131,6 +131,7 @@ else still runs. A blocked task is never a pass.
 | environment gates, dependencies, kernel build | `python scripts/doctor.py`, `scripts/install_deps.sh`, `kernels/asc_comm/build.sh` |
 | third-party sources (online prepare / offline verify) | `python scripts/fetch_third_party.py --check` / `--fetch` |
 | source catalogue consistency (manifest → catalogue) | `python scripts/source_catalog.py --check` |
+| dependency consistency (manifest ↔ environments ↔ registry ↔ docs) | `python scripts/dependency_audit.py --check [--runtime]` |
 | the exact install plan, including offline | `python scripts/dependency_plan.py --profile all [--offline]` |
 | per-operator dependency readiness | `python scripts/dependency_report.py` |
 | isolated environments | `python scripts/env_manager.py --base-check` / `--check` / `--create` |
@@ -188,9 +189,10 @@ Rules that keep the pipeline honest:
   `aiv/write_nbi/kernel.cpp` / `ccu/dsl/kernel.cpp` are absent — a host link is not a
   device kernel;
 * a similarly named PyPI project is never a substitute; `dependencies/distributions.yaml`
-  records the four traps (megatron/megatron-core, mindspeed, deep-ep, deep-gemm) and
-  `common/distributions.py::check_module_origin` verifies the imported module actually
-  lives in the pinned checkout;
+  records the traps (megatron / megatron-core, megatron-mindspeed, mindspeed, deep-ep,
+  deep-gemm) and `common/distributions.py::check_module_origin` verifies the imported module
+  actually lives in the pinned checkout. The two Megatron rows are the same module at two
+  commits, so "the import worked" says nothing about which revision ran;
 * torch and torch_npu come from the container and are never installed or downgraded;
 * HCCL and HCOMM come from CANN: not third-party sources, never reinstalled here;
 * Python packages default to the TUNA mirror
@@ -252,16 +254,45 @@ operators:
   deepep_lueelu:
     environment: operator_deepep_lueelu   # this operator's own venv
     closure: deep_ep_lueelu               # the family whose packages land in it
+  allgather_megatron:
+    environment: megatron_core            # a validated family venv, not a per-operator one
+    closure: megatron_core
 ```
 
-* an operator without a dedicated environment file materialises `operator_default`, a venv
-  created with `--system-site-packages`, so the container's torch / torch_npu / CANN stack
-  is visible without being reinstalled;
-* `closure` keeps isolation cheap: an operator whose closure is `base` installs nothing on
-  top of the inherited stack, while `deep_ep_lueelu` installs that family's pinned packages
-  into the operator's own interpreter;
+The validated *family* environments are the only shared ones, and each exists because two
+families install the same module name:
+
+| environment | operators | what it pins |
+|---|---|---|
+| `deep_ep_lueelu` | `deepep_ascend`, `deepep_cann`, `deepep_direct_lueelu`, `deepep_lueelu`, `deepep_sglang`, `dispatch_ffn_combine_sglang`, `ep_gmm_fused_lueelu`, `fused_deep_moe_sglang`, `megamoe_lueelu` | `deep_ep` @83252a5 |
+| `moonep_npu` | `moonep`, `moonep_dynamic_planner` | `moonep` + `npu_patch` @b4127ba |
+| `moonep_dedup` | `moonep_server_dedup` | `moonep` + `npu_patch` @d8495c4 |
+| `megatron_core` | `allgather_megatron`, `alltoall_megatron` | `megatron` = Megatron Core 0.20.0 (`core_v0.20.0` @685fb8bd) |
+| `mindspeed` | `allgather_overlap_mindspeed`, `hierarchical_alltoallv_mindspeed` | `mindspeed` @3f2fb370 + `megatron-mindspeed` = Megatron Core 0.8.0 (`core_v0.8.0` @baf94af3) |
+
+* every other operator materialises `operator_default`: its own venv, created with
+  `--system-site-packages`, so the container's torch / torch_npu / CANN stack is visible
+  without being reinstalled. `closure` keeps isolation cheap: an operator whose closure is
+  `base` installs nothing on top of the inherited stack;
+* **a full benchmark groups operators by environment and runs each group in that group's
+  interpreter.** Never assume one shared Python environment: `megatron` at 0.8.0 and at
+  0.20.0 cannot both be importable, and a run that installs one over the other silently
+  measures a different revision. `scripts/dependency_report.py` prints the grouping;
+* the declared environment has to agree with the manifest's `environment` for every
+  dependency it names and with `operators/registry.yaml`'s
+  `implementation.dependencies.environment`; `python scripts/dependency_audit.py --check`
+  is the cross-check, and it also verifies the registry's `lock_reference` against the
+  manifest's `required_by` in both directions;
 * the build tools in `dependencies/python/bootstrap.txt` are re-checked for an *existing*
   venv too, so a venv created before the file existed is repaired instead of reused broken;
+* the runner asks `common/operator_environments.py` for the interpreter; an isolated
+  environment that does not exist is a **blocker** (`environment ... has no interpreter`),
+  never a silent run in the base interpreter;
+* **a failed run prints the environment it actually used** — environment name, interpreter
+  path, and the pinned commit/distribution version of every dependency in the closure
+  (`python scripts/dependency_audit.py --runtime --json`). A traceback without that
+  attribution is not a result: the first question is always "which Megatron/DeepEP/MoonEP
+  revision produced this?";
 * commands that take an operator:
 
 ```sh
@@ -270,19 +301,37 @@ python scripts/dependency_plan.py --operator deepep_lueelu --dry-run
 python scripts/doctor.py --operator deepep_lueelu
 ```
 
-* the runner asks `common/operator_environments.py` for the interpreter; an isolated
-  environment that does not exist is a **blocker** (`environment ... has no interpreter`),
-  never a silent run in the base interpreter.
+### 5.4 Version policy: the manifest is the only authority, and nothing upgrades itself
 
-### 5.4 Source policy: GitCode only
+`dependencies/manifest.yaml` is the single place a dependency version, commit, release tag,
+checkout directory, environment or install recipe is defined. Everything else is derived or
+verified:
 
-The A5 host cannot reach github.com, so every source on the install path is a GitCode URL:
-`DeepEP`, `DeepGEMM-Ascend`, `Megatron-LM` and `vllm-ascend` come from the user's mirrors
-(`gitcode.com/Ronald1995/...`), everything else from its upstream GitCode project.
-`scripts/audit_third_party.py` reports a pin upstream no longer has; a submodule whose
-`.gitmodules` still points at github.com is listed in
-`tests/dependencies/test_gitcode_sources.py` as an explicit, reviewed exception and has to
-be staged as a separate mirror before an offline build.
+* `third_party/sources.yaml` is generated (`scripts/source_catalog.py --write`);
+  `--check` reports `STALE_CATALOG` and the installer refuses before it changes anything;
+* an environment file names *what* a venv installs, never a numeric version; a requirement
+  file pins only what the manifest also declares (`dependencies/python/*.txt` is checked
+  against the catalog by `tests/dependencies/test_manifest_consistency.py`);
+* a pin is proven by **commit** (`git rev-parse HEAD` == the full 40-hex object id) and,
+  for a `release_tag` pin, by `refs/tags/<tag>^{commit}` (never the tag object, never "the
+  clone succeeded"). A distribution is proven by `importlib.metadata.version(<name>)`
+  against the manifest's `distribution_version` — an import that happens to succeed is not
+  evidence of the pinned release;
+* **no automatic upgrades.** `scripts/audit_third_party.py` may write
+  `third_party/dependency_upgrade_candidates.yaml`, but a candidate is evidence with
+  `decision: pending`, never a new baseline. Moving a pin needs build + run + benchmark
+  evidence and a recorded reason; a newer tag is not a documentation fix;
+* **`scripts/dependency_audit.py` is the consistency gate**: `--check` exits non-zero when
+  the manifest, `environments/map.yaml`, the operator registry, the generated catalogue or
+  a README/doc pin disagree, and `--runtime` adds the installed-vs-declared comparison for
+  the current interpreter (a module that is not importable is a WARNING, never a pass);
+* the A5 host cannot reach github.com, so every source on the install path is a GitCode URL:
+  `DeepEP`, `DeepGEMM-Ascend`, `Megatron-LM` and `vllm-ascend` come from the user's mirrors
+  (`gitcode.com/Ronald1995/...`), everything else from its upstream GitCode project.
+  `scripts/audit_third_party.py` reports a pin upstream no longer has; a submodule whose
+  `.gitmodules` still points at github.com is listed in
+  `tests/dependencies/test_gitcode_sources.py` as an explicit, reviewed exception and has to
+  be staged as a separate mirror before an offline build.
 
 ## 6. Test plan generation
 

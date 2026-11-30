@@ -402,6 +402,21 @@ def numeric_path_diff(left, right):
     return "; ".join(parts) or "declared numeric contract differs"
 
 
+def implementation_dimensions(record):
+    """The measured implementation: execution type and overlap mode.
+
+    A native framework E2E latency, a native-communication + shared-GMM latency and a
+    native fused operator latency answer different questions even when the case, the
+    EP size, the dtype and the hardware agree.  They therefore never share a
+    comparison group; the report keeps them in separate sections instead of ranking
+    one implementation against another as if the numbers were interchangeable.
+    """
+    return {
+        "execution_type": record.get("execution_type"),
+        "overlap_mode": record.get("overlap_mode"),
+    }
+
+
 def condition_dimensions(record, *, include_numeric=True):
     """Every dimension that decides the test condition, never the backend.
 
@@ -419,6 +434,7 @@ def condition_dimensions(record, *, include_numeric=True):
         "timing": timing_dimensions(record),
         "mode": mode_dimensions(record),
         "scale": scale_dimensions(record),
+        "implementation": implementation_dimensions(record),
     }
     if include_numeric:
         dimensions["numeric"] = numeric_dimensions(record)
@@ -573,6 +589,7 @@ _DIMENSIONS = (
     ("workload", workload_dimensions),
     ("timing boundary", timing_dimensions),
     ("execution mode (dedup/load balance/completion)", mode_dimensions),
+    ("implementation (execution type/overlap mode)", implementation_dimensions),
     ("numeric contract (activation/weight/block/scale path)", numeric_dimensions),
     ("EP size / TP size", scale_dimensions),
 )

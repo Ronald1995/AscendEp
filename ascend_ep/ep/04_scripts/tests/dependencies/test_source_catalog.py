@@ -75,10 +75,15 @@ def test_source_catalog_matches_manifest(manifest, tmp_path, monkeypatch):
 
 
 def test_a_short_sha_cannot_be_generated_into_the_catalogue(manifest):
-    """A short SHA is not a pin, and the generator refuses to write one."""
+    """A short SHA is not a pin, and the generator refuses to write one.
+
+    Uses a `commit`-pinned dependency on purpose: `megatron` is a `release_tag` pin now
+    (the tag resolves to the commit), so truncating its pin value would shorten a tag
+    name, not a commit id.
+    """
     broken = deepcopy(manifest)
     for entry in broken["dependencies"]:
-        if entry["id"] == "megatron":
+        if entry["id"] == "fsdp-turbo":
             entry["install_spec"]["source"]["pin"]["value"] = entry["pin"]["value"][:7]
     with pytest.raises(source_catalog.SourceCatalogError, match="40-hex"):
         source_catalog.build(broken)

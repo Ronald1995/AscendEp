@@ -1,13 +1,14 @@
-"""Expanded native communication and expert backend for deepep_direct_lueelu."""
-from operators.expanded_deepep import ExpandedDeepEPBackend
+"""Expanded native communication and shared-GMM expert backend for deepep_direct_lueelu."""
+from operators.communication_gmm import ExpandedCommunicationGMMBackend
 
 
-class DeepEPDirectLueELUBackend(ExpandedDeepEPBackend):
+class DeepEPDirectLueELUBackend(ExpandedCommunicationGMMBackend):
     """The expanded DeepEP forward and communication pair.
 
     Entry points: ``dispatch`` (plus ``issue_dispatch`` for the async case),
     ``combine`` (plus ``issue_combine``) and ``moe_forward`` (whose autograd graph
-    carries the gradients).
+    carries the gradients: the native ``Dispatch``/``Combine`` around the shared
+    standard GMM).
     """
 
     CAPABILITIES = ("moe_forward", "moe_backward", "router_weight_grad",

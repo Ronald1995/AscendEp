@@ -1,4 +1,12 @@
-"""Expanded BF16 DeepEP calls with verifiable route and expert metadata."""
+"""Expanded BF16 DeepEP calls with verifiable route and expert metadata.
+
+This module owns the *communication* half of the expanded DeepEP family: the
+buffer, the dispatch/combine pair (with its async spellings) and the route labels
+the layout is validated against.  The expert half is the shared standard GMM and
+lives in :mod:`operators.communication_gmm`, so the vendored
+``ep.deepep_ascend.demo.expanded_forward`` per-expert loop is no longer part of any
+measured path.
+"""
 from dataclasses import dataclass
 
 from common.backend import BenchmarkUnavailable, CombineResult, DispatchResult
@@ -36,18 +44,6 @@ class ExpandedDeepEPBackend(AscendEPBackend):
             explicitly_destroy=True, **options,
         )
         self.layer.release_buffer = self.layer.buffer.destroy
-        if self.spec.id in {"deepep_lueelu", "deepep_direct_lueelu"}:
-            from ep.deepep_ascend import demo
-            self.expanded_forward = demo.expanded_forward
-
-    def moe_forward(self, work):
-        if self.spec.id == "deepep_ascend":
-            return super().moe_forward(work)
-        torch = self.context.torch
-        self.layer.gate_up_proj = torch.cat((work.w_gate, work.w_up), dim=1)
-        kind, options = self.buffer_type()
-        return self.expanded_forward(self.layer, work.hidden_states, work.topk_ids,
-                                     work.topk_weights, kind, **options)
 
     def prepare_communication(self, work):
         from baselines.reference.collectives import gather_rows
@@ -78,8 +74,9 @@ class ExpandedDeepEPBackend(AscendEPBackend):
                 event.current_stream_wait()
             route = cached
             if route is None:
-                prefix = [0, *handle.psum_num_recv_tokens_per_expert.tolist()]
-                counts = tuple(stop - start for start, stop in zip(prefix, prefix[1:]))
+                from operators.communication_gmm import counts_from_handle
+
+                counts = counts_from_handle(handle, rows)
                 ids = torch.repeat_interleave(
                     torch.tensor(work.local_experts, device=rows.device),
                     torch.tensor(counts, device=rows.device), output_size=len(rows),

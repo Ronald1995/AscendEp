@@ -172,6 +172,230 @@
     },
     "profiling_artifacts": {
       "type": "array"
+    },
+    "overlap": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The unified communication/compute overlap block (metrics/overlap.py). `null` means no block was written for this record (a record older than the block, or a task that never reached the measurement). A block always carries `status`, `measurement_method` and `validation`: `status` is `measured` only when a serial/overlap phase pair or a parsed profiler timeline exists; `not_measured` means the capability exists but nothing measured it; `not_exposed` means fused execution exists but no timeline can be observed; `unsupported` means the dependency or hardware cannot measure it. Every number is `null` when it was not measured -- never 0, and never derived from a latency ratio. `saved_ms` is T_serial - T_overlap and is kept raw (a negative value means the fused run was slower). `communication_hiding_ratio` (saved / communication-only time) and `timeline_overlap_ratio` (interval intersection / communication busy time) are different metrics and are never substituted for one another.",
+      "properties": {
+        "applicable": {
+          "type": "boolean",
+          "description": "True when the operator can overlap communication and compute at all; false for a case that moves no communication or runs no compute (there is nothing to hide)."
+        },
+        "status": {
+          "enum": [
+            "measured",
+            "not_measured",
+            "not_exposed",
+            "unsupported"
+          ]
+        },
+        "measurement_method": {
+          "enum": [
+            "serial_vs_overlap",
+            "profiler_timeline",
+            "none"
+          ]
+        },
+        "comm_only_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "T_comm: the communication phase measured on its own, in ms."
+        },
+        "compute_only_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "T_compute: the compute phase measured on its own, in ms."
+        },
+        "serial_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "T_serial: the serial composition of the two phases, in ms."
+        },
+        "overlap_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "T_overlap: the same work executed as one fused/concurrent phase, in ms."
+        },
+        "saved_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "T_serial - T_overlap, kept raw even when negative; never clamped and never dropped."
+        },
+        "communication_hiding_ratio": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Percent points: saved_ms / comm_only_ms * 100."
+        },
+        "overlap_efficiency": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Percent points: saved_ms / min(comm_only_ms, compute_only_ms) * 100."
+        },
+        "exposed_comm_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "max(0, comm_only_ms - saved_ms), in ms."
+        },
+        "overlap_speedup": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "serial_ms / overlap_ms."
+        },
+        "timeline_overlap_ratio": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "Percent points: interval intersection of the communication and compute unions / communication busy time * 100. Computed from interval arithmetic, never from summed kernel durations; null without a parsed profiler timeline."
+        },
+        "per_rank": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          },
+          "description": "One entry per rank (rank, status, validation and the per-rank metrics). The global block is the rank maximum (the critical path); the rank average is kept in rank_average, never instead of it."
+        },
+        "profiler_trace": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "The profiler interval detail the timeline ratio was computed from (source, unit, communication/compute busy time, overlap, device busy time in ms), or null when no timeline was parsed."
+        },
+        "validation": {
+          "enum": [
+            "pass",
+            "anomaly",
+            "no_overlap",
+            "not_measured"
+          ],
+          "description": "`pass`: the pair agrees with the theoretical bound. `anomaly`: hiding beyond min(T_comm, T_compute), or an input that is not a finite positive number. `no_overlap`: saved_ms <= 0, with the ratio reported as computed. `not_measured`: there is no serial/overlap pair to judge."
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Why a value is missing or flagged, in one sentence."
+        },
+        "rank_max": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "The rank critical path: the maximum of every measured input, with the derived metrics recomputed from those maxima."
+        },
+        "rank_average": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "The mean of every per-rank metric, reported next to rank_max so an imbalance stays visible."
+        }
+      },
+      "required": [
+        "applicable",
+        "status",
+        "measurement_method",
+        "comm_only_ms",
+        "compute_only_ms",
+        "serial_ms",
+        "overlap_ms",
+        "saved_ms",
+        "communication_hiding_ratio",
+        "overlap_efficiency",
+        "exposed_comm_ms",
+        "overlap_speedup",
+        "timeline_overlap_ratio",
+        "per_rank",
+        "profiler_trace",
+        "validation"
+      ]
+    },
+    "implementation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The operator's declared implementation block, copied whole from `backend.spec.implementation`: `type`, `communication` (implementation/api/source), `compute` (implementation/api/module), `overlap` (capability/measurement_method/reason), `dependencies` (environment/lock_reference) and `validation` (which forward/backward/gradient checks the adapter claims). `null` means the record was not produced by an adapter with a spec (a hardware baseline, or a record older than the block). A latency must never be read without it: a native framework E2E latency, a native-communication + shared-GMM latency and a native fused latency are different measurements.",
+      "properties": {
+        "type": {
+          "enum": [
+            "native_framework",
+            "communication_plus_gmm",
+            "native_fused",
+            "native_communication"
+          ]
+        },
+        "communication": {
+          "type": "object"
+        },
+        "compute": {
+          "type": "object"
+        },
+        "overlap": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "The declared overlap capability (`capability`, `measurement_method`, `reason`)."
+        },
+        "dependencies": {
+          "type": "object"
+        },
+        "validation": {
+          "type": "object"
+        }
+      }
+    },
+    "execution_type": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "native_framework",
+        "communication_plus_gmm",
+        "native_fused",
+        "native_communication",
+        null
+      ],
+      "description": "The operator's declared implementation type (`backend.spec.implementation.type`), so a latency can never be read without knowing which path produced it. `null` means the operator declared none."
+    },
+    "overlap_mode": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "none",
+        "serial",
+        "overlapped",
+        "timeline_only",
+        null
+      ],
+      "description": "The operator's declared overlap mode, derived from the implementation block's overlap mapping. `none` means no overlap capability was declared; `timeline_only` means only a device timeline is observable; `serial` means the phases run one after another; `overlapped` means communication and compute share the timeline."
     }
   }
 }

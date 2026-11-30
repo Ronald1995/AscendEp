@@ -1,0 +1,3569 @@
+{
+  "schema_version": 1,
+  "source": "operators/registry.yaml + static scan of the measured adapter path",
+  "evidence_class": "static",
+  "verdict_counts": {
+    "PASS": 35,
+    "WARN": 0,
+    "FAIL": 0
+  },
+  "operators": {
+    "allgather_fsdpturbo": {
+      "execution_type": "native_framework",
+      "environment": "operator_allgather_fsdpturbo",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/allgather_fsdpturbo/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/allgather_fsdpturbo/backend.py",
+          "operators/ascendep.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/allgather_fsdpturbo/demo.py",
+        "helper_modules": [
+          "operators/ascendep.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          }
+        ],
+        "verdict": "PASS: measured path delegates to the vendored upstream implementation"
+      }
+    },
+    "allgather_hccl": {
+      "execution_type": "communication_plus_gmm",
+      "environment": "operator_allgather_hccl",
+      "status": "integrated",
+      "evidence": {
+        "adapter": "operators/allgather_hccl/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/allgather_hccl/backend.py",
+          "baselines/reference/collectives.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/allgather_hccl/demo.py",
+        "helper_modules": [
+          "baselines/reference/collectives.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [
+          {
+            "file": "baselines/reference/collectives.py",
+            "line": 248,
+            "call": "expert_forward"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [],
+        "demo_calls": [],
+        "verdict": "PASS: measured path reaches the shared grouped matmul"
+      }
+    },
+    "allgather_megatron": {
+      "execution_type": "native_framework",
+      "environment": "megatron_core",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/allgather_megatron/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/allgather_megatron/backend.py",
+          "operators/megatron_native.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/allgather_megatron/demo.py",
+        "helper_modules": [
+          "operators/megatron_native.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [
+          {
+            "file": "operators/megatron_native.py",
+            "line": 591,
+            "call": "getattr(..., 'TEGroupedMLP')"
+          },
+          {
+            "file": "operators/megatron_native.py",
+            "line": 597,
+            "call": "getattr(..., 'GroupedMLP')"
+          },
+          {
+            "file": "operators/megatron_native.py",
+            "line": 603,
+            "call": "getattr(..., 'SequentialMLP')"
+          }
+        ],
+        "fused_calls": [],
+        "demo_calls": [],
+        "verdict": "PASS: measured path reaches a native expert module"
+      }
+    },
+    "allgather_overlap_mindspeed": {
+      "execution_type": "native_framework",
+      "environment": "mindspeed",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/allgather_overlap_mindspeed/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/allgather_overlap_mindspeed/backend.py",
+          "operators/ascendep.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/allgather_overlap_mindspeed/demo.py",
+        "helper_modules": [
+          "operators/ascendep.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          }
+        ],
+        "verdict": "PASS: measured path delegates to the vendored upstream implementation"
+      }
+    },
+    "alltoall_fsdpturbo": {
+      "execution_type": "native_framework",
+      "environment": "operator_alltoall_fsdpturbo",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/alltoall_fsdpturbo/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/alltoall_fsdpturbo/backend.py",
+          "operators/ascendep.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/alltoall_fsdpturbo/demo.py",
+        "helper_modules": [
+          "operators/ascendep.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          }
+        ],
+        "verdict": "PASS: measured path delegates to the vendored upstream implementation"
+      }
+    },
+    "alltoall_hccl": {
+      "execution_type": "communication_plus_gmm",
+      "environment": "operator_alltoall_hccl",
+      "status": "integrated",
+      "evidence": {
+        "adapter": "operators/alltoall_hccl/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/alltoall_hccl/backend.py",
+          "baselines/reference/collectives.py"
+        ],
+        "vendored_demo": null,
+        "helper_modules": [
+          "baselines/reference/collectives.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [
+          {
+            "file": "baselines/reference/collectives.py",
+            "line": 248,
+            "call": "expert_forward"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [],
+        "demo_calls": [],
+        "verdict": "PASS: measured path reaches the shared grouped matmul"
+      }
+    },
+    "alltoall_megatron": {
+      "execution_type": "native_framework",
+      "environment": "megatron_core",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/alltoall_megatron/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/alltoall_megatron/backend.py",
+          "operators/megatron_native.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/alltoall_megatron/demo.py",
+        "helper_modules": [
+          "operators/megatron_native.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [
+          {
+            "file": "operators/megatron_native.py",
+            "line": 591,
+            "call": "getattr(..., 'TEGroupedMLP')"
+          },
+          {
+            "file": "operators/megatron_native.py",
+            "line": 597,
+            "call": "getattr(..., 'GroupedMLP')"
+          },
+          {
+            "file": "operators/megatron_native.py",
+            "line": 603,
+            "call": "getattr(..., 'SequentialMLP')"
+          }
+        ],
+        "fused_calls": [],
+        "demo_calls": [],
+        "verdict": "PASS: measured path reaches a native expert module"
+      }
+    },
+    "alltoallv_gmm_cann": {
+      "execution_type": "native_fused",
+      "environment": "operator_alltoallv_gmm_cann",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/alltoallv_gmm_cann/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/alltoallv_gmm_cann/backend.py",
+          "operators/ascendep.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/alltoallv_gmm_cann/demo.py",
+        "helper_modules": [
+          "operators/ascendep.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          }
+        ],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "alltoallv_quant_gmm_cann": {
+      "execution_type": "native_fused",
+      "environment": "operator_alltoallv_quant_gmm_cann",
+      "status": "integrated",
+      "evidence": {
+        "adapter": "operators/alltoallv_quant_gmm_cann/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/alltoallv_quant_gmm_cann/backend.py",
+          "operators/mxfp.py",
+          "baselines/reference/collectives.py",
+          "baselines/reference/collectives.py"
+        ],
+        "vendored_demo": null,
+        "helper_modules": [
+          "operators/mxfp.py",
+          "baselines/reference/collectives.py",
+          "baselines/reference/collectives.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [
+          {
+            "file": "baselines/reference/collectives.py",
+            "line": 248,
+            "call": "expert_forward"
+          },
+          {
+            "file": "baselines/reference/collectives.py",
+            "line": 248,
+            "call": "expert_forward"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/alltoallv_quant_gmm_cann/backend.py",
+            "line": 57,
+            "call": "self.native.npu_alltoallv_quant_gmm"
+          }
+        ],
+        "demo_calls": [],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "chunkmoe_fsdpturbo": {
+      "execution_type": "native_fused",
+      "environment": "operator_chunkmoe_fsdpturbo",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/chunkmoe_fsdpturbo/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/chunkmoe_fsdpturbo/backend.py",
+          "operators/ascendep.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/chunkmoe_fsdpturbo/demo.py",
+        "helper_modules": [
+          "operators/ascendep.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/chunkmoe_fsdpturbo/backend.py",
+            "line": 19,
+            "call": "self.demo.chunkmoe_experts_forward_fn"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/chunkmoe_fsdpturbo/backend.py",
+            "line": 18,
+            "call": "self.demo.EPPlanConfig"
+          },
+          {
+            "file": "operators/chunkmoe_fsdpturbo/backend.py",
+            "line": 19,
+            "call": "self.demo.chunkmoe_experts_forward_fn"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          }
+        ],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "deepep_ascend": {
+      "execution_type": "communication_plus_gmm",
+      "environment": "deep_ep_lueelu",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/deepep_ascend/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/deepep_ascend/backend.py",
+          "operators/communication_gmm.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/deepep_ascend/demo.py",
+        "helper_modules": [
+          "operators/communication_gmm.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 82,
+            "call": "expert_forward_rows"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 104,
+            "call": "shared_expert_forward"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [],
+        "demo_calls": [
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 101,
+            "call": "demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 106,
+            "call": "demo.Combine.apply"
+          }
+        ],
+        "verdict": "PASS: measured path reaches the shared grouped matmul"
+      }
+    },
+    "deepep_cann": {
+      "execution_type": "communication_plus_gmm",
+      "environment": "deep_ep_lueelu",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/deepep_cann/backend.py",
+        "adapter_overrides_moe_forward": true,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/deepep_cann/backend.py",
+          "operators/ascendep.py",
+          "operators/communication_gmm.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/deepep_cann/demo.py",
+        "helper_modules": [
+          "operators/ascendep.py",
+          "operators/communication_gmm.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [
+          {
+            "file": "operators/deepep_cann/backend.py",
+            "line": 31,
+            "call": "shared_expert_forward"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 82,
+            "call": "expert_forward_rows"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 104,
+            "call": "shared_expert_forward"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/deepep_cann/backend.py",
+            "line": 28,
+            "call": "demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/deepep_cann/backend.py",
+            "line": 32,
+            "call": "demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 101,
+            "call": "demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 106,
+            "call": "demo.Combine.apply"
+          }
+        ],
+        "verdict": "PASS: measured path reaches the shared grouped matmul"
+      }
+    },
+    "deepep_direct_lueelu": {
+      "execution_type": "communication_plus_gmm",
+      "environment": "deep_ep_lueelu",
+      "status": "integrated",
+      "evidence": {
+        "adapter": "operators/deepep_direct_lueelu/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/deepep_direct_lueelu/backend.py",
+          "operators/communication_gmm.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/deepep_ascend/demo.py",
+        "helper_modules": [
+          "operators/communication_gmm.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 82,
+            "call": "expert_forward_rows"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 104,
+            "call": "shared_expert_forward"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [],
+        "demo_calls": [
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 101,
+            "call": "demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 106,
+            "call": "demo.Combine.apply"
+          }
+        ],
+        "verdict": "PASS: measured path reaches the shared grouped matmul"
+      }
+    },
+    "deepep_lueelu": {
+      "execution_type": "communication_plus_gmm",
+      "environment": "deep_ep_lueelu",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/deepep_lueelu/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/deepep_lueelu/backend.py",
+          "operators/communication_gmm.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/deepep_lueelu/demo.py",
+        "helper_modules": [
+          "operators/communication_gmm.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 82,
+            "call": "expert_forward_rows"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 104,
+            "call": "shared_expert_forward"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [],
+        "demo_calls": [
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 101,
+            "call": "demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 106,
+            "call": "demo.Combine.apply"
+          }
+        ],
+        "verdict": "PASS: measured path reaches the shared grouped matmul"
+      }
+    },
+    "deepep_sglang": {
+      "execution_type": "communication_plus_gmm",
+      "environment": "deep_ep_lueelu",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/deepep_sglang/backend.py",
+        "adapter_overrides_moe_forward": true,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/deepep_sglang/backend.py",
+          "baselines/reference/experts.py",
+          "operators/ascendep.py",
+          "operators/communication_gmm.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/deepep_sglang/demo.py",
+        "helper_modules": [
+          "baselines/reference/experts.py",
+          "operators/ascendep.py",
+          "operators/communication_gmm.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 130,
+            "call": "torch.nn.functional.linear",
+            "function": "_reference_group",
+            "inside_loop": false
+          }
+        ],
+        "oracle_linear_calls": [
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 130,
+            "call": "torch.nn.functional.linear"
+          }
+        ],
+        "grouped_matmul": [
+          {
+            "file": "operators/deepep_sglang/backend.py",
+            "line": 35,
+            "call": "shared_expert_forward"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 103,
+            "call": "torch_npu.npu_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 183,
+            "call": "_native_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 185,
+            "call": "_reference_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 201,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 210,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 212,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 234,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 241,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 242,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 250,
+            "call": "grouped_linear"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 263,
+            "call": "grouped_linear"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 269,
+            "call": "gmm1"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 270,
+            "call": "gmm2"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 275,
+            "call": "expert_forward_rows"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 82,
+            "call": "expert_forward_rows"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 104,
+            "call": "shared_expert_forward"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/deepep_sglang/backend.py",
+            "line": 29,
+            "call": "demo.Route"
+          },
+          {
+            "file": "operators/deepep_sglang/backend.py",
+            "line": 30,
+            "call": "demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/deepep_sglang/backend.py",
+            "line": 36,
+            "call": "demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 101,
+            "call": "demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 106,
+            "call": "demo.Combine.apply"
+          }
+        ],
+        "verdict": "PASS: measured path reaches the shared grouped matmul"
+      }
+    },
+    "dispatch_ffn_combine_sglang": {
+      "execution_type": "native_fused",
+      "environment": "deep_ep_lueelu",
+      "status": "integrated",
+      "evidence": {
+        "adapter": "operators/dispatch_ffn_combine_sglang/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/dispatch_ffn_combine_sglang/backend.py",
+          "operators/sglang_fused.py"
+        ],
+        "vendored_demo": null,
+        "helper_modules": [
+          "operators/sglang_fused.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/sglang_fused.py",
+            "line": 76,
+            "call": "self.buffer.fused_deep_moe"
+          }
+        ],
+        "demo_calls": [],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "dispatch_ffn_combine_vllm_ascend": {
+      "execution_type": "native_fused",
+      "environment": "operator_dispatch_ffn_combine_vllm_ascend",
+      "status": "integrated",
+      "evidence": {
+        "adapter": "operators/dispatch_ffn_combine_vllm_ascend/backend.py",
+        "adapter_overrides_moe_forward": true,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/dispatch_ffn_combine_vllm_ascend/backend.py",
+          "baselines/reference/collectives.py",
+          "baselines/reference/experts.py"
+        ],
+        "vendored_demo": null,
+        "helper_modules": [
+          "baselines/reference/collectives.py",
+          "baselines/reference/experts.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 130,
+            "call": "torch.nn.functional.linear",
+            "function": "_reference_group",
+            "inside_loop": false
+          }
+        ],
+        "oracle_linear_calls": [
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 130,
+            "call": "torch.nn.functional.linear"
+          }
+        ],
+        "grouped_matmul": [
+          {
+            "file": "operators/dispatch_ffn_combine_vllm_ascend/backend.py",
+            "line": 42,
+            "call": "gmm1"
+          },
+          {
+            "file": "baselines/reference/collectives.py",
+            "line": 248,
+            "call": "expert_forward"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 103,
+            "call": "torch_npu.npu_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 183,
+            "call": "_native_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 185,
+            "call": "_reference_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 201,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 210,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 212,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 234,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 241,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 242,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 250,
+            "call": "grouped_linear"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 263,
+            "call": "grouped_linear"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 269,
+            "call": "gmm1"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 270,
+            "call": "gmm2"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 275,
+            "call": "expert_forward_rows"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [],
+        "demo_calls": [
+          {
+            "file": "operators/dispatch_ffn_combine_vllm_ascend/backend.py",
+            "line": 25,
+            "call": "getattr(..., 'dispatch_ffn_combine')"
+          }
+        ],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "domino_fsdpturbo": {
+      "execution_type": "native_fused",
+      "environment": "operator_domino_fsdpturbo",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/domino_fsdpturbo/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/domino_fsdpturbo/backend.py",
+          "operators/ascendep.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/domino_fsdpturbo/demo.py",
+        "helper_modules": [
+          "operators/ascendep.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          }
+        ],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "ep_gmm_fused_lueelu": {
+      "execution_type": "native_fused",
+      "environment": "deep_ep_lueelu",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/ep_gmm_fused_lueelu/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/ep_gmm_fused_lueelu/backend.py",
+          "operators/ascendep.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/ep_gmm_fused_lueelu/demo.py",
+        "helper_modules": [
+          "operators/ascendep.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          }
+        ],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "fused_deep_moe_sglang": {
+      "execution_type": "native_fused",
+      "environment": "deep_ep_lueelu",
+      "status": "integrated",
+      "evidence": {
+        "adapter": "operators/fused_deep_moe_sglang/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/fused_deep_moe_sglang/backend.py",
+          "operators/sglang_fused.py"
+        ],
+        "vendored_demo": null,
+        "helper_modules": [
+          "operators/sglang_fused.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/sglang_fused.py",
+            "line": 76,
+            "call": "self.buffer.fused_deep_moe"
+          }
+        ],
+        "demo_calls": [],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "fused_fsdpturbo": {
+      "execution_type": "native_fused",
+      "environment": "operator_fused_fsdpturbo",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/fused_fsdpturbo/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/fused_fsdpturbo/backend.py",
+          "operators/ascendep.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/fused_fsdpturbo/demo.py",
+        "helper_modules": [
+          "operators/ascendep.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          }
+        ],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "hierarchical_alltoallv_mindspeed": {
+      "execution_type": "native_framework",
+      "environment": "mindspeed",
+      "status": "integrated",
+      "evidence": {
+        "adapter": "operators/hierarchical_alltoallv_mindspeed/backend.py",
+        "adapter_overrides_moe_forward": true,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/hierarchical_alltoallv_mindspeed/backend.py",
+          "operators/hierarchical_alltoallv_mindspeed/native.py",
+          "operators/hierarchical_alltoallv_mindspeed/native.py",
+          "baselines/reference/experts.py",
+          "operators/hierarchical_alltoallv_mindspeed/native.py"
+        ],
+        "vendored_demo": null,
+        "helper_modules": [
+          "operators/hierarchical_alltoallv_mindspeed/native.py",
+          "operators/hierarchical_alltoallv_mindspeed/native.py",
+          "baselines/reference/experts.py",
+          "operators/hierarchical_alltoallv_mindspeed/native.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 130,
+            "call": "torch.nn.functional.linear",
+            "function": "_reference_group",
+            "inside_loop": false
+          }
+        ],
+        "oracle_linear_calls": [
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 130,
+            "call": "torch.nn.functional.linear"
+          }
+        ],
+        "grouped_matmul": [
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 103,
+            "call": "torch_npu.npu_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 183,
+            "call": "_native_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 185,
+            "call": "_reference_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 201,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 210,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 212,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 234,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 241,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 242,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 250,
+            "call": "grouped_linear"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 263,
+            "call": "grouped_linear"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 269,
+            "call": "gmm1"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 270,
+            "call": "gmm2"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 275,
+            "call": "expert_forward_rows"
+          }
+        ],
+        "native_experts": [
+          {
+            "file": "operators/hierarchical_alltoallv_mindspeed/backend.py",
+            "line": 35,
+            "call": "from mindspeed.core.transformer.moe.experts import group_mlp_forward"
+          },
+          {
+            "file": "operators/hierarchical_alltoallv_mindspeed/backend.py",
+            "line": 36,
+            "call": "from mindspeed.core.transformer.moe.moe_layer_overlap_all2all import MoELayerOverlapAll2All"
+          }
+        ],
+        "fused_calls": [],
+        "demo_calls": [],
+        "verdict": "PASS: measured path reaches a native expert module"
+      }
+    },
+    "mc2_combine_add_rmsnorm_cann": {
+      "execution_type": "native_fused",
+      "environment": "operator_mc2_combine_add_rmsnorm_cann",
+      "status": "integrated",
+      "evidence": {
+        "adapter": "operators/mc2_combine_add_rmsnorm_cann/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/mc2_combine_add_rmsnorm_cann/backend.py",
+          "operators/cann_special.py"
+        ],
+        "vendored_demo": null,
+        "helper_modules": [
+          "operators/cann_special.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [
+          {
+            "file": "operators/cann_special.py",
+            "line": 63,
+            "call": "expert_forward"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/cann_special.py",
+            "line": 36,
+            "call": "self.native.npu_moe_distribute_dispatch"
+          },
+          {
+            "file": "operators/cann_special.py",
+            "line": 52,
+            "call": "self.native.npu_moe_distribute_combine"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/cann_special.py",
+            "line": 75,
+            "call": "getattr(..., 'npu_moe_distribute_combine_add_rms_norm')"
+          }
+        ],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "mc2_dispatch_cann": {
+      "execution_type": "communication_plus_gmm",
+      "environment": "operator_mc2_dispatch_cann",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/mc2_dispatch_cann/backend.py",
+        "adapter_overrides_moe_forward": true,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/mc2_dispatch_cann/backend.py",
+          "baselines/reference/experts.py",
+          "operators/ascendep.py",
+          "operators/communication_gmm.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/mc2_dispatch_cann/demo.py",
+        "helper_modules": [
+          "baselines/reference/experts.py",
+          "operators/ascendep.py",
+          "operators/communication_gmm.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 130,
+            "call": "torch.nn.functional.linear",
+            "function": "_reference_group",
+            "inside_loop": false
+          }
+        ],
+        "oracle_linear_calls": [
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 130,
+            "call": "torch.nn.functional.linear"
+          }
+        ],
+        "grouped_matmul": [
+          {
+            "file": "operators/mc2_dispatch_cann/backend.py",
+            "line": 44,
+            "call": "shared_expert_forward"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 103,
+            "call": "torch_npu.npu_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 183,
+            "call": "_native_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 185,
+            "call": "_reference_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 201,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 210,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 212,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 234,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 241,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 242,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 250,
+            "call": "grouped_linear"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 263,
+            "call": "grouped_linear"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 269,
+            "call": "gmm1"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 270,
+            "call": "gmm2"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 275,
+            "call": "expert_forward_rows"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 82,
+            "call": "expert_forward_rows"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 104,
+            "call": "shared_expert_forward"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/mc2_dispatch_cann/backend.py",
+            "line": 41,
+            "call": "demo.Exchange"
+          },
+          {
+            "file": "operators/mc2_dispatch_cann/backend.py",
+            "line": 42,
+            "call": "demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/mc2_dispatch_cann/backend.py",
+            "line": 46,
+            "call": "demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 101,
+            "call": "demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 106,
+            "call": "demo.Combine.apply"
+          }
+        ],
+        "verdict": "PASS: measured path reaches the shared grouped matmul"
+      }
+    },
+    "mc2_dispatch_cann_v1": {
+      "execution_type": "communication_plus_gmm",
+      "environment": "operator_mc2_dispatch_cann_v1",
+      "status": "integrated",
+      "evidence": {
+        "adapter": "operators/mc2_dispatch_cann_v1/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/mc2_dispatch_cann_v1/backend.py",
+          "operators/cann_special.py"
+        ],
+        "vendored_demo": null,
+        "helper_modules": [
+          "operators/cann_special.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [
+          {
+            "file": "operators/cann_special.py",
+            "line": 63,
+            "call": "expert_forward"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/cann_special.py",
+            "line": 36,
+            "call": "self.native.npu_moe_distribute_dispatch"
+          },
+          {
+            "file": "operators/cann_special.py",
+            "line": 52,
+            "call": "self.native.npu_moe_distribute_combine"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/cann_special.py",
+            "line": 75,
+            "call": "getattr(..., 'npu_moe_distribute_combine_add_rms_norm')"
+          }
+        ],
+        "verdict": "PASS: measured path reaches the shared grouped matmul"
+      }
+    },
+    "mc2_dispatch_cann_v3": {
+      "execution_type": "communication_plus_gmm",
+      "environment": "operator_mc2_dispatch_cann_v3",
+      "status": "integrated",
+      "evidence": {
+        "adapter": "operators/mc2_dispatch_cann_v3/backend.py",
+        "adapter_overrides_moe_forward": true,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/mc2_dispatch_cann_v3/backend.py",
+          "baselines/reference/experts.py"
+        ],
+        "vendored_demo": null,
+        "helper_modules": [
+          "baselines/reference/experts.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 130,
+            "call": "torch.nn.functional.linear",
+            "function": "_reference_group",
+            "inside_loop": false
+          }
+        ],
+        "oracle_linear_calls": [
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 130,
+            "call": "torch.nn.functional.linear"
+          }
+        ],
+        "grouped_matmul": [
+          {
+            "file": "operators/mc2_dispatch_cann_v3/backend.py",
+            "line": 123,
+            "call": "expert_forward"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 103,
+            "call": "torch_npu.npu_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 183,
+            "call": "_native_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 185,
+            "call": "_reference_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 201,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 210,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 212,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 234,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 241,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 242,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 250,
+            "call": "grouped_linear"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 263,
+            "call": "grouped_linear"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 269,
+            "call": "gmm1"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 270,
+            "call": "gmm2"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 275,
+            "call": "expert_forward_rows"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [],
+        "demo_calls": [],
+        "verdict": "PASS: measured path reaches the shared grouped matmul"
+      }
+    },
+    "mc2_fsdpturbo": {
+      "execution_type": "native_fused",
+      "environment": "operator_mc2_fsdpturbo",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/mc2_fsdpturbo/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/mc2_fsdpturbo/backend.py",
+          "operators/ascendep.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/mc2_fsdpturbo/demo.py",
+        "helper_modules": [
+          "operators/ascendep.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          }
+        ],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "megamoe_cann": {
+      "execution_type": "native_fused",
+      "environment": "operator_megamoe_cann",
+      "status": "integrated",
+      "evidence": {
+        "adapter": "operators/megamoe_cann/backend.py",
+        "adapter_overrides_moe_forward": true,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/megamoe_cann/backend.py"
+        ],
+        "vendored_demo": null,
+        "helper_modules": [],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/megamoe_cann/backend.py",
+            "line": 54,
+            "call": "CANNMegaMoEBackend"
+          }
+        ],
+        "demo_calls": [],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "megamoe_deepgemm_ascend": {
+      "execution_type": "native_fused",
+      "environment": "operator_megamoe_deepgemm_ascend",
+      "status": "integrated",
+      "evidence": {
+        "adapter": "operators/megamoe_deepgemm_ascend/backend.py",
+        "adapter_overrides_moe_forward": true,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/megamoe_deepgemm_ascend/backend.py",
+          "operators/mxfp.py",
+          "baselines/reference/collectives.py",
+          "baselines/reference/experts.py"
+        ],
+        "vendored_demo": null,
+        "helper_modules": [
+          "operators/mxfp.py",
+          "baselines/reference/collectives.py",
+          "baselines/reference/experts.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 130,
+            "call": "torch.nn.functional.linear",
+            "function": "_reference_group",
+            "inside_loop": false
+          }
+        ],
+        "oracle_linear_calls": [
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 130,
+            "call": "torch.nn.functional.linear"
+          }
+        ],
+        "grouped_matmul": [
+          {
+            "file": "baselines/reference/collectives.py",
+            "line": 248,
+            "call": "expert_forward"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 103,
+            "call": "torch_npu.npu_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 183,
+            "call": "_native_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 185,
+            "call": "_reference_grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 201,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 210,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 212,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 234,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 241,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 242,
+            "call": "grouped_matmul"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 250,
+            "call": "grouped_linear"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 263,
+            "call": "grouped_linear"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 269,
+            "call": "gmm1"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 270,
+            "call": "gmm2"
+          },
+          {
+            "file": "baselines/reference/experts.py",
+            "line": 275,
+            "call": "expert_forward_rows"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/megamoe_deepgemm_ascend/backend.py",
+            "line": 43,
+            "call": "self.native.transform_weights_for_mega_moe"
+          },
+          {
+            "file": "operators/megamoe_deepgemm_ascend/backend.py",
+            "line": 56,
+            "call": "self.native.fp8_fp4_mega_moe"
+          }
+        ],
+        "demo_calls": [],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "megamoe_fsdpturbo": {
+      "execution_type": "native_fused",
+      "environment": "operator_megamoe_fsdpturbo",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/megamoe_fsdpturbo/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/megamoe_fsdpturbo/backend.py",
+          "operators/ascendep.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/megamoe_fsdpturbo/demo.py",
+        "helper_modules": [
+          "operators/ascendep.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/megamoe_fsdpturbo/backend.py",
+            "line": 17,
+            "call": "MegaMoEFSDPTurboBackend"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          }
+        ],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "megamoe_lueelu": {
+      "execution_type": "native_fused",
+      "environment": "deep_ep_lueelu",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/megamoe_lueelu/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/megamoe_lueelu/backend.py",
+          "operators/ascendep.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/megamoe_lueelu/demo.py",
+        "helper_modules": [
+          "operators/ascendep.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/megamoe_lueelu/backend.py",
+            "line": 17,
+            "call": "MegaMoELueELUBackend"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          }
+        ],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "megamoe_td": {
+      "execution_type": "native_fused",
+      "environment": "operator_megamoe_td",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/megamoe_td/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/megamoe_td/backend.py",
+          "operators/ascendep.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/megamoe_td/demo.py",
+        "helper_modules": [
+          "operators/ascendep.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/megamoe_td/backend.py",
+            "line": 17,
+            "call": "MegaMoETDBackend"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          }
+        ],
+        "verdict": "PASS: measured path calls the native fused operator"
+      }
+    },
+    "moonep": {
+      "execution_type": "communication_plus_gmm",
+      "environment": "moonep_npu",
+      "status": "historical_verified",
+      "evidence": {
+        "adapter": "operators/moonep/backend.py",
+        "adapter_overrides_moe_forward": true,
+        "moe_forward_overridden": true,
+        "measured_files": [
+          "operators/moonep/backend.py",
+          "operators/ascendep.py",
+          "operators/communication_gmm.py"
+        ],
+        "vendored_demo": "operators/vendor/ascendep/ep/moonep/demo.py",
+        "helper_modules": [
+          "operators/ascendep.py",
+          "operators/communication_gmm.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [
+          {
+            "file": "operators/moonep/backend.py",
+            "line": 31,
+            "call": "shared_expert_forward"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 82,
+            "call": "expert_forward_rows"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 104,
+            "call": "shared_expert_forward"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [
+          {
+            "file": "operators/ascendep.py",
+            "line": 255,
+            "call": "torch_npu.npu_moe_distribute_dispatch_v2"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          }
+        ],
+        "demo_calls": [
+          {
+            "file": "operators/moonep/backend.py",
+            "line": 27,
+            "call": "demo.fixed_layout"
+          },
+          {
+            "file": "operators/moonep/backend.py",
+            "line": 28,
+            "call": "demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/moonep/backend.py",
+            "line": 32,
+            "call": "demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 219,
+            "call": "self.demo.forward"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 238,
+            "call": "self.demo.Exchange"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 242,
+            "call": "self.demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 278,
+            "call": "self.demo.Combine.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 311,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 313,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 314,
+            "call": "self.demo.DispatchLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 321,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 326,
+            "call": "self.demo.Route"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 327,
+            "call": "self.demo.CombineLinear.apply"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 357,
+            "call": "self.demo.alltoallv_gmm"
+          },
+          {
+            "file": "operators/ascendep.py",
+            "line": 365,
+            "call": "self.demo.init_udma_group"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 101,
+            "call": "demo.Dispatch.apply"
+          },
+          {
+            "file": "operators/communication_gmm.py",
+            "line": 106,
+            "call": "demo.Combine.apply"
+          }
+        ],
+        "verdict": "PASS: measured path reaches the shared grouped matmul"
+      }
+    },
+    "moonep_dynamic_planner": {
+      "execution_type": "native_framework",
+      "environment": "moonep_npu",
+      "status": "integrated",
+      "evidence": {
+        "adapter": "operators/moonep_dynamic_planner/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": false,
+        "measured_files": [
+          "operators/moonep_dynamic_planner/backend.py",
+          "operators/moonep_dynamic_planner/training.py"
+        ],
+        "vendored_demo": null,
+        "helper_modules": [
+          "operators/moonep_dynamic_planner/training.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [
+          {
+            "file": "operators/moonep_dynamic_planner/training.py",
+            "line": 170,
+            "call": "expert_forward"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [],
+        "demo_calls": [],
+        "verdict": "PASS: communication-only adapter runs no expert compute"
+      }
+    },
+    "moonep_server_dedup": {
+      "execution_type": "native_framework",
+      "environment": "moonep_dedup",
+      "status": "integrated",
+      "evidence": {
+        "adapter": "operators/moonep_server_dedup/backend.py",
+        "adapter_overrides_moe_forward": false,
+        "moe_forward_overridden": false,
+        "measured_files": [
+          "operators/moonep_server_dedup/backend.py",
+          "operators/moonep_dynamic_planner/training.py"
+        ],
+        "vendored_demo": null,
+        "helper_modules": [
+          "operators/moonep_dynamic_planner/training.py"
+        ],
+        "per_expert_linear": [],
+        "precheck_linear": [],
+        "any_linear_calls": [],
+        "oracle_linear_calls": [],
+        "grouped_matmul": [
+          {
+            "file": "operators/moonep_dynamic_planner/training.py",
+            "line": 170,
+            "call": "expert_forward"
+          }
+        ],
+        "native_experts": [],
+        "fused_calls": [],
+        "demo_calls": [],
+        "verdict": "PASS: communication-only adapter runs no expert compute"
+      }
+    }
+  },
+  "overlap_capability_matrix": [
+    {
+      "operator": "allgather_fsdpturbo",
+      "execution_type": "native_framework",
+      "capability": false,
+      "measurement_method": "none",
+      "reason": "single native forward; no exposed overlap control"
+    },
+    {
+      "operator": "allgather_hccl",
+      "execution_type": "communication_plus_gmm",
+      "capability": true,
+      "measurement_method": "serial_vs_overlap",
+      "reason": "L0 concurrency baseline plus the FUSE-001/FUSE-002 serial-vs-overlapped pair"
+    },
+    {
+      "operator": "allgather_megatron",
+      "execution_type": "native_framework",
+      "capability": false,
+      "measurement_method": "none",
+      "reason": "single native forward; no exposed overlap control"
+    },
+    {
+      "operator": "allgather_overlap_mindspeed",
+      "execution_type": "native_framework",
+      "capability": true,
+      "measurement_method": "serial_vs_overlap",
+      "reason": "MindSpeed overlap all-gather has an explicit overlap schedule"
+    },
+    {
+      "operator": "alltoall_fsdpturbo",
+      "execution_type": "native_framework",
+      "capability": false,
+      "measurement_method": "none",
+      "reason": "unfused native path; the fused sibling measures overlap"
+    },
+    {
+      "operator": "alltoall_hccl",
+      "execution_type": "communication_plus_gmm",
+      "capability": true,
+      "measurement_method": "serial_vs_overlap",
+      "reason": "L0 concurrency baseline plus the FUSE-003/FUSE-004 serial-vs-overlapped pair"
+    },
+    {
+      "operator": "alltoall_megatron",
+      "execution_type": "native_framework",
+      "capability": false,
+      "measurement_method": "none",
+      "reason": "single native forward; no exposed overlap control"
+    },
+    {
+      "operator": "alltoallv_gmm_cann",
+      "execution_type": "native_fused",
+      "capability": true,
+      "measurement_method": "profiler_timeline",
+      "reason": "fused op has no serial switch; internal overlap must be read from a trace"
+    },
+    {
+      "operator": "alltoallv_quant_gmm_cann",
+      "execution_type": "native_fused",
+      "capability": true,
+      "measurement_method": "profiler_timeline",
+      "reason": "quantized fused op; internal stages only visible in a trace"
+    },
+    {
+      "operator": "chunkmoe_fsdpturbo",
+      "execution_type": "native_fused",
+      "capability": true,
+      "measurement_method": "serial_vs_overlap",
+      "reason": "chunked native pipeline exposes a chunk-count control"
+    },
+    {
+      "operator": "deepep_ascend",
+      "execution_type": "communication_plus_gmm",
+      "capability": false,
+      "measurement_method": "none",
+      "reason": "EPBuffer dispatch/combine is synchronous in this adapter"
+    },
+    {
+      "operator": "deepep_cann",
+      "execution_type": "communication_plus_gmm",
+      "capability": false,
+      "measurement_method": "none",
+      "reason": "ElasticBuffer dispatch/combine is synchronous in this adapter"
+    },
+    {
+      "operator": "deepep_direct_lueelu",
+      "execution_type": "communication_plus_gmm",
+      "capability": true,
+      "measurement_method": "serial_vs_overlap",
+      "reason": "adapter exposes issue_dispatch/issue_combine for an overlapped schedule"
+    },
+    {
+      "operator": "deepep_lueelu",
+      "execution_type": "communication_plus_gmm",
+      "capability": true,
+      "measurement_method": "serial_vs_overlap",
+      "reason": "adapter exposes issue_dispatch/issue_combine for an overlapped schedule"
+    },
+    {
+      "operator": "deepep_sglang",
+      "execution_type": "communication_plus_gmm",
+      "capability": false,
+      "measurement_method": "none",
+      "reason": "synchronous dispatch/combine in this adapter"
+    },
+    {
+      "operator": "dispatch_ffn_combine_sglang",
+      "execution_type": "native_fused",
+      "capability": true,
+      "measurement_method": "profiler_timeline",
+      "reason": "native fused dispatch+FFN+combine; internal stages only in a trace"
+    },
+    {
+      "operator": "dispatch_ffn_combine_vllm_ascend",
+      "execution_type": "native_fused",
+      "capability": true,
+      "measurement_method": "profiler_timeline",
+      "reason": "native fused dispatch+FFN+combine; internal stages only in a trace"
+    },
+    {
+      "operator": "domino_fsdpturbo",
+      "execution_type": "native_fused",
+      "capability": true,
+      "measurement_method": "serial_vs_overlap",
+      "reason": "native domino pipeline; stage boundaries are observable"
+    },
+    {
+      "operator": "ep_gmm_fused_lueelu",
+      "execution_type": "native_fused",
+      "capability": true,
+      "measurement_method": "profiler_timeline",
+      "reason": "fused EP GMM op; internal stages only visible in a trace"
+    },
+    {
+      "operator": "fused_deep_moe_sglang",
+      "execution_type": "native_fused",
+      "capability": true,
+      "measurement_method": "profiler_timeline",
+      "reason": "native fused DeepMoE; internal stages only in a trace"
+    },
+    {
+      "operator": "fused_fsdpturbo",
+      "execution_type": "native_fused",
+      "capability": true,
+      "measurement_method": "serial_vs_overlap",
+      "reason": "native fused all-to-all + experts; serial pair is alltoall_fsdpturbo"
+    },
+    {
+      "operator": "hierarchical_alltoallv_mindspeed",
+      "execution_type": "native_framework",
+      "capability": true,
+      "measurement_method": "serial_vs_overlap",
+      "reason": "MindSpeed overlap all-to-all-v has an explicit overlap schedule"
+    },
+    {
+      "operator": "mc2_combine_add_rmsnorm_cann",
+      "execution_type": "native_fused",
+      "capability": false,
+      "measurement_method": "none",
+      "reason": "fused combine epilogue only; no expert GMM and no overlap claim"
+    },
+    {
+      "operator": "mc2_dispatch_cann",
+      "execution_type": "communication_plus_gmm",
+      "capability": false,
+      "measurement_method": "none",
+      "reason": "chunked V2 exchange but no asynchronous overlap control in this adapter"
+    },
+    {
+      "operator": "mc2_dispatch_cann_v1",
+      "execution_type": "communication_plus_gmm",
+      "capability": false,
+      "measurement_method": "none",
+      "reason": "V1 dispatch/combine is synchronous in this adapter"
+    },
+    {
+      "operator": "mc2_dispatch_cann_v3",
+      "execution_type": "communication_plus_gmm",
+      "capability": false,
+      "measurement_method": "none",
+      "reason": "dispatch/combine are synchronous in this adapter; the full MoE forward exists only on Atlas A3"
+    },
+    {
+      "operator": "mc2_fsdpturbo",
+      "execution_type": "native_fused",
+      "capability": true,
+      "measurement_method": "profiler_timeline",
+      "reason": "native MC2 fusion; internal overlap only visible in a trace"
+    },
+    {
+      "operator": "megamoe_cann",
+      "execution_type": "native_fused",
+      "capability": true,
+      "measurement_method": "profiler_timeline",
+      "reason": "native MegaMoE fusion; internal overlap only visible in a trace"
+    },
+    {
+      "operator": "megamoe_deepgemm_ascend",
+      "execution_type": "native_fused",
+      "capability": true,
+      "measurement_method": "profiler_timeline",
+      "reason": "native MegaMoE fusion; internal overlap only visible in a trace"
+    },
+    {
+      "operator": "megamoe_fsdpturbo",
+      "execution_type": "native_fused",
+      "capability": true,
+      "measurement_method": "serial_vs_overlap",
+      "reason": "fsdp_turbo MegaMoE exposes a serial and an overlapped entry point"
+    },
+    {
+      "operator": "megamoe_lueelu",
+      "execution_type": "native_fused",
+      "capability": true,
+      "measurement_method": "profiler_timeline",
+      "reason": "native MegaMoE fusion; internal overlap only visible in a trace"
+    },
+    {
+      "operator": "megamoe_td",
+      "execution_type": "native_fused",
+      "capability": true,
+      "measurement_method": "profiler_timeline",
+      "reason": "native MegaMoE fusion; internal overlap only visible in a trace"
+    },
+    {
+      "operator": "moonep",
+      "execution_type": "communication_plus_gmm",
+      "capability": false,
+      "measurement_method": "none",
+      "reason": "MoonEP buffer is synchronous in this adapter"
+    },
+    {
+      "operator": "moonep_dynamic_planner",
+      "execution_type": "native_framework",
+      "capability": false,
+      "measurement_method": "none",
+      "reason": "planner/dedup layer; no independent overlap measurement"
+    },
+    {
+      "operator": "moonep_server_dedup",
+      "execution_type": "native_framework",
+      "capability": false,
+      "measurement_method": "none",
+      "reason": "dedup layer; no independent overlap measurement"
+    }
+  ]
+}

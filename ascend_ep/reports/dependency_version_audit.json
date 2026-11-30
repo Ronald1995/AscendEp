@@ -1,0 +1,1126 @@
+{
+  "schema_version": 1,
+  "verdict": "WARNING",
+  "counts": {
+    "PASS": 7,
+    "WARNING": 2,
+    "FAIL": 0,
+    "SKIP": 0
+  },
+  "checks": [
+    {
+      "check": "a. required_by <-> operator registry",
+      "status": "PASS",
+      "summary": "two-way consistent; 40 dependencies, 35 operators, 88 operator links",
+      "details": []
+    },
+    {
+      "check": "b. dependency environments",
+      "status": "PASS",
+      "summary": "declared and reachable; 7 environments, 26 in use",
+      "details": []
+    },
+    {
+      "check": "c. generated source catalogue",
+      "status": "PASS",
+      "summary": "sources.yaml matches the manifest (13 sources)",
+      "details": []
+    },
+    {
+      "check": "d. one checkout, one pin",
+      "status": "PASS",
+      "summary": "one directory per commit, no cross-revision sharing; 23 modules, 3 shared",
+      "details": []
+    },
+    {
+      "check": "e. documentation commit pins",
+      "status": "PASS",
+      "summary": "198 commit reference(s) in 53 document(s), 4 line(s) explicitly naming a historical revision",
+      "details": []
+    },
+    {
+      "check": "f. Megatron revision claims",
+      "status": "PASS",
+      "summary": "35 claim(s) across 2 Megatron pin(s)",
+      "details": []
+    },
+    {
+      "check": "g. install paths",
+      "status": "PASS",
+      "summary": "5 hard-coded pin(s) checked in 10 file(s)",
+      "details": []
+    },
+    {
+      "check": "h. installed vs declared (runtime)",
+      "status": "WARNING",
+      "summary": "1 match, 22 unverifiable/mismatched, 0 mismatch(es)",
+      "details": [
+        "cann-ops-transformer: cann_ops_transformer is not importable here (declared 68a67e1)",
+        "deep-ep: deep_ep is not importable here (declared 83252a5)",
+        "deep-ep-experimental: deep_ep_experimental is not importable here (declared 83252a5)",
+        "deepgemm-ascend: deep_gemm is not importable here (declared 3a35326)",
+        "fsdp-turbo: fsdp_turbo is not importable here (declared 474a39a)",
+        "matplotlib: installed matplotlib 3.11.2 != declared 3.10.9 (host fact, not a repository fix; --strict-runtime makes it a FAIL)",
+        "mega-moe: mega_moe is not importable here (declared ce559af)",
+        "megatron: megatron is not importable here (declared 0.20.0)",
+        "megatron-mindspeed: megatron is not importable here (declared core_r0.8.0)",
+        "mindspeed: mindspeed is not importable here (declared core_r0.8.0)",
+        "moonep-dedup-runtime: moonep is not importable here (declared d8495c4)",
+        "moonep-runtime: moonep is not importable here (declared b4127ba)",
+        "npu-patch: npu_patch is not importable here (declared b4127ba)",
+        "npu-patch-dedup: npu_patch is not importable here (declared d8495c4)",
+        "numpy: installed numpy 2.5.4 != declared 2.2.6 (host fact, not a repository fix; --strict-runtime makes it a FAIL)",
+        "pandas: pandas is not importable here (declared 2.2.3)",
+        "pyyaml: installed PyYAML 6.0.3 != declared 6.0.4 (host fact, not a repository fix; --strict-runtime makes it a FAIL)",
+        "shmem: shmem is not importable here (declared v1.8.0)",
+        "torch: installed torch 2.7.1+cpu != declared 2.10.0 (host fact, not a repository fix; --strict-runtime makes it a FAIL)",
+        "torch-npu: torch_npu is not importable here (declared 2.10.0.post4)",
+        "triton-distributed-ascend: triton_dist is not importable here (declared a7b51aa)",
+        "vllm-ascend: vllm_ascend is not importable here (declared 0f63cfa)"
+      ],
+      "observed": {
+        "cann-ops-transformer": {
+          "module": "cann_ops_transformer",
+          "declared": null,
+          "version": "68a67e1",
+          "installed": null,
+          "status": "missing"
+        },
+        "deep-ep": {
+          "module": "deep_ep",
+          "declared": null,
+          "version": "83252a5",
+          "installed": null,
+          "status": "missing"
+        },
+        "deep-ep-experimental": {
+          "module": "deep_ep_experimental",
+          "declared": null,
+          "version": "83252a5",
+          "installed": null,
+          "status": "missing"
+        },
+        "deepgemm-ascend": {
+          "module": "deep_gemm",
+          "declared": null,
+          "version": "3a35326",
+          "installed": null,
+          "status": "missing"
+        },
+        "fsdp-turbo": {
+          "module": "fsdp_turbo",
+          "declared": null,
+          "version": "474a39a",
+          "installed": null,
+          "status": "missing"
+        },
+        "jsonschema": {
+          "module": "jsonschema",
+          "declared": "4.26.0",
+          "version": "==4.26.0",
+          "installed": "4.26.0",
+          "status": "match",
+          "distribution": "jsonschema"
+        },
+        "matplotlib": {
+          "module": "matplotlib",
+          "declared": "3.10.9",
+          "version": "==3.10.9",
+          "installed": "3.11.2",
+          "status": "mismatch",
+          "distribution": "matplotlib"
+        },
+        "mega-moe": {
+          "module": "mega_moe",
+          "declared": null,
+          "version": "ce559af",
+          "installed": null,
+          "status": "missing"
+        },
+        "megatron": {
+          "module": "megatron",
+          "declared": null,
+          "version": "0.20.0",
+          "installed": null,
+          "status": "missing"
+        },
+        "megatron-mindspeed": {
+          "module": "megatron",
+          "declared": null,
+          "version": "core_r0.8.0",
+          "installed": null,
+          "status": "missing"
+        },
+        "mindspeed": {
+          "module": "mindspeed",
+          "declared": null,
+          "version": "core_r0.8.0",
+          "installed": null,
+          "status": "missing"
+        },
+        "moonep-dedup-runtime": {
+          "module": "moonep",
+          "declared": null,
+          "version": "d8495c4",
+          "installed": null,
+          "status": "missing"
+        },
+        "moonep-runtime": {
+          "module": "moonep",
+          "declared": null,
+          "version": "b4127ba",
+          "installed": null,
+          "status": "missing"
+        },
+        "npu-patch": {
+          "module": "npu_patch",
+          "declared": null,
+          "version": "b4127ba",
+          "installed": null,
+          "status": "missing"
+        },
+        "npu-patch-dedup": {
+          "module": "npu_patch",
+          "declared": null,
+          "version": "d8495c4",
+          "installed": null,
+          "status": "missing"
+        },
+        "numpy": {
+          "module": "numpy",
+          "declared": "2.2.6",
+          "version": "==2.2.6",
+          "installed": "2.5.4",
+          "status": "mismatch",
+          "distribution": "numpy"
+        },
+        "pandas": {
+          "module": "pandas",
+          "declared": "2.2.3",
+          "version": "==2.2.3",
+          "installed": null,
+          "status": "missing"
+        },
+        "pyyaml": {
+          "module": "yaml",
+          "declared": "6.0.4",
+          "version": "==6.0.4",
+          "installed": "6.0.3",
+          "status": "mismatch",
+          "distribution": "PyYAML"
+        },
+        "shmem": {
+          "module": "shmem",
+          "declared": null,
+          "version": "v1.8.0",
+          "installed": null,
+          "status": "missing"
+        },
+        "torch": {
+          "module": "torch",
+          "declared": "2.10.0",
+          "version": "==2.10.0",
+          "installed": "2.7.1+cpu",
+          "status": "mismatch",
+          "distribution": "torch"
+        },
+        "torch-npu": {
+          "module": "torch_npu",
+          "declared": "2.10.0.post4",
+          "version": "==2.10.0.post4",
+          "installed": null,
+          "status": "missing"
+        },
+        "triton-distributed-ascend": {
+          "module": "triton_dist",
+          "declared": null,
+          "version": "a7b51aa",
+          "installed": null,
+          "status": "missing"
+        },
+        "vllm-ascend": {
+          "module": "vllm_ascend",
+          "declared": null,
+          "version": "0f63cfa",
+          "installed": null,
+          "status": "missing"
+        }
+      }
+    },
+    {
+      "check": "i. auxiliary pin tables",
+      "status": "WARNING",
+      "summary": "1 reference-data row(s); 32 repeated fact(s) in 2 table(s)",
+      "details": [
+        "platform_support.yaml: sgl-kernel-npu is not a manifest dependency (reference data, not a pin)"
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "dependency": "asc-comm-build-toolchain",
+      "operators": [],
+      "declared_version": ">=3.20 (cmake) + any C++17 g++ + the CANN ASC-COMM toolchain",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not probed (run --runtime)",
+      "commit": null,
+      "pin_kind": "none",
+      "environment": "base",
+      "category": "E",
+      "kind": "host_provided",
+      "ownership": "host",
+      "status": "declared (host)"
+    },
+    {
+      "dependency": "asc-comm-kernels",
+      "operators": [],
+      "declared_version": "ABI 1 (build id in build/manifest.json)",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "present in this repository (no checkout)",
+      "commit": null,
+      "pin_kind": "in_repo",
+      "environment": "base",
+      "category": "C",
+      "kind": "native_build",
+      "ownership": "in_repo",
+      "status": "declared (in_repo)"
+    },
+    {
+      "dependency": "ascendc-toolchain",
+      "operators": [],
+      "declared_version": ">=8.1.RC1",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "container-provided; not probed (container)",
+      "commit": null,
+      "pin_kind": "none",
+      "environment": "base",
+      "category": "B",
+      "kind": "host_provided",
+      "ownership": "host",
+      "status": "declared (container)"
+    },
+    {
+      "dependency": "cann-ops-transformer",
+      "operators": [
+        "deepep_cann",
+        "mc2_dispatch_cann_v3",
+        "megamoe_cann"
+      ],
+      "declared_version": "68a67e1",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "68a67e130417593f37ea3cece1ebfb4be366b95f",
+      "pin_kind": "commit",
+      "environment": "base",
+      "category": "B",
+      "kind": "native_build",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "cann-toolkit",
+      "operators": [],
+      "declared_version": ">=9.0.0,<9.3",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "container-provided; not probed (container)",
+      "commit": null,
+      "pin_kind": "none",
+      "environment": "base",
+      "category": "B",
+      "kind": "host_provided",
+      "ownership": "host",
+      "status": "declared (container)"
+    },
+    {
+      "dependency": "deep-ep",
+      "operators": [
+        "deepep_ascend",
+        "deepep_direct_lueelu",
+        "deepep_lueelu",
+        "deepep_sglang",
+        "dispatch_ffn_combine_sglang",
+        "fused_deep_moe_sglang"
+      ],
+      "declared_version": "83252a5",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "83252a54d2363734a706a7dd8368bebc3094af5a",
+      "pin_kind": "commit",
+      "environment": "deep_ep_lueelu",
+      "category": "C",
+      "kind": "native_build",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "deep-ep-experimental",
+      "operators": [
+        "ep_gmm_fused_lueelu",
+        "megamoe_lueelu"
+      ],
+      "declared_version": "83252a5",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "83252a54d2363734a706a7dd8368bebc3094af5a",
+      "pin_kind": "commit",
+      "environment": "deep_ep_lueelu",
+      "category": "C",
+      "kind": "python_import",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "deepgemm-ascend",
+      "operators": [
+        "megamoe_deepgemm_ascend"
+      ],
+      "declared_version": "3a35326",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "3a35326271b069b8b5bf1a754435acd6cc91575b",
+      "pin_kind": "commit",
+      "environment": "base",
+      "category": "C",
+      "kind": "native_build",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "device-permissions",
+      "operators": [],
+      "declared_version": "driver-managed",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "container-provided; not probed (container)",
+      "commit": null,
+      "pin_kind": "none",
+      "environment": "base",
+      "category": "D",
+      "kind": "host_provided",
+      "ownership": "host",
+      "status": "declared (container)"
+    },
+    {
+      "dependency": "fsdp-turbo",
+      "operators": [
+        "allgather_fsdpturbo",
+        "alltoall_fsdpturbo",
+        "chunkmoe_fsdpturbo",
+        "domino_fsdpturbo",
+        "fused_fsdpturbo",
+        "mc2_fsdpturbo",
+        "megamoe_fsdpturbo"
+      ],
+      "declared_version": "474a39a",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "474a39a4f367fd740723238ebd3e4695f8c3f26c",
+      "pin_kind": "commit",
+      "environment": "base",
+      "category": "C",
+      "kind": "python_import",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "hccl",
+      "operators": [],
+      "declared_version": ">=8.1.RC1",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "container-provided; not probed (container)",
+      "commit": null,
+      "pin_kind": "none",
+      "environment": "base",
+      "category": "B",
+      "kind": "host_provided",
+      "ownership": "host",
+      "status": "declared (container)"
+    },
+    {
+      "dependency": "hccl-config",
+      "operators": [],
+      "declared_version": "toolkit-managed",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not probed (run --runtime)",
+      "commit": null,
+      "pin_kind": "none",
+      "environment": "base",
+      "category": "D",
+      "kind": "host_provided",
+      "ownership": "host",
+      "status": "declared (host)"
+    },
+    {
+      "dependency": "hccl-test",
+      "operators": [],
+      "declared_version": "toolkit-managed",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not probed (run --runtime)",
+      "commit": null,
+      "pin_kind": "none",
+      "environment": "base",
+      "category": "E",
+      "kind": "binary",
+      "ownership": "host",
+      "status": "declared (host)"
+    },
+    {
+      "dependency": "hcomm",
+      "operators": [],
+      "declared_version": ">=8.1.RC1",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "container-provided; not probed (container)",
+      "commit": null,
+      "pin_kind": "none",
+      "environment": "base",
+      "category": "C",
+      "kind": "host_provided",
+      "ownership": "host",
+      "status": "declared (container)"
+    },
+    {
+      "dependency": "jsonschema",
+      "operators": [],
+      "declared_version": "4.26.0",
+      "release_tag": null,
+      "distribution_version": "4.26.0",
+      "actual_version": "installed 4.26.0",
+      "commit": null,
+      "pin_kind": "pip",
+      "environment": "base",
+      "category": "A",
+      "kind": "pip",
+      "ownership": "external",
+      "status": "matches declared"
+    },
+    {
+      "dependency": "l0-native-bridges",
+      "operators": [],
+      "declared_version": "in-repo",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "present in this repository (no checkout)",
+      "commit": null,
+      "pin_kind": "in_repo",
+      "environment": "base",
+      "category": "C",
+      "kind": "native_build",
+      "ownership": "in_repo",
+      "status": "declared (in_repo)"
+    },
+    {
+      "dependency": "matplotlib",
+      "operators": [],
+      "declared_version": "3.10.9",
+      "release_tag": null,
+      "distribution_version": "3.10.9",
+      "actual_version": "installed 3.11.2",
+      "commit": null,
+      "pin_kind": "pip",
+      "environment": "base",
+      "category": "A",
+      "kind": "pip",
+      "ownership": "external",
+      "status": "MISMATCH (host)"
+    },
+    {
+      "dependency": "mega-moe",
+      "operators": [
+        "megamoe_td"
+      ],
+      "declared_version": "ce559af",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "ce559af3f65adeb1ed268f7bfbc7e26d99f8821b",
+      "pin_kind": "commit",
+      "environment": "base",
+      "category": "C",
+      "kind": "python_import",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "megatron",
+      "operators": [
+        "allgather_megatron",
+        "alltoall_megatron"
+      ],
+      "declared_version": "0.20.0",
+      "release_tag": "core_v0.20.0",
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "685fb8bd970185e9ac3283fe32a5d6667bf4b268",
+      "pin_kind": "release_tag",
+      "environment": "megatron_core",
+      "category": "C",
+      "kind": "python_import",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "megatron-mindspeed",
+      "operators": [
+        "allgather_overlap_mindspeed",
+        "hierarchical_alltoallv_mindspeed"
+      ],
+      "declared_version": "core_r0.8.0",
+      "release_tag": "core_v0.8.0",
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "baf94af3c667248865f23df73b9fb8e2395e6fd0",
+      "pin_kind": "release_tag",
+      "environment": "mindspeed",
+      "category": "C",
+      "kind": "python_import",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "mindspeed",
+      "operators": [
+        "allgather_overlap_mindspeed",
+        "hierarchical_alltoallv_mindspeed"
+      ],
+      "declared_version": "core_r0.8.0",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "3f2fb3701ea26507b739ee4c8ae5f04aea7fa556",
+      "pin_kind": "commit",
+      "environment": "mindspeed",
+      "category": "C",
+      "kind": "python_import",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "moonep-dedup-runtime",
+      "operators": [
+        "moonep_server_dedup"
+      ],
+      "declared_version": "d8495c4",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d",
+      "pin_kind": "commit",
+      "environment": "moonep_dedup",
+      "category": "C",
+      "kind": "python_import",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "moonep-runtime",
+      "operators": [
+        "moonep_dynamic_planner"
+      ],
+      "declared_version": "b4127ba",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f",
+      "pin_kind": "commit",
+      "environment": "moonep_npu",
+      "category": "C",
+      "kind": "python_import",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "mpi",
+      "operators": [],
+      "declared_version": ">=4.1 (Open MPI) or >=3.4 (MPICH/Hydra)",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not probed (run --runtime)",
+      "commit": null,
+      "pin_kind": "system",
+      "environment": "base",
+      "category": "D",
+      "kind": "binary",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "msprof",
+      "operators": [],
+      "declared_version": "toolkit-managed",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not probed (run --runtime)",
+      "commit": null,
+      "pin_kind": "none",
+      "environment": "base",
+      "category": "E",
+      "kind": "binary",
+      "ownership": "host",
+      "status": "declared (host)"
+    },
+    {
+      "dependency": "multinode-env",
+      "operators": [],
+      "declared_version": "deployment-managed",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not probed (run --runtime)",
+      "commit": null,
+      "pin_kind": "none",
+      "environment": "base",
+      "category": "D",
+      "kind": "host_provided",
+      "ownership": "host",
+      "status": "declared (host)"
+    },
+    {
+      "dependency": "npu-driver",
+      "operators": [],
+      "declared_version": ">=24.1.RC1",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "container-provided; not probed (container)",
+      "commit": null,
+      "pin_kind": "none",
+      "environment": "base",
+      "category": "B",
+      "kind": "host_provided",
+      "ownership": "host",
+      "status": "declared (container)"
+    },
+    {
+      "dependency": "npu-patch",
+      "operators": [
+        "moonep",
+        "moonep_dynamic_planner"
+      ],
+      "declared_version": "b4127ba",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f",
+      "pin_kind": "commit",
+      "environment": "moonep_npu",
+      "category": "C",
+      "kind": "native_build",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "npu-patch-dedup",
+      "operators": [
+        "moonep_server_dedup"
+      ],
+      "declared_version": "d8495c4",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d",
+      "pin_kind": "commit",
+      "environment": "moonep_dedup",
+      "category": "C",
+      "kind": "native_build",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "npu-smi",
+      "operators": [],
+      "declared_version": ">=24.1.RC1",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "container-provided; not probed (container)",
+      "commit": null,
+      "pin_kind": "none",
+      "environment": "base",
+      "category": "B",
+      "kind": "binary",
+      "ownership": "host",
+      "status": "declared (container)"
+    },
+    {
+      "dependency": "numpy",
+      "operators": [],
+      "declared_version": "2.2.6",
+      "release_tag": null,
+      "distribution_version": "2.2.6",
+      "actual_version": "installed 2.5.4",
+      "commit": null,
+      "pin_kind": "pip",
+      "environment": "base",
+      "category": "A",
+      "kind": "pip",
+      "ownership": "external",
+      "status": "MISMATCH (host)"
+    },
+    {
+      "dependency": "pandas",
+      "operators": [],
+      "declared_version": "2.2.3",
+      "release_tag": null,
+      "distribution_version": "2.2.3",
+      "actual_version": "not installed on this host",
+      "commit": null,
+      "pin_kind": "pip",
+      "environment": "base",
+      "category": "A",
+      "kind": "pip",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "python",
+      "operators": [],
+      "declared_version": ">=3.10,<3.13",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "this interpreter (3.12.10)",
+      "commit": null,
+      "pin_kind": "none",
+      "environment": "base",
+      "category": "A",
+      "kind": "host_provided",
+      "ownership": "host",
+      "status": "declared (host)"
+    },
+    {
+      "dependency": "pyyaml",
+      "operators": [],
+      "declared_version": "6.0.4",
+      "release_tag": null,
+      "distribution_version": "6.0.4",
+      "actual_version": "installed 6.0.3",
+      "commit": null,
+      "pin_kind": "pip",
+      "environment": "base",
+      "category": "A",
+      "kind": "pip",
+      "ownership": "external",
+      "status": "MISMATCH (host)"
+    },
+    {
+      "dependency": "shmem",
+      "operators": [],
+      "declared_version": "v1.8.0",
+      "release_tag": "v1.8.0",
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "ed07fa687d1ca30e636b5a86e1e6ceba82d88535",
+      "pin_kind": "release_tag",
+      "environment": "base",
+      "category": "C",
+      "kind": "native_build",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "torch",
+      "operators": [
+        "allgather_fsdpturbo",
+        "allgather_hccl",
+        "allgather_overlap_mindspeed",
+        "alltoall_fsdpturbo",
+        "alltoallv_gmm_cann",
+        "chunkmoe_fsdpturbo",
+        "deepep_ascend",
+        "deepep_cann",
+        "deepep_sglang",
+        "domino_fsdpturbo",
+        "ep_gmm_fused_lueelu",
+        "fused_fsdpturbo",
+        "hierarchical_alltoallv_mindspeed",
+        "mc2_dispatch_cann",
+        "mc2_fsdpturbo",
+        "megamoe_fsdpturbo",
+        "megamoe_lueelu",
+        "megamoe_td",
+        "moonep",
+        "moonep_dynamic_planner",
+        "moonep_server_dedup"
+      ],
+      "declared_version": "2.10.0",
+      "release_tag": null,
+      "distribution_version": "2.10.0",
+      "actual_version": "installed 2.7.1+cpu",
+      "commit": null,
+      "pin_kind": "pip",
+      "environment": "base",
+      "category": "A",
+      "kind": "pip",
+      "ownership": "external",
+      "status": "MISMATCH (host)"
+    },
+    {
+      "dependency": "torch-npu",
+      "operators": [
+        "allgather_megatron",
+        "alltoall_hccl",
+        "alltoall_megatron",
+        "alltoallv_gmm_cann",
+        "alltoallv_quant_gmm_cann",
+        "dispatch_ffn_combine_sglang",
+        "dispatch_ffn_combine_vllm_ascend",
+        "fused_deep_moe_sglang",
+        "hierarchical_alltoallv_mindspeed",
+        "mc2_combine_add_rmsnorm_cann",
+        "mc2_dispatch_cann",
+        "mc2_dispatch_cann_v1",
+        "megamoe_deepgemm_ascend"
+      ],
+      "declared_version": "2.10.0.post4",
+      "release_tag": null,
+      "distribution_version": "2.10.0.post4",
+      "actual_version": "not installed on this host",
+      "commit": null,
+      "pin_kind": "pip",
+      "environment": "base",
+      "category": "B",
+      "kind": "pip",
+      "ownership": "external",
+      "status": "declared (container)"
+    },
+    {
+      "dependency": "triton-distributed-ascend",
+      "operators": [
+        "megamoe_td"
+      ],
+      "declared_version": "a7b51aa",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "a7b51aa42f4000f9a47e66e66ea296431517a098",
+      "pin_kind": "commit",
+      "environment": "base",
+      "category": "C",
+      "kind": "native_build",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    },
+    {
+      "dependency": "vendored-ascendep",
+      "operators": [
+        "allgather_fsdpturbo",
+        "allgather_megatron",
+        "allgather_overlap_mindspeed",
+        "alltoall_fsdpturbo",
+        "alltoall_megatron",
+        "alltoallv_gmm_cann",
+        "chunkmoe_fsdpturbo",
+        "deepep_ascend",
+        "deepep_cann",
+        "deepep_direct_lueelu",
+        "deepep_lueelu",
+        "deepep_sglang",
+        "domino_fsdpturbo",
+        "ep_gmm_fused_lueelu",
+        "fused_fsdpturbo",
+        "mc2_dispatch_cann",
+        "mc2_fsdpturbo",
+        "megamoe_fsdpturbo",
+        "megamoe_lueelu",
+        "megamoe_td",
+        "moonep"
+      ],
+      "declared_version": "24ff84d",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "present in this repository (no checkout)",
+      "commit": "24ff84d3ab8c01e1e2071802465173e624e1f89d",
+      "pin_kind": "commit",
+      "environment": "base",
+      "category": "C",
+      "kind": "python_import",
+      "ownership": "vendored",
+      "status": "declared (vendored)"
+    },
+    {
+      "dependency": "vllm-ascend",
+      "operators": [
+        "dispatch_ffn_combine_vllm_ascend"
+      ],
+      "declared_version": "0f63cfa",
+      "release_tag": null,
+      "distribution_version": null,
+      "actual_version": "not installed on this host",
+      "commit": "0f63cfa1a52225f301ffd4a335b8daa3028c283f",
+      "pin_kind": "commit",
+      "environment": "base",
+      "category": "C",
+      "kind": "python_import",
+      "ownership": "external",
+      "status": "declared (not installed here)"
+    }
+  ],
+  "conflicts": [
+    {
+      "conflict": "README / docs vs manifest",
+      "before": "dependencies/README.md quoted mega-moe 08873a6 and torch 2.6.0; the Megatron operators' READMEs stated no pin at all",
+      "after": "every doc statement resolves to a manifest pin (checks e, f)",
+      "status": "PASS"
+    },
+    {
+      "conflict": "manifest vs generated catalogue",
+      "before": "sources.yaml carried the single Megatron-LM checkout at 0.8.0",
+      "after": "two sources: megatron-lm (685fb8bd, Megatron-LM-0.20.0) and megatron-lm-mindspeed (baf94af3, Megatron-LM-r0.8.0)",
+      "status": "PASS"
+    },
+    {
+      "conflict": "environment vs manifest",
+      "before": "megatron and mindspeed both lived in `base`; map.yaml gave the four operators a per-operator venv with closure base",
+      "after": "megatron -> megatron_core (2 operators), megatron-mindspeed + mindspeed -> mindspeed (2 operators); base installs no `megatron` module",
+      "status": "PASS"
+    },
+    {
+      "conflict": "install script / requirement files vs manifest",
+      "before": "base.txt and dependencies/README.md pinned torch 2.6.0 in prose while the manifest pinned ==2.10.0",
+      "after": "no install path quotes a version the manifest does not declare (check g)",
+      "status": "PASS"
+    },
+    {
+      "conflict": "actual vs declared",
+      "before": "unknown: nothing compared the interpreter to the manifest",
+      "after": "check h compares installed distributions with the declared pins; on this CPU host torch is 2.7.1+cpu against a declared 2.10.0 (WARNING: host fact, the benchmark image is not this box)",
+      "status": "WARNING"
+    },
+    {
+      "conflict": "upstream API incompatibility",
+      "before": "one Megatron pin had to satisfy a 2024 MindSpeed adapter and a Megatron-Core 0.20.0 adapter: `megatron` imported whichever revision was installed last, so an API change in either direction was invisible. The two revisions are not interchangeable: `megatron/core/transformer/moe/` is 8 modules at 0.8.0 and 20 at 0.20.0 (0.20.0 adds moe_layer_config, router_diagnostics, fused_a2a, shared_experts, paged_stash, token_dispatcher_inference; it drops grouped_gemm_util), and 0.20.0's pyproject.toml declares requires-python >=3.12 while 0.8.0 declares none",
+      "after": "the families are two dependencies, two environments and two checkouts; an API mismatch is now confined to one family and visible in its pin. NOT executed here (no NPU) -- see the cannot-verify list",
+      "status": "NOT VERIFIED"
+    },
+    {
+      "conflict": "cross-operator (Megatron vs MindSpeed split)",
+      "before": "allgather_megatron / alltoall_megatron required Megatron 0.8.0 because the MindSpeed operators did",
+      "after": "allgather_megatron / alltoall_megatron -> Megatron Core 0.20.0 (megatron_core); allgather_overlap_mindspeed / hierarchical_alltoallv_mindspeed -> Megatron Core 0.8.0 (mindspeed)",
+      "status": "PASS"
+    }
+  ],
+  "fix_log": [
+    {
+      "before": "megatron = baf94af3 (Megatron Core 0.8.0, environment base)",
+      "after": "megatron = core_v0.20.0 / 685fb8bd (Megatron Core 0.20.0, environment megatron_core)",
+      "reason": "the single pin served two incompatible families: the pure-Megatron operators must run Megatron Core 0.20.0, and MindSpeed core_r0.8.0 needs 0.8.0",
+      "verification": "megatron/core/package_info.py at 685fb8bd declares VERSION (0, 20, 0); `git ls-remote --tags` resolves refs/tags/core_v0.20.0 to it",
+      "operators": [
+        "allgather_megatron",
+        "alltoall_megatron"
+      ],
+      "commit": "685fb8bd"
+    },
+    {
+      "before": "(no such dependency; megatron 0.8.0 was shared with the pure-Megatron operators)",
+      "after": "megatron-mindspeed = core_r0.8.0 / baf94af3 (Megatron Core 0.8.0, environment mindspeed)",
+      "reason": "MindSpeed core_r0.8.0 (3f2fb370) is built against Megatron Core 0.8.0; the revision needs its own id so it can be required, verified and reported separately",
+      "verification": "megatron/core/package_info.py at baf94af3 declares VERSION (0, 8, 0); refs/tags/core_v0.8.0 is an annotated tag (object 6f62ffe6) that dereferences to baf94af3",
+      "operators": [
+        "allgather_overlap_mindspeed",
+        "hierarchical_alltoallv_mindspeed"
+      ],
+      "commit": "baf94af3"
+    },
+    {
+      "before": "mindspeed = 3f2fb370 (environment base)",
+      "after": "mindspeed = 3f2fb370 (environment mindspeed)",
+      "reason": "the same module-name collision as Megatron: MindSpeed ships next to its own Megatron revision, and `base` must not carry a `megatron` module at all",
+      "verification": "no version change; the pin, source and install steps are unchanged",
+      "operators": [
+        "allgather_overlap_mindspeed",
+        "hierarchical_alltoallv_mindspeed"
+      ],
+      "commit": "3f2fb370"
+    },
+    {
+      "before": "map.yaml: *_megatron and *_mindspeed -> operator_<id> venv, closure base",
+      "after": "map.yaml: *_megatron -> megatron_core (2 operators); *_mindspeed -> mindspeed (2)",
+      "reason": "the closure must install the family's Megatron revision, and the two families cannot share an interpreter",
+      "verification": "tests/dependencies/test_operator_environment_isolation.py; test_dependency_environments.py; scripts/dependency_audit.py check a/b/d",
+      "operators": [
+        "allgather_megatron",
+        "alltoall_megatron",
+        "allgather_overlap_mindspeed",
+        "hierarchical_alltoallv_mindspeed"
+      ],
+      "commit": "n/a (map.yaml)"
+    },
+    {
+      "before": "dependencies/README.md + platform_support.yaml: mega-moe = 08873a62",
+      "after": "mega-moe = ce559af3 (both files)",
+      "reason": "documentation drift: the manifest moved to ce559af3 (the commit ascendep names) and the two derived files were left behind",
+      "verification": "manifest notes cite ascendep/ep/README.md; audit check i now compares the table fields",
+      "operators": [
+        "megamoe_td"
+      ],
+      "commit": "ce559af3"
+    },
+    {
+      "before": "install-path text: torch 2.6.0 / torch_npu 2.6.0.post3",
+      "after": "no version quoted in the prose; the manifest pins ==2.10.0 / ==2.10.0.post4",
+      "reason": "the container moved to 2.10.0/2.10.0.post4 and the duplicated prose was stale",
+      "verification": "no version change; audit check g plus tests/dependencies/test_manifest_consistency.py",
+      "operators": [],
+      "commit": "n/a (documentation)"
+    }
+  ],
+  "cannot_verify": [
+    {
+      "area": "NPU execution",
+      "why": "this host has no Ascend device (`torch.npu` is unavailable and there is no /dev/davinci*), so no operator was executed and no latency, correctness or overlap result exists. NOT a pass."
+    },
+    {
+      "area": "torch_npu / CANN",
+      "why": "torch_npu is not importable and no CANN toolkit is installed, so the declared torch_npu 2.10.0.post4 / CANN pairing was never resolved on this host. The audit reports the declared pin only."
+    },
+    {
+      "area": "isolated venv installations",
+      "why": "no `megatron_core` / `mindspeed` venv was created (`python scripts/env_manager.py --create` refuses without a usable NPU stack), so `pip install -e .` of the pinned Megatron 0.20.0 / 0.8.0 checkouts and of MindSpeed was not run. The pins are verified against `git ls-remote` and the checkout's own `package_info.py`, not by import."
+    },
+    {
+      "area": "Megatron API compatibility",
+      "why": "the 0.20.0 adapters were not compiled or run against Megatron Core 0.20.0 here; the split is justified by the declared pin and the operator's own recorded pairing, not by a new upstream-API test."
+    },
+    {
+      "area": "container image",
+      "why": "the benchmark image (liurong_vllm) is not available on this host; this CPU interpreter has torch 2.7.1+cpu, numpy 2.5.4, PyYAML 6.0.3, jsonschema 4.26.0 and matplotlib 3.11.2 (no pandas), so `--runtime` compares a dev box, not the benchmark stack (declared: torch 2.10.0, numpy 2.2.6, PyYAML 6.0.4, jsonschema 4.26.0, matplotlib 3.10.9). The differences are reported, not fixed: the audit cannot turn a host into the image."
+    }
+  ],
+  "environment_table": [
+    {
+      "environment": "megatron_core",
+      "operators": [
+        "allgather_megatron",
+        "alltoall_megatron"
+      ],
+      "members": [
+        "megatron"
+      ],
+      "checkout": "Megatron-LM-0.20.0",
+      "pin": "core_v0.20.0 = 685fb8bd970185e9ac3283fe32a5d6667bf4b268"
+    },
+    {
+      "environment": "mindspeed",
+      "operators": [
+        "allgather_overlap_mindspeed",
+        "hierarchical_alltoallv_mindspeed"
+      ],
+      "members": [
+        "mindspeed",
+        "megatron-mindspeed"
+      ],
+      "checkout": "MindSpeed, Megatron-LM-r0.8.0",
+      "pin": "mindspeed 3f2fb3701ea26507b739ee4c8ae5f04aea7fa556 + Megatron core_v0.8.0 = baf94af3c667248865f23df73b9fb8e2395e6fd0"
+    }
+  ]
+}

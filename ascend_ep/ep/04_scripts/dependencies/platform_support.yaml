@@ -36,7 +36,7 @@ dependencies:
         must be prepared (vendored source + A5 install) and classified by a real
         run, not pre-emptively blocked.
   deep-ep-experimental:
-    upstream: https://github.com/lueelu/DeepEP
+    upstream: https://gitcode.com/Ronald1995/DeepEP
     commit: 83252a54d2363734a706a7dd8368bebc3094af5a
     Ascend950:
       status: undocumented
@@ -47,7 +47,7 @@ dependencies:
         project and must not be substituted.
   mega-moe:
     upstream: https://gitcode.com/jzhoujg/Mega-MoE-TD
-    commit: 08873a62feb09f56dd41f5c812aec31375206a58
+    commit: ce559af3f65adeb1ed268f7bfbc7e26d99f8821b
     Ascend950:
       status: undocumented
       validation_required: true
@@ -69,7 +69,7 @@ dependencies:
   # operators/registry.yaml remains the authoritative source for the two blocked
   # adapters.  Recorded here so a dependency-level query answers consistently.
   vllm-ascend:
-    upstream: https://github.com/vllm-project/vllm-ascend
+    upstream: https://gitcode.com/Ronald1995/vllm-ascend
     commit: 0f63cfa1a52225f301ffd4a335b8daa3028c283f
     Ascend950:
       status: documented

@@ -1,4 +1,5 @@
 """Analyze persisted performance and rank profiler artifacts."""
+from analysis import overlap as overlap_analysis
 from analysis.comparison import (
     comparison_groups, dedup_comparisons, fixed_owner_comparisons, fusion, pareto,
     planner_comparisons, scaling,
@@ -50,6 +51,10 @@ def analyze_run(root, rows, extra_rows=()):
 
         coverage_metrics = coverage_module.metrics(load_json(manifest_path), rows)
     output = {"comparison_details": comparison_groups(rows), "fusion": measured_fusion,
+              # The same serial/fused pairs, with the unified overlap block: `measured`
+              # only where a record really measured a communication-only and a
+              # compute-only phase, `not_measured` (with the reason) everywhere else.
+              "overlap_details": overlap_analysis.points(combined),
               "long_tail": long_tail.analyze(rows), "coverage_metrics": coverage_metrics,
               "scaling_groups": scaling(combined), "pareto": pareto(rows), "profiles": profiles,
               "planner_comparisons": planner_comparisons(combined),

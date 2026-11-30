@@ -29,6 +29,7 @@ from baselines.reference.collectives import CollectiveBackend
 from baselines.reference.experts import activate, gmm1
 from common.backend import BenchmarkUnavailable
 from common.validation import CorrectnessError
+from metrics import overlap as overlap_metrics
 
 
 def prepare(ctx, case, work, size, params):
@@ -58,7 +59,9 @@ def prepare(ctx, case, work, size, params):
                 "overlap_ns": state["concurrent"]["overlap_ns"]}
 
     def metrics():
-        serial = state["comm_only"]["ms"] + state["compute_only"]["ms"]
+        comm_only_ms = state["comm_only"]["ms"]
+        compute_only_ms = state["compute_only"]["ms"]
+        serial = comm_only_ms + compute_only_ms
         concurrent = state["concurrent"]["ms"]
         comm_ns, compute_ns = state["concurrent"]["comm_ns"], state["concurrent"]["compute_ns"]
         overlap_ns = state["concurrent"]["overlap_ns"]
@@ -71,19 +74,35 @@ def prepare(ctx, case, work, size, params):
             reason = "device events unavailable: overlap uses host timestamps and is not verified"
         elif not verified:
             reason = "device windows do not intersect enough to prove overlap"
+        evidence = ("device events: both phases are timed on the device, and their window "
+                    "intersection is the measured overlap"
+                    if device_events else
+                    "host timestamps only: device events were unavailable, so the overlap "
+                    "window is not verified")
+        # The unified block: T_serial is the serial composition of the two phases and
+        # T_overlap is the concurrent phase, so `saved_ms` and the hiding ratio are the
+        # phase comparison.  The device-event intersection is exposed separately as the
+        # *timeline* ratio, which is a different metric (see metrics/overlap.py).
+        unified = overlap_metrics.measured(
+            comm_only_ms, compute_only_ms, serial, concurrent,
+            timeline=overlap_metrics.timeline([state["concurrent"]["windows"]["comm"]],
+                                              [state["concurrent"]["windows"]["compute"]],
+                                              unit="ms") if device_events else None,
+            rank=ctx.rank,
+            reason="; ".join(item for item in (evidence, reason) if item))
         return {
             "latency": {"unit": "ms", "scope": "concurrent_wall", "source": "measured",
                         "p50": concurrent, "p95": None, "p99": None,
-                        "comm_only_ms": state["comm_only"]["ms"],
-                        "compute_only_ms": state["compute_only"]["ms"],
+                        "comm_only_ms": comm_only_ms,
+                        "compute_only_ms": compute_only_ms,
                         "serial_sum_ms": serial,
                         "concurrent_ms": concurrent,
                         "communication_ms": comm_ns / 1e6,
                         "compute_ms": compute_ns / 1e6,
-                        "communication_slowdown": (comm_ns / 1e6) / state["comm_only"]["ms"]
-                        if state["comm_only"]["ms"] else None,
-                        "compute_slowdown": (compute_ns / 1e6) / state["compute_only"]["ms"]
-                        if state["compute_only"]["ms"] else None,
+                        "communication_slowdown": (comm_ns / 1e6) / comm_only_ms
+                        if comm_only_ms else None,
+                        "compute_slowdown": (compute_ns / 1e6) / compute_only_ms
+                        if compute_only_ms else None,
                         "overlap_ratio": ratio if device_events else None,
                         "overlap_ratio_source": "device_event_intersection" if device_events
                         else "not_available",
@@ -96,11 +115,7 @@ def prepare(ctx, case, work, size, params):
                           "communication_GBps": (comm["payload_bytes"] / (comm_ns / 1e3))
                           if comm_ns else None},
             "compute_shape": shape,
-            "overlap": {"ratio": ratio if device_events else None,
-                        "verified": verified, "evidence": "device_events" if device_events
-                        else "host_timestamps", "reason": reason,
-                        "communication_ms": comm_ns / 1e6, "compute_ms": compute_ns / 1e6,
-                        "concurrent_ms": concurrent},
+            "overlap": unified,
             "samples": [],
         }
 
@@ -156,7 +171,10 @@ def _concurrent(ctx, comm, compute_run):
     return {"ms": elapsed_ms, "overlap_ns": overlap_ms * 1e6,
             "comm_ns": max(0.0, comm_end - comm_start) * 1e6,
             "compute_ns": max(0.0, comp_end - comp_start) * 1e6,
-            "device_events": device_events, "streams": streams}
+            "device_events": device_events, "streams": streams,
+            # The two device windows, in ms, so the unified block derives its timeline
+            # ratio from the real interval intersection instead of re-deriving it.
+            "windows": windows}
 
 
 def _communication(ctx, size):
