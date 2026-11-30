@@ -1498,6 +1498,7 @@ dependencies:
   install:
   - git clone https://gitcode.com/Ascend/MoonEP <source-cache>/MoonEP_dev_npu
   - git -C <source-cache>/MoonEP_dev_npu checkout b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f
+  - bash npu_patch/scripts/build_base.sh -soc_type Ascend950
   - pip install --no-build-isolation ./npu_patch
   check:
     type: python_module
@@ -1541,6 +1542,7 @@ dependencies:
         kind: commit
         value: b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f
     steps:
+    - run: bash npu_patch/scripts/build_base.sh -soc_type Ascend950
     - run: pip install --no-build-isolation ./npu_patch
     verify:
     - python -c "import npu_patch; print(npu_patch.__file__)"
@@ -1598,6 +1600,7 @@ dependencies:
         kind: commit
         value: d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d
     steps:
+    - run: bash npu_patch/scripts/build_base.sh -soc_type Ascend950
     - run: pip install --no-build-isolation ./npu_patch
     verify:
     - python -c "import npu_patch; print(npu_patch.__file__)"
@@ -1606,6 +1609,7 @@ dependencies:
   install:
   - git clone https://gitcode.com/Ascend/MoonEP <source-cache>/MoonEP_dev_server_dedup
   - git -C <source-cache>/MoonEP_dev_server_dedup checkout d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d
+  - bash npu_patch/scripts/build_base.sh -soc_type Ascend950
   - pip install --no-build-isolation ./npu_patch
 - id: deep-ep
   source_id: deep-ep
@@ -1635,6 +1639,7 @@ dependencies:
   # DeepEP links against its bundled SHMEM SDK; build_support.py defaults SHMEM_ROOT to
   # third-party/shmem/install/shmem and refuses to build when that SDK is absent.
   - test -f third-party/shmem/install/shmem/deepep-sdk.json || python scripts/build_shmem.py
+  - python -m pip install "pybind11==3.0.4"
   - pip install --no-build-isolation .
   submodules:
     third-party/catlass: 2b4bd7cbf7e67ebab23d7d5a99d472c83f90d9a1
@@ -1683,6 +1688,7 @@ dependencies:
     steps:
     - run: git submodule update --init third-party/shmem third-party/catlass
     - run: test -f third-party/shmem/install/shmem/deepep-sdk.json || python scripts/build_shmem.py
+    - run: python -m pip install "pybind11==3.0.4"
     - run: pip install --no-build-isolation .
     verify:
     - python -c "import deep_ep; print(deep_ep.__file__)"

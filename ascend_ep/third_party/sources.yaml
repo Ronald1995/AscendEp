@@ -49,6 +49,7 @@ sources:
     - deep_ep_experimental
     environment: deep_ep_lueelu
     install:
+    - python -m pip install "pybind11==3.0.4"
     - pip install --no-build-isolation .
     - pip install --no-build-isolation ./experiments/ep_gmm_fused/python
     - pip install --no-build-isolation ./experiments/megamoe/python
@@ -205,7 +206,8 @@ sources:
     install:
     - pip install --no-build-isolation -e .
     - pip install --no-build-isolation ./npu_patch
-    build: []
+    build:
+    - bash npu_patch/scripts/build_base.sh -soc_type Ascend950
     operators:
     - moonep
     - moonep_dynamic_planner
@@ -230,7 +232,8 @@ sources:
     install:
     - pip install --no-build-isolation -e .
     - pip install --no-build-isolation ./npu_patch
-    build: []
+    build:
+    - bash npu_patch/scripts/build_base.sh -soc_type Ascend950
     operators:
     - moonep_server_dedup
     license: Not declared upstream (MoonEP research checkout)
