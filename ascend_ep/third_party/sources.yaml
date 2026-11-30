@@ -54,7 +54,7 @@ sources:
     - pip install --no-build-isolation ./experiments/megamoe/python
     build:
     - git submodule update --init third-party/shmem third-party/catlass
-    - python scripts/build_shmem.py
+    - test -f third-party/shmem/install/shmem/deepep-sdk.json || python scripts/build_shmem.py
     operators:
     - deepep_ascend
     - deepep_direct_lueelu

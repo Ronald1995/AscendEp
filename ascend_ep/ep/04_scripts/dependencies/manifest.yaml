@@ -1634,7 +1634,7 @@ dependencies:
   - git -C <source-cache>/DeepEP submodule update --init third-party/shmem third-party/catlass
   # DeepEP links against its bundled SHMEM SDK; build_support.py defaults SHMEM_ROOT to
   # third-party/shmem/install/shmem and refuses to build when that SDK is absent.
-  - python scripts/build_shmem.py
+  - test -f third-party/shmem/install/shmem/deepep-sdk.json || python scripts/build_shmem.py
   - pip install --no-build-isolation .
   submodules:
     third-party/catlass: 2b4bd7cbf7e67ebab23d7d5a99d472c83f90d9a1
@@ -1682,7 +1682,7 @@ dependencies:
         value: 83252a54d2363734a706a7dd8368bebc3094af5a
     steps:
     - run: git submodule update --init third-party/shmem third-party/catlass
-    - run: python scripts/build_shmem.py
+    - run: test -f third-party/shmem/install/shmem/deepep-sdk.json || python scripts/build_shmem.py
     - run: pip install --no-build-isolation .
     verify:
     - python -c "import deep_ep; print(deep_ep.__file__)"
