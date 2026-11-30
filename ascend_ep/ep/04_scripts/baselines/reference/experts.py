@@ -180,8 +180,12 @@ def grouped_matmul(rows, weights, counts, context, group_type=FORWARD_LIKE):
     if not len(counts) or not total:
         return _empty_grouped(rows, weights, counts, group_type)
     if _device_kind(rows, context) == "npu":
-        return _native_grouped_matmul(
-            rows.contiguous(), weights.contiguous(), counts, group_type)
+        # group_type=2 (split-K weight gradient) only accepts the *transposed view* of the
+        # upstream gradient.  A .contiguous() copy of it is a different layout to CANN and
+        # aclnnGroupedMatmulV5 rejects it with EZ1001 "tensor in [x] should be transposed",
+        # which failed every backward task.  The forward form still takes a contiguous copy.
+        x = rows if group_type == WEIGHT_GRADIENT else rows.contiguous()
+        return _native_grouped_matmul(x, weights.contiguous(), counts, group_type)
     return _reference_grouped_matmul(rows, weights, counts, group_type)
 
 
