@@ -2014,7 +2014,7 @@
           "operators/mc2_combine_add_rmsnorm_cann/backend.py",
           "operators/cann_special.py"
         ],
-        "vendored_demo": null,
+        "vendored_demo": "operators/vendor/ascendep/ep/mc2_dispatch_cann/demo.py",
         "helper_modules": [
           "operators/cann_special.py"
         ],
@@ -2025,7 +2025,7 @@
         "grouped_matmul": [
           {
             "file": "operators/cann_special.py",
-            "line": 63,
+            "line": 65,
             "call": "expert_forward"
           }
         ],
@@ -2033,19 +2033,19 @@
         "fused_calls": [
           {
             "file": "operators/cann_special.py",
-            "line": 36,
+            "line": 37,
             "call": "self.native.npu_moe_distribute_dispatch"
           },
           {
             "file": "operators/cann_special.py",
-            "line": 52,
+            "line": 54,
             "call": "self.native.npu_moe_distribute_combine"
           }
         ],
         "demo_calls": [
           {
             "file": "operators/cann_special.py",
-            "line": 75,
+            "line": 77,
             "call": "getattr(..., 'npu_moe_distribute_combine_add_rms_norm')"
           }
         ],
@@ -2318,7 +2318,7 @@
         "grouped_matmul": [
           {
             "file": "operators/cann_special.py",
-            "line": 63,
+            "line": 65,
             "call": "expert_forward"
           }
         ],
@@ -2326,19 +2326,19 @@
         "fused_calls": [
           {
             "file": "operators/cann_special.py",
-            "line": 36,
+            "line": 37,
             "call": "self.native.npu_moe_distribute_dispatch"
           },
           {
             "file": "operators/cann_special.py",
-            "line": 52,
+            "line": 54,
             "call": "self.native.npu_moe_distribute_combine"
           }
         ],
         "demo_calls": [
           {
             "file": "operators/cann_special.py",
-            "line": 75,
+            "line": 77,
             "call": "getattr(..., 'npu_moe_distribute_combine_add_rms_norm')"
           }
         ],
@@ -2882,7 +2882,7 @@
         "fused_calls": [
           {
             "file": "operators/megamoe_lueelu/backend.py",
-            "line": 17,
+            "line": 19,
             "call": "MegaMoELueELUBackend"
           },
           {

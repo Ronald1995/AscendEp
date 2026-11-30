@@ -263,7 +263,7 @@ The call sites below are the ones that decide what the timed block executes.
 - Measured file(s): `operators/mc2_combine_add_rmsnorm_cann/backend.py`, `operators/cann_special.py`
 - Shared helpers in scope: `operators/cann_special.py`
 - Per-expert Linear loop in the measured path: none
-- Grouped matmul call sites: `operators/cann_special.py:63`
+- Grouped matmul call sites: `operators/cann_special.py:65`
 - Native fused call sites: `self.native.npu_moe_distribute_dispatch`, `self.native.npu_moe_distribute_combine`
 - Verdict: PASS: measured path calls the native fused operator
 
@@ -283,7 +283,7 @@ The call sites below are the ones that decide what the timed block executes.
 - Measured file(s): `operators/mc2_dispatch_cann_v1/backend.py`, `operators/cann_special.py`
 - Shared helpers in scope: `operators/cann_special.py`
 - Per-expert Linear loop in the measured path: none
-- Grouped matmul call sites: `operators/cann_special.py:63`
+- Grouped matmul call sites: `operators/cann_special.py:65`
 - Native fused call sites: `self.native.npu_moe_distribute_dispatch`, `self.native.npu_moe_distribute_combine`
 - Verdict: PASS: measured path reaches the shared grouped matmul
 
