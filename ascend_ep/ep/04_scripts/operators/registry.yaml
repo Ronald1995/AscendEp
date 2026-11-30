@@ -1605,9 +1605,9 @@
           "reason": "synchronous dispatch/combine in this adapter"
         },
         "dependencies": {
-          "environment": "deep_ep_lueelu",
+          "environment": "deep_ep_sglang",
           "lock_reference": [
-            "deep-ep",
+            "sgl-kernel-npu-deep-ep",
             "torch",
             "vendored-ascendep"
           ]

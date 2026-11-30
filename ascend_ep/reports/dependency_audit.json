@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T13:13:24+00:00",
-  "deep": false,
+  "generated_at": "2026-11-30T15:27:48+00:00",
+  "deep": true,
   "catalogue": {
     "sources": 14
   },
@@ -20,25 +20,26 @@
         "mc2_dispatch_cann_v3",
         "megamoe_cann"
       ],
-      "status": "PIN_UNVERIFIED",
+      "status": "DIVERGED",
       "latest_upstream": {
         "branch": "master",
-        "commit": "f624c3e173f4c1628d46ecb8cc02d5884e742681",
-        "commit_date": null
+        "commit": "bb5db4ac0b0122d1cd78921c55b8d02be230c0e2",
+        "commit_date": "2026-11-30T23:24:58+08:00"
       },
       "latest_release": {
         "tag": "v9.3.0-beta.1",
         "commit": "bf792a315334832f2743f930fb5ecb26f7bba86e"
       },
       "difference": {
-        "ahead": null,
-        "behind": null,
-        "measured": false
+        "ahead": 530,
+        "behind": 3066,
+        "measured": true
       },
-      "pin_exists": null,
-      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
-      "recommendation": "re-run with --deep to compare the pin against the branch",
-      "branch_source": "upstream default"
+      "pin_exists": true,
+      "reason": "pin and branch diverged (ahead 530, behind 3066)",
+      "recommendation": "compare the diverged history before choosing a candidate",
+      "branch_source": "upstream default",
+      "current_pin_date": "2026-10-23T16:03:45+08:00"
     },
     {
       "source": "deep-ep",
@@ -54,29 +55,29 @@
         "deepep_ascend",
         "deepep_direct_lueelu",
         "deepep_lueelu",
-        "deepep_sglang",
         "ep_gmm_fused_lueelu",
         "megamoe_lueelu"
       ],
-      "status": "PIN_UNVERIFIED",
+      "status": "LAGGING",
       "latest_upstream": {
         "branch": "main",
         "commit": "5eab714f8cfc5efb8b550a4e35de013776514179",
-        "commit_date": null
+        "commit_date": "2026-11-26T16:48:13+08:00"
       },
       "latest_release": {
         "tag": "v1.0.0-beta.1",
         "commit": "89e19399260c16c483b3614f57d2e3c90eb9fc2e"
       },
       "difference": {
-        "ahead": null,
-        "behind": null,
-        "measured": false
+        "ahead": 0,
+        "behind": 10,
+        "measured": true
       },
-      "pin_exists": null,
-      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
-      "recommendation": "re-run with --deep to compare the pin against the branch",
-      "branch_source": "upstream default"
+      "pin_exists": true,
+      "reason": "pin is 10 commit(s) behind the branch head",
+      "recommendation": "evaluate the newer commits as an upgrade candidate; do not move the pin without a validated build and benchmark",
+      "branch_source": "upstream default",
+      "current_pin_date": "2026-11-20T19:46:58+08:00"
     },
     {
       "source": "deepgemm-ascend",
@@ -90,25 +91,26 @@
       "operators": [
         "megamoe_deepgemm_ascend"
       ],
-      "status": "PIN_UNVERIFIED",
+      "status": "LAGGING",
       "latest_upstream": {
         "branch": "main",
         "commit": "fd5d22d85e17d6b47bab5587a53cde4a7c3c7cf7",
-        "commit_date": null
+        "commit_date": "2026-11-26T16:38:54+08:00"
       },
       "latest_release": {
         "tag": null,
         "commit": null
       },
       "difference": {
-        "ahead": null,
-        "behind": null,
-        "measured": false
+        "ahead": 0,
+        "behind": 3,
+        "measured": true
       },
-      "pin_exists": null,
-      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
-      "recommendation": "re-run with --deep to compare the pin against the branch",
-      "branch_source": "upstream default"
+      "pin_exists": true,
+      "reason": "pin is 3 commit(s) behind the branch head",
+      "recommendation": "evaluate the newer commits as an upgrade candidate; do not move the pin without a validated build and benchmark",
+      "branch_source": "upstream default",
+      "current_pin_date": "2026-10-14T17:22:30+08:00"
     },
     {
       "source": "fsdp-turbo",
@@ -128,25 +130,26 @@
         "mc2_fsdpturbo",
         "megamoe_fsdpturbo"
       ],
-      "status": "PIN_UNVERIFIED",
+      "status": "LAGGING",
       "latest_upstream": {
         "branch": "main",
         "commit": "118e5829d07e2c8ca0af39d6bcf09b162b67d66c",
-        "commit_date": null
+        "commit_date": "2026-11-30T20:24:28+08:00"
       },
       "latest_release": {
         "tag": "v26.2.0",
         "commit": "89ac6ef663e05e325d49f5bdc126fd6602269c1f"
       },
       "difference": {
-        "ahead": null,
-        "behind": null,
-        "measured": false
+        "ahead": 0,
+        "behind": 23,
+        "measured": true
       },
-      "pin_exists": null,
-      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
-      "recommendation": "re-run with --deep to compare the pin against the branch",
-      "branch_source": "upstream default"
+      "pin_exists": true,
+      "reason": "pin is 23 commit(s) behind the branch head",
+      "recommendation": "evaluate the newer commits as an upgrade candidate; do not move the pin without a validated build and benchmark",
+      "branch_source": "upstream default",
+      "current_pin_date": "2026-11-23T20:17:33+08:00"
     },
     {
       "source": "mega-moe-td",
@@ -160,25 +163,26 @@
       "operators": [
         "megamoe_td"
       ],
-      "status": "PIN_UNVERIFIED",
+      "status": "LAGGING",
       "latest_upstream": {
         "branch": "main",
         "commit": "a33e6a9e45ad145f6aa1e4f04051f573b38ffa6e",
-        "commit_date": null
+        "commit_date": "2026-11-30T10:49:47+08:00"
       },
       "latest_release": {
         "tag": "v0.2.0",
         "commit": "6592926365399a0562dd67a692aed3bc17910f4b"
       },
       "difference": {
-        "ahead": null,
-        "behind": null,
-        "measured": false
+        "ahead": 0,
+        "behind": 217,
+        "measured": true
       },
-      "pin_exists": null,
-      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
-      "recommendation": "re-run with --deep to compare the pin against the branch",
-      "branch_source": "upstream default"
+      "pin_exists": true,
+      "reason": "pin is 217 commit(s) behind the branch head",
+      "recommendation": "evaluate the newer commits as an upgrade candidate; do not move the pin without a validated build and benchmark",
+      "branch_source": "upstream default",
+      "current_pin_date": "2026-09-21T19:03:24+08:00"
     },
     {
       "source": "megatron-lm",
@@ -193,25 +197,26 @@
         "allgather_megatron",
         "alltoall_megatron"
       ],
-      "status": "PIN_UNVERIFIED",
+      "status": "DIVERGED",
       "latest_upstream": {
         "branch": "main",
         "commit": "345d5164429cfc1c628e4edf9e513cc5f46c62b9",
-        "commit_date": null
+        "commit_date": "2026-11-28T04:55:21Z"
       },
       "latest_release": {
         "tag": "core_v0.20.1",
         "commit": "f7aa73b2d9cdda75421be7067d221a5cb90e0f43"
       },
       "difference": {
-        "ahead": null,
-        "behind": null,
-        "measured": false
+        "ahead": 11,
+        "behind": 493,
+        "measured": true
       },
-      "pin_exists": null,
-      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
-      "recommendation": "re-run with --deep to compare the pin against the branch",
-      "branch_source": "upstream default"
+      "pin_exists": true,
+      "reason": "pin and branch diverged (ahead 11, behind 493)",
+      "recommendation": "compare the diverged history before choosing a candidate",
+      "branch_source": "upstream default",
+      "current_pin_date": "2026-10-27T11:57:20-07:00"
     },
     {
       "source": "megatron-lm-mindspeed",
@@ -226,25 +231,26 @@
         "allgather_overlap_mindspeed",
         "hierarchical_alltoallv_mindspeed"
       ],
-      "status": "PIN_UNVERIFIED",
+      "status": "DIVERGED",
       "latest_upstream": {
         "branch": "main",
         "commit": "345d5164429cfc1c628e4edf9e513cc5f46c62b9",
-        "commit_date": null
+        "commit_date": "2026-11-28T04:55:21Z"
       },
       "latest_release": {
         "tag": "core_v0.20.1",
         "commit": "f7aa73b2d9cdda75421be7067d221a5cb90e0f43"
       },
       "difference": {
-        "ahead": null,
-        "behind": null,
-        "measured": false
+        "ahead": 81,
+        "behind": 4512,
+        "measured": true
       },
-      "pin_exists": null,
-      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
-      "recommendation": "re-run with --deep to compare the pin against the branch",
-      "branch_source": "upstream default"
+      "pin_exists": true,
+      "reason": "pin and branch diverged (ahead 81, behind 4512)",
+      "recommendation": "compare the diverged history before choosing a candidate",
+      "branch_source": "upstream default",
+      "current_pin_date": "2025-05-20T15:48:49-07:00"
     },
     {
       "source": "mindspeed",
@@ -259,25 +265,26 @@
         "allgather_overlap_mindspeed",
         "hierarchical_alltoallv_mindspeed"
       ],
-      "status": "PIN_UNVERIFIED",
+      "status": "DIVERGED",
       "latest_upstream": {
         "branch": "master",
         "commit": "3f2fb3701ea26507b739ee4c8ae5f04aea7fa556",
-        "commit_date": null
+        "commit_date": "2026-11-26T09:49:14+08:00"
       },
       "latest_release": {
         "tag": "v26.2.0_core_r0.18.0",
         "commit": "d0d5955ba445e8dc3ed8b6aa4a76c053364fba7a"
       },
       "difference": {
-        "ahead": null,
-        "behind": null,
-        "measured": false
+        "ahead": 19,
+        "behind": 96,
+        "measured": true
       },
-      "pin_exists": null,
-      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
-      "recommendation": "re-run with --deep to compare the pin against the branch",
-      "branch_source": "upstream default"
+      "pin_exists": true,
+      "reason": "pin and branch diverged (ahead 19, behind 96)",
+      "recommendation": "compare the diverged history before choosing a candidate",
+      "branch_source": "upstream default",
+      "current_pin_date": "2026-08-03T15:39:34+08:00"
     },
     {
       "source": "moonep-dev-npu",
@@ -297,21 +304,22 @@
       "latest_upstream": {
         "branch": "dev_npu",
         "commit": "b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f",
-        "commit_date": null
+        "commit_date": "2026-11-19T15:03:04+08:00"
       },
       "latest_release": {
         "tag": null,
         "commit": null
       },
       "difference": {
-        "ahead": null,
-        "behind": null,
-        "measured": false
+        "ahead": 0,
+        "behind": 0,
+        "measured": true
       },
-      "pin_exists": null,
+      "pin_exists": true,
       "reason": "pin equals the branch head",
       "recommendation": "no action",
-      "branch_source": "catalogue"
+      "branch_source": "catalogue",
+      "current_pin_date": "2026-11-19T15:03:04+08:00"
     },
     {
       "source": "moonep-dev-server-dedup",
@@ -330,21 +338,22 @@
       "latest_upstream": {
         "branch": "dev_server_dedup",
         "commit": "d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d",
-        "commit_date": null
+        "commit_date": "2026-11-19T16:50:53+08:00"
       },
       "latest_release": {
         "tag": null,
         "commit": null
       },
       "difference": {
-        "ahead": null,
-        "behind": null,
-        "measured": false
+        "ahead": 0,
+        "behind": 0,
+        "measured": true
       },
-      "pin_exists": null,
+      "pin_exists": true,
       "reason": "pin equals the branch head",
       "recommendation": "no action",
-      "branch_source": "catalogue"
+      "branch_source": "catalogue",
+      "current_pin_date": "2026-11-19T16:50:53+08:00"
     },
     {
       "source": "sgl-kernel-npu",
@@ -356,28 +365,30 @@
       "current_tag": null,
       "branch": "main",
       "operators": [
+        "deepep_sglang",
         "dispatch_ffn_combine_sglang",
         "fused_deep_moe_sglang"
       ],
-      "status": "PIN_UNVERIFIED",
+      "status": "LAGGING",
       "latest_upstream": {
         "branch": "main",
         "commit": "214414c5e9453022e923e13bbb897d30e1f2fc91",
-        "commit_date": null
+        "commit_date": "2026-11-30T19:25:51+08:00"
       },
       "latest_release": {
         "tag": "2026.9.8",
         "commit": "a5917f5472b424b3ed135a18b27a1c1bc065ee04"
       },
       "difference": {
-        "ahead": null,
-        "behind": null,
-        "measured": false
+        "ahead": 0,
+        "behind": 11,
+        "measured": true
       },
-      "pin_exists": null,
-      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
-      "recommendation": "re-run with --deep to compare the pin against the branch",
-      "branch_source": "upstream default"
+      "pin_exists": true,
+      "reason": "pin is 11 commit(s) behind the branch head",
+      "recommendation": "evaluate the newer commits as an upgrade candidate; do not move the pin without a validated build and benchmark",
+      "branch_source": "upstream default",
+      "current_pin_date": "2026-11-25T16:51:37+08:00"
     },
     {
       "source": "shmem",
@@ -392,22 +403,23 @@
       "status": "RELEASE_PINNED",
       "latest_upstream": {
         "branch": "master",
-        "commit": "4565bf1a15a497f8f176c2cb368689b151a468d2",
-        "commit_date": null
+        "commit": "246d0381f0aae799a33064f8fd9f6e08fc5954de",
+        "commit_date": "2026-11-30T22:22:04+08:00"
       },
       "latest_release": {
         "tag": "v1.8.0",
         "commit": "ed07fa687d1ca30e636b5a86e1e6ceba82d88535"
       },
       "difference": {
-        "ahead": null,
-        "behind": null,
-        "measured": false
+        "ahead": 0,
+        "behind": 55,
+        "measured": true
       },
-      "pin_exists": null,
+      "pin_exists": true,
       "reason": "pin is a release commit; the branch has moved past it",
       "recommendation": "no upgrade needed unless the branch carries a fix the release lacks",
-      "branch_source": "upstream default"
+      "branch_source": "upstream default",
+      "current_pin_date": "2026-11-09T09:34:04+08:00"
     },
     {
       "source": "triton-distributed-ascend",
@@ -421,25 +433,26 @@
       "operators": [
         "megamoe_td"
       ],
-      "status": "PIN_UNVERIFIED",
+      "status": "LAGGING",
       "latest_upstream": {
         "branch": "master",
         "commit": "50162c109cc70fdc93155e1c35178a3186dec87f",
-        "commit_date": null
+        "commit_date": "2026-11-30T15:17:54+08:00"
       },
       "latest_release": {
         "tag": null,
         "commit": null
       },
       "difference": {
-        "ahead": null,
-        "behind": null,
-        "measured": false
+        "ahead": 0,
+        "behind": 10,
+        "measured": true
       },
-      "pin_exists": null,
-      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
-      "recommendation": "re-run with --deep to compare the pin against the branch",
-      "branch_source": "upstream default"
+      "pin_exists": true,
+      "reason": "pin is 10 commit(s) behind the branch head",
+      "recommendation": "evaluate the newer commits as an upgrade candidate; do not move the pin without a validated build and benchmark",
+      "branch_source": "upstream default",
+      "current_pin_date": "2026-11-20T17:04:00+08:00"
     },
     {
       "source": "vllm-ascend",
@@ -453,25 +466,26 @@
       "operators": [
         "dispatch_ffn_combine_vllm_ascend"
       ],
-      "status": "PIN_UNVERIFIED",
+      "status": "LAGGING",
       "latest_upstream": {
         "branch": "main",
         "commit": "100d6cd60edb3156c78dcdd81be39d57f10800b3",
-        "commit_date": null
+        "commit_date": "2026-11-28T15:18:07+08:00"
       },
       "latest_release": {
         "tag": "v0.32.0rc1",
         "commit": "24487f4f48ee99cf45d86d1c504e645549b8c1ef"
       },
       "difference": {
-        "ahead": null,
-        "behind": null,
-        "measured": false
+        "ahead": 0,
+        "behind": 119,
+        "measured": true
       },
-      "pin_exists": null,
-      "reason": "pin differs from the branch head; ahead/behind not measured (no --deep)",
-      "recommendation": "re-run with --deep to compare the pin against the branch",
-      "branch_source": "upstream default"
+      "pin_exists": true,
+      "reason": "pin is 119 commit(s) behind the branch head",
+      "recommendation": "evaluate the newer commits as an upgrade candidate; do not move the pin without a validated build and benchmark",
+      "branch_source": "upstream default",
+      "current_pin_date": "2026-11-25T21:40:01+08:00"
     }
   ]
 }

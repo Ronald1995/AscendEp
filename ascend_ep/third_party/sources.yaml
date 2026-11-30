@@ -71,7 +71,6 @@ sources:
     - deepep_ascend
     - deepep_direct_lueelu
     - deepep_lueelu
-    - deepep_sglang
     - ep_gmm_fused_lueelu
     - megamoe_lueelu
     license: MIT (inherited from deepseek-ai/DeepEP; verify in the fork)
@@ -362,6 +361,7 @@ sources:
     - cd "$($EP_ENV_ROOT/deep_ep_sglang/bin/python -c 'import deep_ep, pathlib; print(pathlib.Path(deep_ep.__file__).parent.parent)')"
       && ln -sf deep_ep/deep_ep_cpp*.so .
     operators:
+    - deepep_sglang
     - dispatch_ffn_combine_sglang
     - fused_deep_moe_sglang
     license: MIT (sgl-project/sgl-kernel-npu)

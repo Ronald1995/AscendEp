@@ -59,8 +59,10 @@ operators:
     environment: deep_ep_lueelu
     closure: deep_ep_lueelu
   deepep_sglang:
-    environment: deep_ep_lueelu
-    closure: deep_ep_lueelu
+    # get_dispatch_layout/dispatch(x=...) are the sgl-kernel-npu DeepEP API; the lueelu
+    # fork answers "Buffer.get_dispatch_layout is not implemented".
+    environment: deep_ep_sglang
+    closure: deep_ep_sglang
   dispatch_ffn_combine_sglang:
     # SGLang native DeepEP (sgl-kernel-npu), not the lueelu fork.
     environment: deep_ep_sglang

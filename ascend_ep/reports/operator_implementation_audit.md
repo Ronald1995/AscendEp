@@ -29,7 +29,7 @@ the last real run (see `operators/README.md`).
 | `deepep_cann` | `communication_plus_gmm` | `native` | `shared_gmm` | no | `deep_ep_lueelu` | PASS: measured path reaches the shared grouped matmul |
 | `deepep_direct_lueelu` | `communication_plus_gmm` | `native` | `shared_gmm` | `serial_vs_overlap` | `deep_ep_lueelu` | PASS: measured path reaches the shared grouped matmul |
 | `deepep_lueelu` | `communication_plus_gmm` | `native` | `shared_gmm` | `serial_vs_overlap` | `deep_ep_lueelu` | PASS: measured path reaches the shared grouped matmul |
-| `deepep_sglang` | `communication_plus_gmm` | `native` | `shared_gmm` | no | `deep_ep_lueelu` | PASS: measured path reaches the shared grouped matmul |
+| `deepep_sglang` | `communication_plus_gmm` | `native` | `shared_gmm` | no | `deep_ep_sglang` | PASS: measured path reaches the shared grouped matmul |
 | `dispatch_ffn_combine_sglang` | `native_fused` | `fused_native` | `fused_native` | `profiler_timeline` | `deep_ep_sglang` | PASS: measured path calls the native fused operator |
 | `dispatch_ffn_combine_vllm_ascend` | `native_fused` | `fused_native` | `fused_native` | `profiler_timeline` | `operator_dispatch_ffn_combine_vllm_ascend` | PASS: measured path calls the native fused operator |
 | `domino_fsdpturbo` | `native_fused` | `fused_native` | `fused_native` | `serial_vs_overlap` | `operator_domino_fsdpturbo` | PASS: measured path calls the native fused operator |

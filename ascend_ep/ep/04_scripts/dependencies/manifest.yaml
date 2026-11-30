@@ -1702,7 +1702,6 @@ dependencies:
   - operator:deepep_ascend
   - operator:deepep_direct_lueelu
   - operator:deepep_lueelu
-  - operator:deepep_sglang
   source_url: https://gitcode.com/Ronald1995/DeepEP
   commit: 83252a54d2363734a706a7dd8368bebc3094af5a
   build_env:
@@ -1879,6 +1878,7 @@ dependencies:
   distribution_version: dynamic
   distribution_version_scheme: "1.0.0+<git-short-8>.cann<cann-version>"
   required_by:
+  - operator:deepep_sglang
   - operator:dispatch_ffn_combine_sglang
   - operator:fused_deep_moe_sglang
   source_url: https://github.com/sgl-project/sgl-kernel-npu

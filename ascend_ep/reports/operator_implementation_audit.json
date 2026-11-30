@@ -179,17 +179,17 @@
         "native_experts": [
           {
             "file": "operators/megatron_native.py",
-            "line": 596,
+            "line": 604,
             "call": "getattr(..., 'TEGroupedMLP')"
           },
           {
             "file": "operators/megatron_native.py",
-            "line": 602,
+            "line": 610,
             "call": "getattr(..., 'GroupedMLP')"
           },
           {
             "file": "operators/megatron_native.py",
-            "line": 608,
+            "line": 616,
             "call": "getattr(..., 'SequentialMLP')"
           }
         ],
@@ -483,17 +483,17 @@
         "native_experts": [
           {
             "file": "operators/megatron_native.py",
-            "line": 596,
+            "line": 604,
             "call": "getattr(..., 'TEGroupedMLP')"
           },
           {
             "file": "operators/megatron_native.py",
-            "line": 602,
+            "line": 610,
             "call": "getattr(..., 'GroupedMLP')"
           },
           {
             "file": "operators/megatron_native.py",
-            "line": 608,
+            "line": 616,
             "call": "getattr(..., 'SequentialMLP')"
           }
         ],
@@ -1094,7 +1094,7 @@
     },
     "deepep_sglang": {
       "execution_type": "communication_plus_gmm",
-      "environment": "deep_ep_lueelu",
+      "environment": "deep_ep_sglang",
       "status": "historical_verified",
       "evidence": {
         "adapter": "operators/deepep_sglang/backend.py",
