@@ -2,68 +2,886 @@
   "schema_version": 1,
   "verdict": "WARNING",
   "counts": {
-    "PASS": 7,
-    "WARNING": 1,
+    "PASS": 8,
+    "WARNING": 2,
     "FAIL": 0,
-    "SKIP": 1
+    "SKIP": 0,
+    "BLOCKED": 2
   },
+  "dep_table": [
+    {
+      "id": "DEP-001",
+      "title": "manifest/source alignment",
+      "status": "PASS",
+      "summary": "two-way consistent; 41 dependencies, 35 operators, 88 operator links; sources.yaml matches the manifest (14 sources); 35 repeated fact(s) in 2 table(s)",
+      "details": 0
+    },
+    {
+      "id": "DEP-002",
+      "title": "operator environment mapping",
+      "status": "PASS",
+      "summary": "declared and reachable; 8 environments, 27 in use; registry and map.yaml agree; 35 operator(s), 35 assignment(s)",
+      "details": 0
+    },
+    {
+      "id": "DEP-003",
+      "title": "checkout pin",
+      "status": "PASS",
+      "summary": "one directory per commit, no cross-revision sharing; 23 modules, 4 shared; 14 source(s), one directory each",
+      "details": 0
+    },
+    {
+      "id": "DEP-004",
+      "title": "distribution declaration",
+      "status": "PASS",
+      "summary": "24 python_module declaration(s)",
+      "details": 0
+    },
+    {
+      "id": "DEP-005",
+      "title": "module path (runtime)",
+      "status": "BLOCKED",
+      "summary": "origin unverified for 20; 5 module(s) inside, 20 unverified, 0 outside",
+      "details": 20
+    },
+    {
+      "id": "DEP-006",
+      "title": "API compatibility",
+      "status": "BLOCKED",
+      "summary": "API compatibility not executed for 1 declaration(s); 8 declared API item(s), 0 probe(s) executed, 1 blocked, 0 problem(s)",
+      "details": 1
+    },
+    {
+      "id": "DEP-007",
+      "title": "README / install-path versions",
+      "status": "PASS",
+      "summary": "348 commit reference(s) in 53 document(s), 5 line(s) explicitly naming a historical revision; 40 claim(s) across 2 Megatron pin(s); 5 hard-coded pin(s) checked in 10 file(s)",
+      "details": 0
+    },
+    {
+      "id": "DEP-008",
+      "title": "candidate current_pin",
+      "status": "PASS",
+      "summary": "14 pinned source(s) compared with dependency_upgrade_candidates.yaml",
+      "details": 0
+    },
+    {
+      "id": "DEP-009",
+      "title": "environment conflicts",
+      "status": "PASS",
+      "summary": "4 shared module name(s)",
+      "details": 0
+    },
+    {
+      "id": "DEP-010",
+      "title": "runtime stack",
+      "status": "WARNING",
+      "summary": "8 declared environment(s) [1 probed, 6 blocked, 1 skipped]; 19 operator environment(s) [0 probed, 0 blocked, 19 skipped]; dependency probes: 1 match, 23 unverifiable/mismatched, 0 mismatch(es)",
+      "details": 29
+    },
+    {
+      "id": "DEP-011",
+      "title": "submodule pins",
+      "status": "PASS",
+      "summary": "4 submodule pin(s)",
+      "details": 0
+    },
+    {
+      "id": "DEP-012",
+      "title": "CANN compatibility",
+      "status": "WARNING",
+      "summary": "4 documentation gap(s); 4 documented, 4 undocumented (unproven), 0 validated; 5 container triple(s)",
+      "details": 4
+    }
+  ],
   "checks": [
     {
-      "check": "a. required_by <-> operator registry",
+      "check": "DEP-001",
+      "title": "manifest/source alignment",
       "status": "PASS",
-      "summary": "two-way consistent; 40 dependencies, 35 operators, 88 operator links",
+      "summary": "two-way consistent; 41 dependencies, 35 operators, 88 operator links; sources.yaml matches the manifest (14 sources); 35 repeated fact(s) in 2 table(s)",
       "details": []
     },
     {
-      "check": "b. dependency environments",
+      "check": "DEP-002",
+      "title": "operator environment mapping",
       "status": "PASS",
-      "summary": "declared and reachable; 7 environments, 26 in use",
+      "summary": "declared and reachable; 8 environments, 27 in use; registry and map.yaml agree; 35 operator(s), 35 assignment(s)",
       "details": []
     },
     {
-      "check": "c. generated source catalogue",
+      "check": "DEP-003",
+      "title": "checkout pin",
       "status": "PASS",
-      "summary": "sources.yaml matches the manifest (13 sources)",
+      "summary": "one directory per commit, no cross-revision sharing; 23 modules, 4 shared; 14 source(s), one directory each",
       "details": []
     },
     {
-      "check": "d. one checkout, one pin",
+      "check": "DEP-004",
       "status": "PASS",
-      "summary": "one directory per commit, no cross-revision sharing; 23 modules, 3 shared",
-      "details": []
-    },
-    {
-      "check": "e. documentation commit pins",
-      "status": "PASS",
-      "summary": "196 commit reference(s) in 53 document(s), 5 line(s) explicitly naming a historical revision",
-      "details": []
-    },
-    {
-      "check": "f. Megatron revision claims",
-      "status": "PASS",
-      "summary": "32 claim(s) across 2 Megatron pin(s)",
-      "details": []
-    },
-    {
-      "check": "g. install paths",
-      "status": "PASS",
-      "summary": "5 hard-coded pin(s) checked in 10 file(s)",
-      "details": []
-    },
-    {
-      "check": "h. installed vs declared (runtime)",
-      "status": "SKIP",
-      "summary": "not requested; pass --runtime to compare the current interpreter",
+      "summary": "24 python_module declaration(s)",
       "details": [],
-      "observed": {}
+      "title": "distribution declaration"
     },
     {
-      "check": "i. auxiliary pin tables",
-      "status": "WARNING",
-      "summary": "1 reference-data row(s); 32 repeated fact(s) in 2 table(s)",
+      "check": "DEP-005",
+      "status": "BLOCKED",
+      "summary": "origin unverified for 20; 5 module(s) inside, 20 unverified, 0 outside",
       "details": [
-        "platform_support.yaml: sgl-kernel-npu is not a manifest dependency (reference data, not a pin)"
-      ]
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1151: base interpreter probe: cann_ops_transformer is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1696: deep-ep in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1791: deep-ep-experimental in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2631: base interpreter probe: deep_gemm is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2114: base interpreter probe: fsdp_turbo is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2186: base interpreter probe: mega_moe is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2186: base interpreter probe: _moe_testkit is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2349: megatron in isolated environment 'megatron_core': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2428: megatron-mindspeed in isolated environment 'mindspeed': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2554: mindspeed in isolated environment 'mindspeed': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2083: moonep-dedup-runtime in isolated environment 'moonep_dedup': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1980: moonep-runtime in isolated environment 'moonep_npu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1548: npu-patch in isolated environment 'moonep_npu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1663: npu-patch-dedup in isolated environment 'moonep_dedup': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:868: base interpreter probe: pandas is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1870: sgl-kernel-npu-deep-ep in isolated environment 'deep_ep_sglang': environment has no interpreter; module origin unverified (BLOCKED, not PASS)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1453: base interpreter probe: shmem is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1080: base interpreter probe: torch_npu is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:3238: base interpreter probe: triton_dist is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:2694: base interpreter probe: vllm_ascend is not installed (host fact, not an isolation gap); origin unverified (BLOCKED)"
+      ],
+      "title": "module path (runtime)"
+    },
+    {
+      "check": "DEP-006",
+      "status": "BLOCKED",
+      "summary": "API compatibility not executed for 1 declaration(s); 8 declared API item(s), 0 probe(s) executed, 1 blocked, 0 problem(s)",
+      "details": [
+        "ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1870: sgl-kernel-npu-deep-ep in 'deep_ep_sglang': environment has no interpreter; API unverified (BLOCKED)"
+      ],
+      "title": "API compatibility"
+    },
+    {
+      "check": "DEP-007",
+      "title": "README / install-path versions",
+      "status": "PASS",
+      "summary": "348 commit reference(s) in 53 document(s), 5 line(s) explicitly naming a historical revision; 40 claim(s) across 2 Megatron pin(s); 5 hard-coded pin(s) checked in 10 file(s)",
+      "details": []
+    },
+    {
+      "check": "DEP-008",
+      "status": "PASS",
+      "summary": "14 pinned source(s) compared with dependency_upgrade_candidates.yaml",
+      "details": [],
+      "title": "candidate current_pin"
+    },
+    {
+      "check": "DEP-009",
+      "status": "PASS",
+      "summary": "4 shared module name(s)",
+      "details": [],
+      "title": "environment conflicts"
+    },
+    {
+      "check": "DEP-010",
+      "status": "WARNING",
+      "summary": "8 declared environment(s) [1 probed, 6 blocked, 1 skipped]; 19 operator environment(s) [0 probed, 0 blocked, 19 skipped]; dependency probes: 1 match, 23 unverifiable/mismatched, 0 mismatch(es)",
+      "details": [
+        "cann-ops-transformer: cann_ops_transformer is not importable here (declared 1.0.0)",
+        "deep-ep: deep_ep is not importable here (declared 0.1.0.dev5)",
+        "deep-ep-experimental: deep_ep_experimental is not importable here (declared 0.1.0.dev5)",
+        "deepgemm-ascend: deep_gemm is not importable here (declared 0.1.1)",
+        "fsdp-turbo: fsdp_turbo is not importable here (declared 0.1.0)",
+        "matplotlib: installed matplotlib 3.11.2 != declared 3.10.9 (host fact, not a repository fix; --strict-runtime makes it a FAIL)",
+        "mega-moe: mega_moe is not importable here (declared 0.2.0)",
+        "megatron: megatron is not importable here (declared 0.20.0)",
+        "megatron-mindspeed: megatron is not importable here (declared 0.12.1)",
+        "mindspeed: mindspeed is not importable here (declared 0.12.1)",
+        "moonep-dedup-runtime: moonep is not importable here (declared 0.0.1)",
+        "moonep-runtime: moonep is not importable here (declared 0.0.1)",
+        "npu-patch: npu_patch is not importable here (declared 0.0.1)",
+        "npu-patch-dedup: npu_patch is not importable here (declared 0.0.1)",
+        "numpy: installed numpy 2.5.4 != declared 2.2.6 (host fact, not a repository fix; --strict-runtime makes it a FAIL)",
+        "pandas: pandas is not importable here (declared 2.2.3)",
+        "pyyaml: installed PyYAML 6.0.3 != declared 6.0.4 (host fact, not a repository fix; --strict-runtime makes it a FAIL)",
+        "sgl-kernel-npu-deep-ep: deep_ep is not importable here (declared dynamic)",
+        "shmem: shmem is not importable here (declared 1.8.0)",
+        "torch: installed torch 2.7.1+cpu != declared 2.10.0 (host fact, not a repository fix; --strict-runtime makes it a FAIL)",
+        "torch-npu: torch_npu is not importable here (declared 2.10.0.post4)",
+        "triton-distributed-ascend: triton_dist is not importable here (declared 3.4.0)",
+        "vllm-ascend: vllm_ascend is not importable here (declared 0f63cfa)",
+        "deep_ep_lueelu: BLOCKED (environment has no interpreter)",
+        "deep_ep_sglang: BLOCKED (environment has no interpreter)",
+        "megatron_core: BLOCKED (environment has no interpreter)",
+        "mindspeed: BLOCKED (environment has no interpreter)",
+        "moonep_dedup: BLOCKED (environment has no interpreter)",
+        "moonep_npu: BLOCKED (environment has no interpreter)"
+      ],
+      "observed": {
+        "cann-ops-transformer": {
+          "module": "cann_ops_transformer",
+          "declared": "1.0.0",
+          "version": "v9.2.1",
+          "installed": null,
+          "status": "missing"
+        },
+        "deep-ep": {
+          "module": "deep_ep",
+          "declared": "0.1.0.dev5",
+          "version": "83252a5",
+          "installed": null,
+          "status": "missing"
+        },
+        "deep-ep-experimental": {
+          "module": "deep_ep_experimental",
+          "declared": "0.1.0.dev5",
+          "version": "83252a5",
+          "installed": null,
+          "status": "missing"
+        },
+        "deepgemm-ascend": {
+          "module": "deep_gemm",
+          "declared": "0.1.1",
+          "version": "3a35326",
+          "installed": null,
+          "status": "missing"
+        },
+        "fsdp-turbo": {
+          "module": "fsdp_turbo",
+          "declared": "0.1.0",
+          "version": "474a39a",
+          "installed": null,
+          "status": "missing"
+        },
+        "jsonschema": {
+          "module": "jsonschema",
+          "declared": "4.26.0",
+          "version": "==4.26.0",
+          "installed": "4.26.0",
+          "status": "match",
+          "distribution": "jsonschema"
+        },
+        "matplotlib": {
+          "module": "matplotlib",
+          "declared": "3.10.9",
+          "version": "==3.10.9",
+          "installed": "3.11.2",
+          "status": "mismatch",
+          "distribution": "matplotlib"
+        },
+        "mega-moe": {
+          "module": "mega_moe",
+          "declared": "0.2.0",
+          "version": "ce559af",
+          "installed": null,
+          "status": "missing"
+        },
+        "megatron": {
+          "module": "megatron",
+          "declared": "0.20.0",
+          "version": "0.20.0",
+          "installed": null,
+          "status": "missing"
+        },
+        "megatron-mindspeed": {
+          "module": "megatron",
+          "declared": "0.12.1",
+          "version": "0.12.1",
+          "installed": null,
+          "status": "missing"
+        },
+        "mindspeed": {
+          "module": "mindspeed",
+          "declared": "0.12.1",
+          "version": "0.12.1",
+          "installed": null,
+          "status": "missing"
+        },
+        "moonep-dedup-runtime": {
+          "module": "moonep",
+          "declared": "0.0.1",
+          "version": "d8495c4",
+          "installed": null,
+          "status": "missing"
+        },
+        "moonep-runtime": {
+          "module": "moonep",
+          "declared": "0.0.1",
+          "version": "b4127ba",
+          "installed": null,
+          "status": "missing"
+        },
+        "npu-patch": {
+          "module": "npu_patch",
+          "declared": "0.0.1",
+          "version": "b4127ba",
+          "installed": null,
+          "status": "missing"
+        },
+        "npu-patch-dedup": {
+          "module": "npu_patch",
+          "declared": "0.0.1",
+          "version": "d8495c4",
+          "installed": null,
+          "status": "missing"
+        },
+        "numpy": {
+          "module": "numpy",
+          "declared": "2.2.6",
+          "version": "==2.2.6",
+          "installed": "2.5.4",
+          "status": "mismatch",
+          "distribution": "numpy"
+        },
+        "pandas": {
+          "module": "pandas",
+          "declared": "2.2.3",
+          "version": "==2.2.3",
+          "installed": null,
+          "status": "missing"
+        },
+        "pyyaml": {
+          "module": "yaml",
+          "declared": "6.0.4",
+          "version": "==6.0.4",
+          "installed": "6.0.3",
+          "status": "mismatch",
+          "distribution": "PyYAML"
+        },
+        "sgl-kernel-npu-deep-ep": {
+          "module": "deep_ep",
+          "declared": null,
+          "version": "dynamic",
+          "installed": null,
+          "status": "missing"
+        },
+        "shmem": {
+          "module": "shmem",
+          "declared": "1.8.0",
+          "version": "v1.8.0",
+          "installed": null,
+          "status": "missing"
+        },
+        "torch": {
+          "module": "torch",
+          "declared": "2.10.0",
+          "version": "==2.10.0",
+          "installed": "2.7.1+cpu",
+          "status": "mismatch",
+          "distribution": "torch"
+        },
+        "torch-npu": {
+          "module": "torch_npu",
+          "declared": "2.10.0.post4",
+          "version": "==2.10.0.post4",
+          "installed": null,
+          "status": "missing"
+        },
+        "triton-distributed-ascend": {
+          "module": "triton_dist",
+          "declared": "3.4.0",
+          "version": "a7b51aa",
+          "installed": null,
+          "status": "missing"
+        },
+        "vllm-ascend": {
+          "module": "vllm_ascend",
+          "declared": null,
+          "version": "0f63cfa",
+          "installed": null,
+          "status": "missing"
+        }
+      },
+      "environments": [
+        {
+          "environment": "base",
+          "status": "WARNING",
+          "interpreter": "C:\\Users\\liurong\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+          "reason": "",
+          "checks": [
+            {
+              "dependency": "python",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "torch",
+              "distribution": "torch",
+              "observed": "2.7.1+cpu",
+              "declared": "2.10.0",
+              "version_kind": "exact",
+              "status": "WARNING",
+              "summary": "installed '2.7.1+cpu' != declared '2.10.0'"
+            },
+            {
+              "dependency": "numpy",
+              "distribution": "numpy",
+              "observed": "2.5.4",
+              "declared": "2.2.6",
+              "version_kind": "exact",
+              "status": "WARNING",
+              "summary": "installed '2.5.4' != declared '2.2.6'"
+            },
+            {
+              "dependency": "pyyaml",
+              "distribution": "PyYAML",
+              "observed": "6.0.3",
+              "declared": "6.0.4",
+              "version_kind": "exact",
+              "status": "WARNING",
+              "summary": "installed '6.0.3' != declared '6.0.4'"
+            },
+            {
+              "dependency": "jsonschema",
+              "distribution": "jsonschema",
+              "observed": "4.26.0",
+              "declared": "4.26.0",
+              "version_kind": "exact",
+              "status": "PASS",
+              "summary": "installed '4.26.0' == declared '4.26.0'"
+            },
+            {
+              "dependency": "pandas",
+              "distribution": "pandas",
+              "observed": null,
+              "declared": "2.2.3",
+              "version_kind": "exact",
+              "status": "BLOCKED",
+              "summary": "distribution 'pandas' is not installed in this interpreter"
+            },
+            {
+              "dependency": "matplotlib",
+              "distribution": "matplotlib",
+              "observed": "3.11.2",
+              "declared": "3.10.9",
+              "version_kind": "exact",
+              "status": "WARNING",
+              "summary": "installed '3.11.2' != declared '3.10.9'"
+            },
+            {
+              "dependency": "npu-driver",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "cann-toolkit",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "torch-npu",
+              "distribution": "torch-npu",
+              "observed": null,
+              "declared": "2.10.0.post4",
+              "version_kind": "exact",
+              "status": "BLOCKED",
+              "summary": "distribution 'torch-npu' is not installed in this interpreter"
+            },
+            {
+              "dependency": "cann-ops-transformer",
+              "distribution": "cann_ops_transformer",
+              "observed": null,
+              "declared": "1.0.0",
+              "version_kind": "exact",
+              "status": "BLOCKED",
+              "summary": "distribution 'cann_ops_transformer' is not installed in this interpreter"
+            },
+            {
+              "dependency": "hccl",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "npu-smi",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "ascendc-toolchain",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "hcomm",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "shmem",
+              "distribution": "cann-shmem",
+              "observed": null,
+              "declared": "1.8.0",
+              "version_kind": "file",
+              "status": "BLOCKED",
+              "summary": "distribution 'cann-shmem' is not installed in this interpreter"
+            },
+            {
+              "dependency": "fsdp-turbo",
+              "distribution": "fsdp-turbo",
+              "observed": null,
+              "declared": "0.1.0",
+              "version_kind": "exact",
+              "status": "BLOCKED",
+              "summary": "distribution 'fsdp-turbo' is not installed in this interpreter"
+            },
+            {
+              "dependency": "mega-moe",
+              "distribution": "mega-moe-td",
+              "observed": null,
+              "declared": "0.2.0",
+              "version_kind": "exact",
+              "status": "BLOCKED",
+              "summary": "distribution 'mega-moe-td' is not installed in this interpreter"
+            },
+            {
+              "dependency": "vendored-ascendep",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "deepgemm-ascend",
+              "distribution": "deep_gemm",
+              "observed": null,
+              "declared": "0.1.1",
+              "version_kind": "file",
+              "status": "BLOCKED",
+              "summary": "distribution 'deep_gemm' is not installed in this interpreter"
+            },
+            {
+              "dependency": "vllm-ascend",
+              "distribution": "vllm_ascend",
+              "observed": null,
+              "declared": null,
+              "version_kind": "scm",
+              "status": "BLOCKED",
+              "summary": "distribution 'vllm_ascend' is not installed in this interpreter"
+            },
+            {
+              "dependency": "asc-comm-kernels",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "l0-native-bridges",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "mpi",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "multinode-env",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "hccl-config",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "device-permissions",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "msprof",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "hccl-test",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "asc-comm-build-toolchain",
+              "distribution": null,
+              "observed": null,
+              "declared": null,
+              "version_kind": "exact",
+              "status": "SKIP",
+              "summary": "no PyPI distribution declared: this dependency comes from its pinned checkout, so importlib.metadata has nothing to verify"
+            },
+            {
+              "dependency": "triton-distributed-ascend",
+              "distribution": "triton_dist",
+              "observed": null,
+              "declared": "3.4.0",
+              "version_kind": "git_suffix",
+              "status": "BLOCKED",
+              "summary": "distribution 'triton_dist' is not installed in this interpreter"
+            }
+          ]
+        },
+        {
+          "environment": "deep_ep_lueelu",
+          "status": "BLOCKED",
+          "interpreter": null,
+          "reason": "environment has no interpreter",
+          "checks": []
+        },
+        {
+          "environment": "deep_ep_sglang",
+          "status": "BLOCKED",
+          "interpreter": null,
+          "reason": "environment has no interpreter",
+          "checks": []
+        },
+        {
+          "environment": "megatron_core",
+          "status": "BLOCKED",
+          "interpreter": null,
+          "reason": "environment has no interpreter",
+          "checks": []
+        },
+        {
+          "environment": "mindspeed",
+          "status": "BLOCKED",
+          "interpreter": null,
+          "reason": "environment has no interpreter",
+          "checks": []
+        },
+        {
+          "environment": "moonep_dedup",
+          "status": "BLOCKED",
+          "interpreter": null,
+          "reason": "environment has no interpreter",
+          "checks": []
+        },
+        {
+          "environment": "moonep_npu",
+          "status": "BLOCKED",
+          "interpreter": null,
+          "reason": "environment has no interpreter",
+          "checks": []
+        },
+        {
+          "environment": "operator_allgather_fsdpturbo",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_allgather_hccl",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_alltoall_fsdpturbo",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_alltoall_hccl",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_alltoallv_gmm_cann",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_alltoallv_quant_gmm_cann",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_chunkmoe_fsdpturbo",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_default",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_dispatch_ffn_combine_vllm_ascend",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_domino_fsdpturbo",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_fused_fsdpturbo",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_mc2_combine_add_rmsnorm_cann",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_mc2_dispatch_cann",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_mc2_dispatch_cann_v1",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_mc2_dispatch_cann_v3",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_mc2_fsdpturbo",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_megamoe_cann",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_megamoe_deepgemm_ascend",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_megamoe_fsdpturbo",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        },
+        {
+          "environment": "operator_megamoe_td",
+          "status": "SKIP",
+          "interpreter": null,
+          "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+          "checks": []
+        }
+      ],
+      "title": "runtime stack"
+    },
+    {
+      "check": "DEP-011",
+      "status": "PASS",
+      "summary": "4 submodule pin(s)",
+      "details": [],
+      "title": "submodule pins"
+    },
+    {
+      "check": "DEP-012",
+      "status": "WARNING",
+      "summary": "4 documentation gap(s); 4 documented, 4 undocumented (unproven), 0 validated; 5 container triple(s)",
+      "details": [
+        "ascend_ep\\ep\\04_scripts\\dependencies\\platform_support.yaml:54: deep-ep-experimental@Ascend950 is undocumented: prepare it and classify it with a real run; WARNING, never promoted to supported",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\platform_support.yaml:44: fsdp-turbo@Ascend950 is undocumented: prepare it and classify it with a real run; WARNING, never promoted to supported",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\platform_support.yaml:64: mega-moe@Ascend950 is undocumented: prepare it and classify it with a real run; WARNING, never promoted to supported",
+        "ascend_ep\\ep\\04_scripts\\dependencies\\platform_support.yaml:73: moonep-runtime@Ascend950 is undocumented: prepare it and classify it with a real run; WARNING, never promoted to supported"
+      ],
+      "title": "CANN compatibility"
     }
   ],
   "dependencies": [
@@ -71,6 +889,8 @@
       "dependency": "asc-comm-build-toolchain",
       "operators": [],
       "declared_version": ">=3.20 (cmake) + any C++17 g++ + the CANN ASC-COMM toolchain",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "not probed (run --runtime)",
@@ -86,6 +906,8 @@
       "dependency": "asc-comm-kernels",
       "operators": [],
       "declared_version": "ABI 1 (build id in build/manifest.json)",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "present in this repository (no checkout)",
@@ -101,6 +923,8 @@
       "dependency": "ascendc-toolchain",
       "operators": [],
       "declared_version": ">=8.1.RC1",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "container-provided; not probed (container)",
@@ -119,12 +943,14 @@
         "mc2_dispatch_cann_v3",
         "megamoe_cann"
       ],
-      "declared_version": "68a67e1",
-      "release_tag": null,
+      "declared_version": "1.0.0",
+      "declared_distribution": "cann_ops_transformer",
+      "version_kind": "exact",
+      "release_tag": "v9.2.1",
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
-      "commit": "68a67e130417593f37ea3cece1ebfb4be366b95f",
-      "pin_kind": "commit",
+      "actual_version": "not installed on this host",
+      "commit": "8fbf1ffea0cf0c401407fdf202743a75e0a427b7",
+      "pin_kind": "release_tag",
       "environment": "base",
       "category": "B",
       "kind": "native_build",
@@ -135,6 +961,8 @@
       "dependency": "cann-toolkit",
       "operators": [],
       "declared_version": ">=9.0.0,<9.3",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "container-provided; not probed (container)",
@@ -152,14 +980,14 @@
         "deepep_ascend",
         "deepep_direct_lueelu",
         "deepep_lueelu",
-        "deepep_sglang",
-        "dispatch_ffn_combine_sglang",
-        "fused_deep_moe_sglang"
+        "deepep_sglang"
       ],
-      "declared_version": "83252a5",
+      "declared_version": "0.1.0.dev5",
+      "declared_distribution": "ascend-deepep",
+      "version_kind": "file",
       "release_tag": null,
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": "83252a54d2363734a706a7dd8368bebc3094af5a",
       "pin_kind": "commit",
       "environment": "deep_ep_lueelu",
@@ -174,10 +1002,12 @@
         "ep_gmm_fused_lueelu",
         "megamoe_lueelu"
       ],
-      "declared_version": "83252a5",
+      "declared_version": "0.1.0.dev5",
+      "declared_distribution": "ascend-deepep",
+      "version_kind": "file",
       "release_tag": null,
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": "83252a54d2363734a706a7dd8368bebc3094af5a",
       "pin_kind": "commit",
       "environment": "deep_ep_lueelu",
@@ -191,10 +1021,12 @@
       "operators": [
         "megamoe_deepgemm_ascend"
       ],
-      "declared_version": "3a35326",
+      "declared_version": "0.1.1",
+      "declared_distribution": "deep_gemm",
+      "version_kind": "file",
       "release_tag": null,
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": "3a35326271b069b8b5bf1a754435acd6cc91575b",
       "pin_kind": "commit",
       "environment": "base",
@@ -207,6 +1039,8 @@
       "dependency": "device-permissions",
       "operators": [],
       "declared_version": "driver-managed",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "container-provided; not probed (container)",
@@ -229,10 +1063,12 @@
         "mc2_fsdpturbo",
         "megamoe_fsdpturbo"
       ],
-      "declared_version": "474a39a",
+      "declared_version": "0.1.0",
+      "declared_distribution": "fsdp-turbo",
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": "474a39a4f367fd740723238ebd3e4695f8c3f26c",
       "pin_kind": "commit",
       "environment": "base",
@@ -245,6 +1081,8 @@
       "dependency": "hccl",
       "operators": [],
       "declared_version": ">=8.1.RC1",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "container-provided; not probed (container)",
@@ -260,6 +1098,8 @@
       "dependency": "hccl-config",
       "operators": [],
       "declared_version": "toolkit-managed",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "not probed (run --runtime)",
@@ -275,6 +1115,8 @@
       "dependency": "hccl-test",
       "operators": [],
       "declared_version": "toolkit-managed",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "not probed (run --runtime)",
@@ -290,6 +1132,8 @@
       "dependency": "hcomm",
       "operators": [],
       "declared_version": ">=8.1.RC1",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "container-provided; not probed (container)",
@@ -305,21 +1149,25 @@
       "dependency": "jsonschema",
       "operators": [],
       "declared_version": "4.26.0",
+      "declared_distribution": "jsonschema",
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": "4.26.0",
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "installed 4.26.0",
       "commit": null,
       "pin_kind": "pip",
       "environment": "base",
       "category": "A",
       "kind": "pip",
       "ownership": "external",
-      "status": "declared (not installed here)"
+      "status": "matches declared"
     },
     {
       "dependency": "l0-native-bridges",
       "operators": [],
       "declared_version": "in-repo",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "present in this repository (no checkout)",
@@ -335,26 +1183,30 @@
       "dependency": "matplotlib",
       "operators": [],
       "declared_version": "3.10.9",
+      "declared_distribution": "matplotlib",
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": "3.10.9",
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "installed 3.11.2",
       "commit": null,
       "pin_kind": "pip",
       "environment": "base",
       "category": "A",
       "kind": "pip",
       "ownership": "external",
-      "status": "declared (not installed here)"
+      "status": "MISMATCH (host)"
     },
     {
       "dependency": "mega-moe",
       "operators": [
         "megamoe_td"
       ],
-      "declared_version": "ce559af",
+      "declared_version": "0.2.0",
+      "declared_distribution": "mega-moe-td",
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": "ce559af3f65adeb1ed268f7bfbc7e26d99f8821b",
       "pin_kind": "commit",
       "environment": "base",
@@ -370,9 +1222,11 @@
         "alltoall_megatron"
       ],
       "declared_version": "0.20.0",
+      "declared_distribution": "megatron-core",
+      "version_kind": "exact",
       "release_tag": "core_v0.20.0",
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": "685fb8bd970185e9ac3283fe32a5d6667bf4b268",
       "pin_kind": "release_tag",
       "environment": "megatron_core",
@@ -388,9 +1242,11 @@
         "hierarchical_alltoallv_mindspeed"
       ],
       "declared_version": "0.12.1",
+      "declared_distribution": "megatron-core",
+      "version_kind": "exact",
       "release_tag": "core_v0.12.1",
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": "a845aa7e12b3a117e24c2352b9e3e60bad2e3a17",
       "pin_kind": "release_tag",
       "environment": "mindspeed",
@@ -405,10 +1261,12 @@
         "allgather_overlap_mindspeed",
         "hierarchical_alltoallv_mindspeed"
       ],
-      "declared_version": "v26.1.0_core_r0.12.1",
+      "declared_version": "0.12.1",
+      "declared_distribution": "mindspeed",
+      "version_kind": "exact",
       "release_tag": "v26.1.0_core_r0.12.1",
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": "81570f17ee091e783fa68428c04fa536da122dc1",
       "pin_kind": "commit",
       "environment": "mindspeed",
@@ -422,10 +1280,12 @@
       "operators": [
         "moonep_server_dedup"
       ],
-      "declared_version": "d8495c4",
+      "declared_version": "0.0.1",
+      "declared_distribution": "moonep",
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": "d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d",
       "pin_kind": "commit",
       "environment": "moonep_dedup",
@@ -439,10 +1299,12 @@
       "operators": [
         "moonep_dynamic_planner"
       ],
-      "declared_version": "b4127ba",
+      "declared_version": "0.0.1",
+      "declared_distribution": "moonep",
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": "b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f",
       "pin_kind": "commit",
       "environment": "moonep_npu",
@@ -455,6 +1317,8 @@
       "dependency": "mpi",
       "operators": [],
       "declared_version": ">=4.1 (Open MPI) or >=3.4 (MPICH/Hydra)",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "not probed (run --runtime)",
@@ -470,6 +1334,8 @@
       "dependency": "msprof",
       "operators": [],
       "declared_version": "toolkit-managed",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "not probed (run --runtime)",
@@ -485,6 +1351,8 @@
       "dependency": "multinode-env",
       "operators": [],
       "declared_version": "deployment-managed",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "not probed (run --runtime)",
@@ -500,6 +1368,8 @@
       "dependency": "npu-driver",
       "operators": [],
       "declared_version": ">=24.1.RC1",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "container-provided; not probed (container)",
@@ -517,10 +1387,12 @@
         "moonep",
         "moonep_dynamic_planner"
       ],
-      "declared_version": "b4127ba",
+      "declared_version": "0.0.1",
+      "declared_distribution": "moonep",
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": "b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f",
       "pin_kind": "commit",
       "environment": "moonep_npu",
@@ -534,10 +1406,12 @@
       "operators": [
         "moonep_server_dedup"
       ],
-      "declared_version": "d8495c4",
+      "declared_version": "0.0.1",
+      "declared_distribution": "moonep",
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": "d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d",
       "pin_kind": "commit",
       "environment": "moonep_dedup",
@@ -550,6 +1424,8 @@
       "dependency": "npu-smi",
       "operators": [],
       "declared_version": ">=24.1.RC1",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "container-provided; not probed (container)",
@@ -565,24 +1441,28 @@
       "dependency": "numpy",
       "operators": [],
       "declared_version": "2.2.6",
+      "declared_distribution": "numpy",
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": "2.2.6",
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "installed 2.5.4",
       "commit": null,
       "pin_kind": "pip",
       "environment": "base",
       "category": "A",
       "kind": "pip",
       "ownership": "external",
-      "status": "declared (not installed here)"
+      "status": "MISMATCH (host)"
     },
     {
       "dependency": "pandas",
       "operators": [],
       "declared_version": "2.2.3",
+      "declared_distribution": "pandas",
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": "2.2.3",
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": null,
       "pin_kind": "pip",
       "environment": "base",
@@ -595,6 +1475,8 @@
       "dependency": "python",
       "operators": [],
       "declared_version": ">=3.10,<3.13",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "this interpreter (3.12.10)",
@@ -610,24 +1492,48 @@
       "dependency": "pyyaml",
       "operators": [],
       "declared_version": "6.0.4",
+      "declared_distribution": "PyYAML",
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": "6.0.4",
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "installed 6.0.3",
       "commit": null,
       "pin_kind": "pip",
       "environment": "base",
       "category": "A",
       "kind": "pip",
       "ownership": "external",
+      "status": "MISMATCH (host)"
+    },
+    {
+      "dependency": "sgl-kernel-npu-deep-ep",
+      "operators": [
+        "dispatch_ffn_combine_sglang",
+        "fused_deep_moe_sglang"
+      ],
+      "declared_version": "1.0.0+*458e72ca",
+      "declared_distribution": "deep_ep",
+      "version_kind": "git_suffix",
+      "release_tag": null,
+      "distribution_version": "dynamic",
+      "actual_version": "not installed on this host",
+      "commit": "458e72caf6cdfb5b9c06711e6f84d134d15e3f97",
+      "pin_kind": "commit",
+      "environment": "deep_ep_sglang",
+      "category": "C",
+      "kind": "native_build",
+      "ownership": "external",
       "status": "declared (not installed here)"
     },
     {
       "dependency": "shmem",
       "operators": [],
-      "declared_version": "v1.8.0",
+      "declared_version": "1.8.0",
+      "declared_distribution": "cann-shmem",
+      "version_kind": "file",
       "release_tag": "v1.8.0",
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": "ed07fa687d1ca30e636b5a86e1e6ceba82d88535",
       "pin_kind": "release_tag",
       "environment": "base",
@@ -662,16 +1568,18 @@
         "moonep_server_dedup"
       ],
       "declared_version": "2.10.0",
+      "declared_distribution": "torch",
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": "2.10.0",
-      "actual_version": "container-provided; not probed (container)",
+      "actual_version": "installed 2.7.1+cpu",
       "commit": null,
       "pin_kind": "pip",
       "environment": "base",
       "category": "A",
       "kind": "pip",
       "ownership": "external",
-      "status": "declared (container)"
+      "status": "MISMATCH (host)"
     },
     {
       "dependency": "torch-npu",
@@ -691,9 +1599,11 @@
         "megamoe_deepgemm_ascend"
       ],
       "declared_version": "2.10.0.post4",
+      "declared_distribution": "torch-npu",
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": "2.10.0.post4",
-      "actual_version": "container-provided; not probed (container)",
+      "actual_version": "not installed on this host",
       "commit": null,
       "pin_kind": "pip",
       "environment": "base",
@@ -707,10 +1617,12 @@
       "operators": [
         "megamoe_td"
       ],
-      "declared_version": "a7b51aa",
+      "declared_version": "3.4.0+*",
+      "declared_distribution": "triton_dist",
+      "version_kind": "git_suffix",
       "release_tag": null,
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": "a7b51aa42f4000f9a47e66e66ea296431517a098",
       "pin_kind": "commit",
       "environment": "base",
@@ -745,6 +1657,8 @@
         "moonep"
       ],
       "declared_version": "24ff84d",
+      "declared_distribution": null,
+      "version_kind": "exact",
       "release_tag": null,
       "distribution_version": null,
       "actual_version": "present in this repository (no checkout)",
@@ -762,9 +1676,11 @@
         "dispatch_ffn_combine_vllm_ascend"
       ],
       "declared_version": "0f63cfa",
+      "declared_distribution": "vllm_ascend",
+      "version_kind": "scm",
       "release_tag": null,
       "distribution_version": null,
-      "actual_version": "not probed (run --runtime)",
+      "actual_version": "not installed on this host",
       "commit": "0f63cfa1a52225f301ffd4a335b8daa3028c283f",
       "pin_kind": "commit",
       "environment": "base",
@@ -778,44 +1694,483 @@
     {
       "conflict": "README / docs vs manifest",
       "before": "dependencies/README.md quoted mega-moe 08873a6 and torch 2.6.0; the Megatron operators' READMEs stated no pin at all",
-      "after": "every doc statement resolves to a manifest pin (checks e, f)",
+      "after": "every doc statement resolves to a manifest pin (DEP-007)",
       "status": "PASS"
     },
     {
       "conflict": "manifest vs generated catalogue",
       "before": "sources.yaml carried the single Megatron-LM checkout at 0.8.0",
-      "after": "two sources: megatron-lm (685fb8bd, Megatron-LM-0.20.0) and megatron-lm-mindspeed (a845aa7e, Megatron-LM-r0.12.1)",
+      "after": "two sources: megatron-lm (685fb8bd, Megatron-LM-0.20.0) and megatron-lm-mindspeed (a845aa7e, Megatron-LM-r0.12.1) (DEP-001)",
       "status": "PASS"
     },
     {
       "conflict": "environment vs manifest",
       "before": "megatron and mindspeed both lived in `base`; map.yaml gave the four operators a per-operator venv with closure base",
-      "after": "megatron -> megatron_core (2 operators), megatron-mindspeed + mindspeed -> mindspeed (2 operators); base installs no `megatron` module",
+      "after": "megatron -> megatron_core (2 operators), megatron-mindspeed + mindspeed -> mindspeed (2 operators); base installs no `megatron` module (DEP-002)",
       "status": "PASS"
     },
     {
       "conflict": "install script / requirement files vs manifest",
       "before": "base.txt and dependencies/README.md pinned torch 2.6.0 in prose while the manifest pinned ==2.10.0",
-      "after": "no install path quotes a version the manifest does not declare (check g)",
+      "after": "no install path quotes a version the manifest does not declare (DEP-007)",
+      "status": "PASS"
+    },
+    {
+      "conflict": "module name used as distribution",
+      "before": "deep_ep was asked for as distribution `deep_ep`; the wheel is `ascend-deepep`, so `importlib.metadata.version` could only lie or raise.  The same module name is installed by the SGLang build in `deep_ep_sglang`.",
+      "after": "package.distribution/check.distribution name the real wheel for every python_module dependency, and the two `deep_ep` providers are reciprocal `conflicts` in two environments (DEP-004, DEP-009)",
       "status": "PASS"
     },
     {
       "conflict": "actual vs declared",
       "before": "unknown: nothing compared the interpreter to the manifest",
-      "after": "check h compares installed distributions with the declared pins; on this CPU host torch is 2.7.1+cpu against a declared 2.10.0 (WARNING: host fact, the benchmark image is not this box)",
-      "status": "SKIP"
+      "after": "DEP-010 compares installed distributions with the declared pins per interpreter; on this CPU host torch is 2.7.1+cpu against a declared 2.10.0 (WARNING: host fact, the benchmark image is not this box)",
+      "status": "WARNING"
     },
     {
       "conflict": "upstream API incompatibility",
       "before": "one Megatron pin had to satisfy the MindSpeed adapter and the pure-Megatron adapter: `megatron` imported whichever revision was installed last, so an API change in either direction was invisible.  The revisions are not interchangeable: the vendor adapters pass `moe_permute_fusion=False` to TransformerConfig, which Megatron Core 0.12.1 defines (transformer_config.py:449) and the older 0.8.0 pairing did not, while the pure-Megatron adapter drives the 0.20 six-step dispatch/combine pipeline (`dispatch_preprocess`/`token_dispatch`/`dispatch_postprocess`) that 0.12.1 does not have, and 0.20.0's pyproject.toml declares requires-python >=3.12",
-      "after": "the families are two dependencies, two environments and two checkouts; an API mismatch is now confined to one family and visible in its pin.  NOT executed here (no NPU) -- see the cannot-verify list",
-      "status": "NOT VERIFIED"
+      "after": "the families are two dependencies, two environments and two checkouts; an API mismatch is now confined to one family and visible in its pin.  The declared API surface is checked statically always and executed only when a runtime exists (DEP-006); it is NOT executed here (no NPU) -- see the not-verified list",
+      "status": "BLOCKED"
     },
     {
       "conflict": "cross-operator (Megatron vs MindSpeed split)",
       "before": "allgather_megatron / alltoall_megatron required Megatron 0.8.0 because the MindSpeed operators did",
       "after": "allgather_megatron / alltoall_megatron -> Megatron Core 0.20.0 (megatron_core); allgather_overlap_mindspeed / hierarchical_alltoallv_mindspeed -> Megatron Core 0.12.1 (mindspeed)",
       "status": "PASS"
+    }
+  ],
+  "runtime_matrix": [
+    {
+      "environment": "base",
+      "interpreter": "C:\\Users\\liurong\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "status": "PROBED",
+      "reason": "",
+      "implicit": false,
+      "dependencies": [
+        "python",
+        "torch",
+        "numpy",
+        "pyyaml",
+        "jsonschema",
+        "pandas",
+        "matplotlib",
+        "npu-driver",
+        "cann-toolkit",
+        "torch-npu",
+        "cann-ops-transformer",
+        "hccl",
+        "npu-smi",
+        "ascendc-toolchain",
+        "hcomm",
+        "shmem",
+        "fsdp-turbo",
+        "mega-moe",
+        "vendored-ascendep",
+        "deepgemm-ascend",
+        "vllm-ascend",
+        "asc-comm-kernels",
+        "l0-native-bridges",
+        "mpi",
+        "multinode-env",
+        "hccl-config",
+        "device-permissions",
+        "msprof",
+        "hccl-test",
+        "asc-comm-build-toolchain",
+        "triton-distributed-ascend"
+      ]
+    },
+    {
+      "environment": "deep_ep_lueelu",
+      "interpreter": null,
+      "status": "BLOCKED",
+      "reason": "environment has no interpreter",
+      "implicit": false,
+      "dependencies": [
+        "deep-ep",
+        "deep-ep-experimental"
+      ]
+    },
+    {
+      "environment": "deep_ep_sglang",
+      "interpreter": null,
+      "status": "BLOCKED",
+      "reason": "environment has no interpreter",
+      "implicit": false,
+      "dependencies": [
+        "sgl-kernel-npu-deep-ep"
+      ]
+    },
+    {
+      "environment": "megatron_core",
+      "interpreter": null,
+      "status": "BLOCKED",
+      "reason": "environment has no interpreter",
+      "implicit": false,
+      "dependencies": [
+        "megatron"
+      ]
+    },
+    {
+      "environment": "mindspeed",
+      "interpreter": null,
+      "status": "BLOCKED",
+      "reason": "environment has no interpreter",
+      "implicit": false,
+      "dependencies": [
+        "megatron-mindspeed",
+        "mindspeed"
+      ]
+    },
+    {
+      "environment": "moonep_dedup",
+      "interpreter": null,
+      "status": "BLOCKED",
+      "reason": "environment has no interpreter",
+      "implicit": false,
+      "dependencies": [
+        "npu-patch-dedup",
+        "moonep-dedup-runtime"
+      ]
+    },
+    {
+      "environment": "moonep_npu",
+      "interpreter": null,
+      "status": "BLOCKED",
+      "reason": "environment has no interpreter",
+      "implicit": false,
+      "dependencies": [
+        "npu-patch",
+        "moonep-runtime"
+      ]
+    },
+    {
+      "environment": "operator_allgather_fsdpturbo",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_allgather_hccl",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_alltoall_fsdpturbo",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_alltoall_hccl",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_alltoallv_gmm_cann",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_alltoallv_quant_gmm_cann",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_chunkmoe_fsdpturbo",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_default",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": false,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_dispatch_ffn_combine_vllm_ascend",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_domino_fsdpturbo",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_fused_fsdpturbo",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_mc2_combine_add_rmsnorm_cann",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_mc2_dispatch_cann",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_mc2_dispatch_cann_v1",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_mc2_dispatch_cann_v3",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_mc2_fsdpturbo",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_megamoe_cann",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_megamoe_deepgemm_ascend",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_megamoe_fsdpturbo",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    },
+    {
+      "environment": "operator_megamoe_td",
+      "interpreter": null,
+      "status": "SKIP",
+      "reason": "no dependency is assigned to this environment; its closure is probed under that closure's environment",
+      "implicit": true,
+      "dependencies": []
+    }
+  ],
+  "not_verified": [
+    {
+      "area": "environment deep_ep_lueelu",
+      "status": "BLOCKED",
+      "why": "environment has no interpreter"
+    },
+    {
+      "area": "environment deep_ep_sglang",
+      "status": "BLOCKED",
+      "why": "environment has no interpreter"
+    },
+    {
+      "area": "environment megatron_core",
+      "status": "BLOCKED",
+      "why": "environment has no interpreter"
+    },
+    {
+      "area": "environment mindspeed",
+      "status": "BLOCKED",
+      "why": "environment has no interpreter"
+    },
+    {
+      "area": "environment moonep_dedup",
+      "status": "BLOCKED",
+      "why": "environment has no interpreter"
+    },
+    {
+      "area": "environment moonep_npu",
+      "status": "BLOCKED",
+      "why": "environment has no interpreter"
+    },
+    {
+      "area": "environment operator_allgather_fsdpturbo",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_allgather_hccl",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_alltoall_fsdpturbo",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_alltoall_hccl",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_alltoallv_gmm_cann",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_alltoallv_quant_gmm_cann",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_chunkmoe_fsdpturbo",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_default",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_dispatch_ffn_combine_vllm_ascend",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_domino_fsdpturbo",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_fused_fsdpturbo",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_mc2_combine_add_rmsnorm_cann",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_mc2_dispatch_cann",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_mc2_dispatch_cann_v1",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_mc2_dispatch_cann_v3",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_mc2_fsdpturbo",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_megamoe_cann",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_megamoe_deepgemm_ascend",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_megamoe_fsdpturbo",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "environment operator_megamoe_td",
+      "status": "SKIP",
+      "why": "no dependency is assigned to this environment; its closure is probed under that closure's environment"
+    },
+    {
+      "area": "DEP-005 module path (runtime)",
+      "status": "BLOCKED",
+      "why": "origin unverified for 20; 5 module(s) inside, 20 unverified, 0 outside -- ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1151: base interpreter probe: cann_ops_transformer is not installed (host fact, not an isolation gap); origin unverified (BLOCKED); ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1696: deep-ep in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS); ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1791: deep-ep-experimental in isolated environment 'deep_ep_lueelu': environment has no interpreter; module origin unverified (BLOCKED, not PASS)"
+    },
+    {
+      "area": "DEP-006 API compatibility",
+      "status": "BLOCKED",
+      "why": "API compatibility not executed for 1 declaration(s); 8 declared API item(s), 0 probe(s) executed, 1 blocked, 0 problem(s) -- ascend_ep\\ep\\04_scripts\\dependencies\\manifest.yaml:1870: sgl-kernel-npu-deep-ep in 'deep_ep_sglang': environment has no interpreter; API unverified (BLOCKED)"
+    },
+    {
+      "area": "NPU execution",
+      "status": "NOT VERIFIED",
+      "why": "this host has no Ascend device (`torch.npu` is unavailable and there is no /dev/davinci*), so no operator was executed and no latency, correctness or overlap result exists. NOT a pass."
+    },
+    {
+      "area": "torch_npu / CANN",
+      "status": "NOT VERIFIED",
+      "why": "torch_npu is not importable and no CANN toolkit is installed, so the declared torch_npu 2.10.0.post4 / CANN pairing was never resolved on this host. The audit reports the declared pin only."
+    },
+    {
+      "area": "isolated venv installations",
+      "status": "NOT VERIFIED",
+      "why": "no `megatron_core` / `mindspeed` venv was created (`python scripts/env_manager.py --create` refuses without a usable NPU stack), so `pip install -e .` of the pinned Megatron 0.20.0 / 0.12.1 checkouts and of MindSpeed was not run. The pins are verified against `git ls-remote` and the checkout's own `package_info.py`, not by import."
+    },
+    {
+      "area": "Megatron API compatibility",
+      "status": "NOT VERIFIED",
+      "why": "the 0.20.0 adapters were not compiled or run against Megatron Core 0.20.0 here; the split is justified by the declared pin and the operator's own recorded pairing, not by a new upstream-API test."
+    },
+    {
+      "area": "container image",
+      "status": "NOT VERIFIED",
+      "why": "the benchmark image (liurong_vllm) is not available on this host; this CPU interpreter has torch 2.7.1+cpu, numpy 2.5.4, PyYAML 6.0.3, jsonschema 4.26.0 and matplotlib 3.11.2 (no pandas), so `--runtime` compares a dev box, not the benchmark stack (declared: torch 2.10.0, numpy 2.2.6, PyYAML 6.0.4, jsonschema 4.26.0, matplotlib 3.10.9). The differences are reported, not fixed: the audit cannot turn a host into the image."
     }
   ],
   "fix_log": [

@@ -1,5 +1,10 @@
 # EP 算子依赖盘点（35 个算子）
 
+> **历史快照，不是当前 pin。** 本文件记录的是某一轮只读调查的结果；依赖版本一律以
+> `dependencies/manifest.yaml` 为唯一来源，当前 pin 请查 manifest / `third_party/sources.yaml`。
+> 文中的旧 MindSpeed / Megatron 版本（v26.1.0_core_r0.12.1、3f2fb370）与旧 DeepEP 环境映射已被替换，
+> 不要再据此安装。
+
 > 只读调查。本轮未修改 manifest / install_deps.sh / Doctor / SKILL.md，未安装任何包，未执行 Native Build。
 
 ## 0. 结论速览
@@ -118,7 +123,7 @@
 | `shmem` | https://gitcode.com/cann/shmem | release tag `v1.8.0` = `ed07fa687d1ca30e636b5a86e1e6ceba82d88535` | 否 | 否 | 是（`bash scripts/build.sh -python_extension` + `dist/cann_shmem-*.whl`） |
 | `triton-distributed-ascend` | https://gitcode.com/Ascend/Triton-distributed-ascend | 未固定 | 否 | 否 | 未确定 |
 
-> 过时 pin 说明：`mega-moe` 曾记录 `41d479374004696e21f69f9c72094b1d29941987`，上游已无该对象，现 pin 为 `08873a62feb09f56dd41f5c812aec31375206a58`；`shmem` 曾把 CANN 版本 `8.2.RC1` 当作 release tag 记录，上游没有该 tag，现 pin 为 `v1.8.0`；`mindspeed` 的分支 `master` / `core_r0.8.0` 只是候选，仓库 pin 的是 commit。以上 pin 均可在 `dependencies/manifest.yaml` 中核对，`third_party/sources.yaml` 由该清单生成。
+> 过时 pin 说明：`mega-moe` 曾记录 `41d479374004696e21f69f9c72094b1d29941987`，上游已无该对象，现 pin 为 `08873a62feb09f56dd41f5c812aec31375206a58`；`shmem` 曾把 CANN 版本 `8.2.RC1` 当作 release tag 记录，上游没有该 tag，现 pin 为 `v1.8.0`；`mindspeed` 的分支 `master` / `v26.1.0_core_r0.12.1` 只是候选，仓库 pin 的是 commit。以上 pin 均可在 `dependencies/manifest.yaml` 中核对，`third_party/sources.yaml` 由该清单生成。
 
 已 vendored，无需下载：`vendored-ascendep`（`operators/vendor/ascendep`，23 文件，commit 24ff84d，`python scripts/vendor_ascendep.py --check` 在 A5 上 exit 0）。
 
@@ -185,7 +190,7 @@ HCCL 与 HCOMM 均由 CANN 提供：本轮未把它们计入第三方源码，�
 | `matplotlib` | A | TUNA wheel; optional, not installed |
 | `mega-moe` | C | gitcode Mega-MoE-TD @08873a62feb09f56dd41f5c812aec31375206a58（旧 pin 41d4793 上游已无该对象）; release notes omit 950, confirm with a real run |
 | `megatron` | C | NVIDIA Megatron-LM @baf94af; PyPI 'megatron-core' is a different distribution |
-| `mindspeed` | C | gitcode MindSpeed @3f2fb3701ea26507b739ee4c8ae5f04aea7fa556（commit pin；分支 master / core_r0.8.0 只是候选）; TUNA 'mindspeed 0.0.1.dev1' is an unrelated stub |
+| `mindspeed` | C | gitcode MindSpeed @81570f17ee091e783fa68428c04fa536da122dc1（commit pin；分支 master / v26.1.0_core_r0.12.1 只是候选）; TUNA 'mindspeed 0.0.1.dev1' is an unrelated stub |
 | `moonep-dedup-runtime` | C | gitcode MoonEP dev_server_dedup @d8495c4，目录 `MoonEP_dev_server_dedup`，环境 `moonep_dedup`; not on TUNA |
 | `moonep-runtime` | C | gitcode MoonEP dev_npu @b4127ba，目录 `MoonEP_dev_npu`，环境 `moonep_npu`; not on TUNA |
 | `mpi` | E | system package manager needs sudo; offline bundle when there is no network |

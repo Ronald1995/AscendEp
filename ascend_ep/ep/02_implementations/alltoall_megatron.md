@@ -1028,13 +1028,14 @@ Trace、All-to-All split sizes、Rank Max 时间以及 HCCL 实际链路流量�
 
 ### 11.4 依赖版本风险
 
-当前 `dependencies/manifest.yaml` 为 Megatron-LM 固定了：
+当前 `dependencies/manifest.yaml` 为纯 Megatron 算子固定了 Megatron Core 0.20.0：
 
 ``` text
-baf94af3c667248865f23df73b9fb8e2395e6fd0
+685fb8bd970185e9ac3283fe32a5d6667bf4b268
 ```
 
-该依赖项的 `required_by` 包含 `alltoall_megatron`。
+该依赖项的 `required_by` 包含 `alltoall_megatron`。MindSpeed 算子使用另一个
+依赖 `megatron-mindspeed`（Megatron Core 0.12.1 = `a845aa7e...`），不共用环境。
 
 但 vendored AscendEP 原始 `ep/alltoall_megatron/README.md` 曾记录
 Megatron 版本：
@@ -1136,8 +1137,10 @@ python -m operators.alltoall_megatron.benchmark \
 
 ### 12.6 建议后续完善
 
-1.  **确认 Megatron 版本**：核对 `baf94af3...` 是否包含
-    `token_permutation` / `token_unpermutation`，并补充兼容性测试。
+1.  **确认 Megatron 版本**：核对 `685fb8bd...`（Core 0.20.0）的
+    `dispatch_preprocess` / `token_dispatch` / `dispatch_postprocess` 六步接口，以及
+    MindSpeed 配套 `a845aa7e...`（Core 0.12.1）的 `token_permutation` /
+    `token_unpermutation`，并补充兼容性测试。
 2.  **补充独立通信 Trace**：记录 Dispatch / Combine
     的实际调用次数、split sizes、通信字节数和 Rank Max 时间。
 3.  **补充 HCCL 证据**：确认 NPU All-to-All 实际走的通信路径，并关联

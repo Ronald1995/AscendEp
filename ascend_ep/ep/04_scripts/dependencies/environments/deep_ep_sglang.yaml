@@ -1,0 +1,29 @@
+schema_version: 1
+id: deep_ep_sglang
+title: SGLang DeepEP environment
+description: >-
+  Isolated environment for the two SGLang fused inference operators.  It installs
+  `sgl-kernel-npu`'s DeepEP extension (`python/deep_ep`, distribution `deep_ep`) at
+  commit 458e72ca, which is a different source from the lueelu fork even though both
+  expose the module name `deep_ep`.
+isolated: true
+python: ">=3.10,<3.13"
+requirements:
+  - python/base.txt
+  - python/npu.txt
+inherits: base
+# The lueelu fork installs the module name `deep_ep` too; the two builds cannot be
+# importable in one interpreter.
+conflicts_with:
+  - deep_ep_lueelu
+members:
+  - sgl-kernel-npu-deep-ep
+notes: >-
+  Upstream (`python/deep_ep/README.md` at 458e72ca) declares CANN 9.0.0 / 9.1.0,
+  torch and torch-npu >= 2.8.0, and Atlas A2/A3/A5.  The build is
+  `bash build.sh -a deepep` at the checkout root (the wheel lands in `output/`) and
+  then `pip install output/deep_ep*.whl`; the extension's `deep_ep_cpp*.so` is linked
+  into site-packages.  The installed distribution version is dynamic
+  (`1.0.0+<git-short-8>.cann<cann-version>`), so the runtime check validates the
+  prefix and the commit suffix instead of a fixed version string.  This environment
+  inherits torch / torch_npu / CANN from the container and never installs them.

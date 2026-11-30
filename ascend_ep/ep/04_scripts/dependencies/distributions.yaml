@@ -3,14 +3,18 @@
 # Four dependencies in this project share a *name* with an unrelated PyPI project:
 #
 #   megatron (NVIDIA Megatron-LM @685fb8b)  vs  PyPI `megatron` / `megatron-core`
-#   mindspeed (Ascend MindSpeed @3f2fb37)   vs  PyPI `mindspeed` (a 0.0.1.dev1 stub)
+#   mindspeed (Ascend MindSpeed @81570f1)   vs  PyPI `mindspeed` (a 0.0.1.dev1 stub)
 #   deep_ep (lueelu DeepEP @83252a5)        vs  PyPI `deep-ep` (1.0.0, unrelated)
 #   deep_gemm (DeepGEMM-Ascend @3a35326)    vs  PyPI `deep-gemm` (1.0.0, unrelated)
 #
-# `megatron-mindspeed` (NVIDIA Megatron-LM @baf94af) is the second Megatron checkout: the
+# `megatron-mindspeed` (NVIDIA Megatron-LM @a845aa7) is the second Megatron checkout: the
 # same module and distribution name at a different commit, which is why it lives in
 # another environment.  The `megatron` row below is the pure-Megatron pin (0.20.0); both
 # rows must stay non-substitutable.
+#
+# `deep_ep` is a module name, not a distribution: the lueelu fork installs it as
+# `ascend-deepep`, while sgl-kernel-npu installs it as `deep_ep`.  Two rows, two
+# environments, same module name.
 #
 # `pip install <name>` succeeding therefore proves nothing about the code that will
 # run.  This table records the mapping explicitly so the installer and the doctor
@@ -43,17 +47,31 @@ distributions:
     substitutable: false
     reason: PyPI `mindspeed` only publishes a 0.0.1.dev1 stub, not Ascend MindSpeed.
   deep-ep:
-    package_name: null
+    package_name: ascend-deepep
     import_modules: [deep_ep]
     pypi_same_name: deep-ep
     substitutable: false
-    reason: PyPI `deep-ep` is unrelated to the lueelu fork used here.
+    reason: >-
+      PyPI `deep-ep` is unrelated to the lueelu fork used here.  The fork's setup.py
+      declares the distribution `ascend-deepep` (version from its VERSION file), while
+      the import module is `deep_ep`.
   deep-ep-experimental:
-    package_name: null
+    package_name: ascend-deepep
     import_modules: [deep_ep_experimental]
     pypi_same_name: null
     substitutable: false
-    reason: Built from the experiments/ subdirectories of the lueelu fork.
+    reason: >-
+      Built from the experiments/ subdirectories of the lueelu fork and installed from the
+      same `ascend-deepep` wheel; there is no separate distribution.
+  sgl-kernel-npu-deep-ep:
+    package_name: deep_ep
+    import_modules: [deep_ep]
+    pypi_same_name: deep-ep
+    substitutable: false
+    reason: >-
+      sgl-kernel-npu's `python/deep_ep` setup.py declares the distribution `deep_ep`
+      (version 1.0.0 + git/cann suffix).  The same module name is installed by the lueelu
+      fork as `ascend-deepep`, so the two builds must never share an environment.
   deepgemm-ascend:
     package_name: null
     import_modules: [deep_gemm]

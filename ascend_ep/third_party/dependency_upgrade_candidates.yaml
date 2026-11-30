@@ -4,13 +4,13 @@
 # A candidate is *evidence that something moved*, not a new baseline:
 # `decision` stays `pending` until build, runtime and benchmark validation pass.
 schema_version: 1
-generated_at: 2026-11-28T07:27:33+00:00
+generated_at: 2026-11-30T13:13:24+00:00
 candidates:
   cann-ops-transformer:
-    current_pin: 68a67e130417593f37ea3cece1ebfb4be366b95f
+    current_pin: 8fbf1ffea0cf0c401407fdf202743a75e0a427b7
     latest_upstream:
       branch: "master"
-      commit: "b65cef3c511bb9949bace5db4b475a216bdf39a5"
+      commit: "f624c3e173f4c1628d46ecb8cc02d5884e742681"
       commit_date: null
     latest_release:
       tag: "v9.3.0-beta.1"
@@ -64,7 +64,7 @@ candidates:
     current_pin: 474a39a4f367fd740723238ebd3e4695f8c3f26c
     latest_upstream:
       branch: "main"
-      commit: "110f2775d224af0cf285137febe48fcc238f4b95"
+      commit: "118e5829d07e2c8ca0af39d6bcf09b162b67d66c"
       commit_date: null
     latest_release:
       tag: "v26.2.0"
@@ -79,17 +79,17 @@ candidates:
     decision: pending
     status: PIN_UNVERIFIED
   mega-moe-td:
-    current_pin: 08873a62feb09f56dd41f5c812aec31375206a58
+    current_pin: ce559af3f65adeb1ed268f7bfbc7e26d99f8821b
     latest_upstream:
       branch: "main"
-      commit: "08873a62feb09f56dd41f5c812aec31375206a58"
+      commit: "a33e6a9e45ad145f6aa1e4f04051f573b38ffa6e"
       commit_date: null
     latest_release:
       tag: "v0.2.0"
       commit: "6592926365399a0562dd67a692aed3bc17910f4b"
     candidate_upgrade:
       commit: null
-      reason: "re-run with --deep"
+      reason: "re-run with --deep to compare the pin against the branch"
     validation:
       build: pending
       runtime: pending
@@ -97,7 +97,25 @@ candidates:
     decision: pending
     status: PIN_UNVERIFIED
   megatron-lm:
-    current_pin: baf94af3c667248865f23df73b9fb8e2395e6fd0
+    current_pin: 685fb8bd970185e9ac3283fe32a5d6667bf4b268
+    latest_upstream:
+      branch: "main"
+      commit: "345d5164429cfc1c628e4edf9e513cc5f46c62b9"
+      commit_date: null
+    latest_release:
+      tag: "core_v0.20.1"
+      commit: "f7aa73b2d9cdda75421be7067d221a5cb90e0f43"
+    candidate_upgrade:
+      commit: null
+      reason: "re-run with --deep to compare the pin against the branch"
+    validation:
+      build: pending
+      runtime: pending
+      benchmark: pending
+    decision: pending
+    status: PIN_UNVERIFIED
+  megatron-lm-mindspeed:
+    current_pin: a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
     latest_upstream:
       branch: "main"
       commit: "345d5164429cfc1c628e4edf9e513cc5f46c62b9"
@@ -115,7 +133,7 @@ candidates:
     decision: pending
     status: PIN_UNVERIFIED
   mindspeed:
-    current_pin: 3f2fb3701ea26507b739ee4c8ae5f04aea7fa556
+    current_pin: 81570f17ee091e783fa68428c04fa536da122dc1
     latest_upstream:
       branch: "master"
       commit: "3f2fb3701ea26507b739ee4c8ae5f04aea7fa556"
@@ -125,7 +143,7 @@ candidates:
       commit: "d0d5955ba445e8dc3ed8b6aa4a76c053364fba7a"
     candidate_upgrade:
       commit: null
-      reason: "re-run with --deep"
+      reason: "re-run with --deep to compare the pin against the branch"
     validation:
       build: pending
       runtime: pending
@@ -143,13 +161,13 @@ candidates:
       commit: null
     candidate_upgrade:
       commit: null
-      reason: "re-run with --deep"
+      reason: "no action"
     validation:
       build: pending
       runtime: pending
       benchmark: pending
     decision: pending
-    status: PIN_UNVERIFIED
+    status: OK
   moonep-dev-server-dedup:
     current_pin: d8495c4745ba6310b40eddbdb9e3e9ef7b2c2b5d
     latest_upstream:
@@ -161,7 +179,25 @@ candidates:
       commit: null
     candidate_upgrade:
       commit: null
-      reason: "re-run with --deep"
+      reason: "no action"
+    validation:
+      build: pending
+      runtime: pending
+      benchmark: pending
+    decision: pending
+    status: OK
+  sgl-kernel-npu:
+    current_pin: 458e72caf6cdfb5b9c06711e6f84d134d15e3f97
+    latest_upstream:
+      branch: "main"
+      commit: "214414c5e9453022e923e13bbb897d30e1f2fc91"
+      commit_date: null
+    latest_release:
+      tag: "2026.9.8"
+      commit: "a5917f5472b424b3ed135a18b27a1c1bc065ee04"
+    candidate_upgrade:
+      commit: null
+      reason: "re-run with --deep to compare the pin against the branch"
     validation:
       build: pending
       runtime: pending
@@ -172,7 +208,7 @@ candidates:
     current_pin: ed07fa687d1ca30e636b5a86e1e6ceba82d88535
     latest_upstream:
       branch: "master"
-      commit: "2d49bf002728616378863c25bf0b0d242c3453ba"
+      commit: "4565bf1a15a497f8f176c2cb368689b151a468d2"
       commit_date: null
     latest_release:
       tag: "v1.8.0"
@@ -186,6 +222,24 @@ candidates:
       benchmark: pending
     decision: pending
     status: RELEASE_PINNED
+  triton-distributed-ascend:
+    current_pin: a7b51aa42f4000f9a47e66e66ea296431517a098
+    latest_upstream:
+      branch: "master"
+      commit: "50162c109cc70fdc93155e1c35178a3186dec87f"
+      commit_date: null
+    latest_release:
+      tag: null
+      commit: null
+    candidate_upgrade:
+      commit: null
+      reason: "re-run with --deep to compare the pin against the branch"
+    validation:
+      build: pending
+      runtime: pending
+      benchmark: pending
+    decision: pending
+    status: PIN_UNVERIFIED
   vllm-ascend:
     current_pin: 0f63cfa1a52225f301ffd4a335b8daa3028c283f
     latest_upstream:

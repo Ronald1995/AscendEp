@@ -27,9 +27,13 @@ that loop with Megatron Core's own code:
 
 ## Version adaptivity (this is the whole difficulty)
 
-The pinned Megatron Core versions do **not** share a dispatcher API:
+The pinned Megatron Core releases do **not** share a dispatcher API: the current pins
+are ``core_v0.12.1`` (the MindSpeed pairing) and ``core_v0.20.0`` (the pure-Megatron
+pairing), and the adapter additionally keeps the pre-0.12 permutation-pair path for
+forks that still expose it.
 
-``core_r0.8.0`` (commit ``baf94af3c667248865f23df73b9fb8e2395e6fd0``)
+``core_r0.8.0`` (legacy permutation pair; historical reference, not a current pin,
+commit ``baf94af3c667248865f23df73b9fb8e2395e6fd0``)
     ``MoEAllGatherTokenDispatcher.__init__(self, num_local_experts: int,
     local_expert_indices: List[int], config: TransformerConfig)``
     (``megatron/core/transformer/moe/token_dispatcher.py:67``) and
@@ -68,7 +72,8 @@ The pinned Megatron Core versions do **not** share a dispatcher API:
 So the family is detected from the object, never assumed from a version string:
 ``token_permutation`` present -> legacy pair (and the *argument* convention is read
 from its signature: 0.8 takes the top-k ``(max_prob, max_ind)`` pair, the interim
-0.9-0.13 shape took the dense ``(probs, routing_map)``), absent -> the 0.20 pipeline.
+0.9-0.13 shape -- which includes the pinned ``core_v0.12.1`` -- takes the dense
+``(probs, routing_map)``), absent -> the 0.20 pipeline.
 The tuple arity of the permutation result is likewise taken from the returned object
 (2 for 0.8, 3 afterwards). Expert probability weighting follows the *expert module*:
 a 3-argument ``forward`` receives the permuted probabilities, a 2-argument one does
@@ -925,7 +930,7 @@ def _dispatch(dispatcher, family, routing, hidden_states, probs, routing_map,
     if isinstance(result, tuple) and len(result) == 3:
         return result[0], result[1], result[2]
     if isinstance(result, tuple) and len(result) == 2:
-        # 0.8: the dispatcher keeps the routing probabilities and applies them in
+        # legacy 0.8: the dispatcher keeps the routing probabilities and applies them in
         # token_unpermutation (token_dispatcher.py:207-216 at core_r0.8.0).
         return result[0], result[1], None
     raise BenchmarkUnavailable(

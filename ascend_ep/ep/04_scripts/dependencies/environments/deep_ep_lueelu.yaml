@@ -12,9 +12,10 @@ requirements:
   - python/npu.txt
   - python/deep_ep.txt
 inherits: base
-# DeepEP has a single pinned source now, so no other declared environment installs the
-# module name `deep_ep`.
-conflicts_with: []
+# SGLang DeepEP installs the module name `deep_ep` as well; the two builds cannot
+# share an interpreter.
+conflicts_with:
+  - deep_ep_sglang
 members:
   - deep-ep
   - deep-ep-experimental

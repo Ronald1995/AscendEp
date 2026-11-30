@@ -80,12 +80,23 @@ Pinned revisions a reader is most likely to mis-remember:
 | Dependency | Pin | Not the pin |
 |---|---|---|
 | `mega-moe` | commit `ce559af3f65adeb1ed268f7bfbc7e26d99f8821b` | the old `41d4793…` (upstream no longer has the object) and the intermediate `08873a6…` |
-| `megatron` | Megatron Core 0.20.0: release tag `core_v0.20.0` = commit `685fb8bd970185e9ac3283fe32a5d6667bf4b268`, environment `megatron_core`, directory `Megatron-LM-0.20.0` | `baf94af3…` (that is `megatron-mindspeed`, Megatron Core 0.12.1) and the newer `core_v0.20.1` tag (an upgrade, not this pin) |
+| `megatron` | Megatron Core 0.20.0: release tag `core_v0.20.0` = commit `685fb8bd970185e9ac3283fe32a5d6667bf4b268`, environment `megatron_core`, directory `Megatron-LM-0.20.0` | `a845aa7e…` (that is `megatron-mindspeed`, Megatron Core 0.12.1) and the newer `core_v0.20.1` tag (an upgrade, not this pin) |
 | `megatron-mindspeed` | Megatron Core 0.12.1: release tag `core_v0.12.1` = commit `a845aa7e12b3a117e24c2352b9e3e60bad2e3a17`, environment `mindspeed`, directory `Megatron-LM-r0.12.1` | `685fb8bd…` (that is the pure-Megatron pin). `core_v0.12.1` is an *annotated* tag, so the installer compares `refs/tags/core_v0.12.1^{commit}`, never the tag object |
 | `mindspeed` | release tag `v26.1.0_core_r0.12.1` = commit `81570f17ee091e783fa68428c04fa536da122dc1` (`pin.kind: release_tag`, environment `mindspeed`) | the moving `master` branch and the older branch pin are *candidates*; they are recorded as alternatives, never as the pin |
 | `shmem` | release tag `v1.8.0` = commit `ed07fa687d1ca30e636b5a86e1e6ceba82d88535` | CANN release names such as `8.2.RC1` / `8.3.RC1` are not SHMEM tags |
 | MoonEP | `dev_npu` = `b4127ba…` in `MoonEP_dev_npu` (env `moonep_npu`); `dev_server_dedup` = `d8495c4…` in `MoonEP_dev_server_dedup` (env `moonep_dedup`) | one shared `MoonEP` directory: two commits in one mutable directory is exactly the collision the two directories remove |
-| DeepEP | `deep-ep` = `83252a5…` (lueelu fork, env `deep_ep_lueelu`), also the source of `deep_ep_experimental` | a single pinned source: one `deep_ep` module, one interpreter |
+| DeepEP (lueelu fork) | `deep-ep` = `83252a5…` (lueelu fork, distribution `ascend-deepep`, env `deep_ep_lueelu`), also the source of `deep_ep_experimental` | a single pinned source for the training fork; the module name `deep_ep` is shared with the SGLang build, so the environments conflict |
+| DeepEP (SGLang) | `sgl-kernel-npu-deep-ep` = `458e72ca…` (`python/deep_ep`, distribution `deep_ep`, env `deep_ep_sglang`) | a different source that installs the same module name as the lueelu fork; wheel version is dynamic (`1.0.0+<git8>.cann<ver>`), so the commit is the pin |
+
+Two DeepEP sources exist and must not be confused: the lueelu fork
+(`gitcode.com/Ronald1995/DeepEP` @83252a5) installs the distribution
+`ascend-deepep` with modules `deep_ep` and `deep_ep_experimental`; sgl-kernel-npu
+(`github.com/sgl-project/sgl-kernel-npu` @458e72ca) installs the distribution
+`deep_ep` from `python/deep_ep`.  Both expose the module name `deep_ep`, so they live in
+two environments (`deep_ep_lueelu` / `deep_ep_sglang`) that declare each other as
+conflicts.  The SGLang wheel version is generated at build time
+(`1.0.0+<git-short-8>.cann<cann-version>`), so its pin is the source commit and the
+installed metadata is verified against that commit, not against a fixed version string.
 
 Two Megatron revisions exist because the module name `megatron` (and the distribution
 `megatron-core`) is the same at both commits: `megatron` serves
@@ -285,7 +296,8 @@ Dependency families that install the **same module name** cannot share an interp
 | Environment | Provides | Checkout directory | Conflicts with |
 |---|---|---|---|
 | `base` | framework, CANN extensions, SHMEM, FSDPTurbo, MegaMoE, DeepGEMM, vllm-ascend, vendored ascendep (no Megatron, no MindSpeed) | one per source | - |
-| `deep_ep_lueelu` | `deep_ep` + `deep_ep_experimental` from lueelu/DeepEP @83252a5 | `DeepEP` | -- |
+| `deep_ep_lueelu` | `deep_ep` + `deep_ep_experimental` from lueelu/DeepEP @83252a5 (distribution `ascend-deepep`) | `DeepEP` | `deep_ep_sglang` |
+| `deep_ep_sglang` | `deep_ep` from sgl-kernel-npu @458e72ca (`python/deep_ep`, distribution `deep_ep`) | `sgl-kernel-npu` | `deep_ep_lueelu` |
 | `moonep_npu` | `moonep` + `npu_patch` from MoonEP `dev_npu` @b4127ba | `MoonEP_dev_npu` | `moonep_dedup` |
 | `moonep_dedup` | `moonep` + `npu_patch` from MoonEP `dev_server_dedup` @d8495c4 | `MoonEP_dev_server_dedup` | `moonep_npu` |
 | `megatron_core` | `megatron` = Megatron Core 0.20.0 (tag `core_v0.20.0` @685fb8bd) | `Megatron-LM-0.20.0` | `mindspeed` |

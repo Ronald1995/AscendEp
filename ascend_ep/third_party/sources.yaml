@@ -39,6 +39,12 @@ sources:
       plus ccec on the target.  The pin follows the CANN release: tag v9.2.1 matches the installed CANN
       9.2.1. The previous commit (68a67e1) predates that tag, and its mc2 wrappers call aclnnMegaMoe/
       ElasticBuffer with an ABI the 9.2.1 runtime rejects (expertTokenNumsOut null, SIGSEGV).'
+    package:
+      distribution: cann_ops_transformer
+      modules:
+      - cann_ops_transformer
+      version: 1.0.0
+      version_kind: exact
   deep-ep:
     dependency: deep-ep
     dependencies:
@@ -66,17 +72,26 @@ sources:
     - deepep_direct_lueelu
     - deepep_lueelu
     - deepep_sglang
-    - dispatch_ffn_combine_sglang
     - ep_gmm_fused_lueelu
-    - fused_deep_moe_sglang
     - megamoe_lueelu
     license: MIT (inherited from deepseek-ai/DeepEP; verify in the fork)
     notes: DeepEP has a single pinned source. ``deep-ep`` and ``deep-ep-experimental`` share this checkout
       and commit, and both install modules that have to live in one interpreter, so one environment serves
-      the whole family; the doctor reports the checkout each distribution belongs to in the evidence.
+      the whole family; the doctor reports the checkout each distribution belongs to in the evidence.  The
+      installed distribution is ``ascend-deepep`` (the module name ``deep_ep`` is not a distribution);
+      it is not the SGLang DeepEP build, which is a different source with the same module name and therefore
+      its own environment.
     submodules:
       third-party/catlass: 2b4bd7cbf7e67ebab23d7d5a99d472c83f90d9a1
       third-party/shmem: 7af7bf48410abca964a5edd246d243600d634b66
+    package:
+      distribution: ascend-deepep
+      modules:
+      - deep_ep
+      - deep_ep_experimental
+      version: 0.1.0.dev5
+      version_kind: file
+      version_source: VERSION
   deepgemm-ascend:
     dependency: deepgemm-ascend
     dependencies:
@@ -99,6 +114,13 @@ sources:
       a chroot on a data disk, with /opt/openEuler pointing at it and its libstdc++ registered in /usr/local/lib64).
       Without that toolchain the wheel fails on deep_jit/cache/disk.hpp with "fatal error: format: No
       such file or directory".'
+    package:
+      distribution: deep_gemm
+      modules:
+      - deep_gemm
+      version: 0.1.1
+      version_kind: file
+      version_source: deep_gemm/__init__.py
   fsdp-turbo:
     dependency: fsdp-turbo
     dependencies:
@@ -128,6 +150,12 @@ sources:
       guide (docs/zh/training/install_guide.md) lists the CANN/torch_npu pairing; when the container''s
       CANN/torch_npu differ from that pairing the patch is required, and the adapters must be re-validated
       instead of assumed.'
+    package:
+      distribution: fsdp-turbo
+      modules:
+      - fsdp_turbo
+      version: 0.1.0
+      version_kind: exact
   mega-moe-td:
     dependency: mega-moe
     dependencies:
@@ -153,6 +181,13 @@ sources:
       as a top-level module, so the launcher must also put <checkout>/tests on PYTHONPATH (env_vars.MEGAMOE_TESTS_PATH).
     submodules:
       3rdparty/bigop: 68ca4cb68dca41ca8960e6aedc38bd224b08a2af
+    package:
+      distribution: mega-moe-td
+      modules:
+      - mega_moe
+      - _moe_testkit
+      version: 0.2.0
+      version_kind: exact
   megatron-lm:
     dependency: megatron
     dependencies:
@@ -177,6 +212,12 @@ sources:
       the MindSpeed operators use: `megatron-mindspeed` pins Megatron Core 0.12.1 for MindSpeed core_r0.12.1,
       and the two entries share the module name `megatron`, so they are two environments.  A different
       Megatron revision is a different adapter contract, so the pin is part of the measurement.'
+    package:
+      distribution: megatron-core
+      modules:
+      - megatron
+      version: 0.20.0
+      version_kind: exact
     release_tag_pattern: ^core_v\d+\.\d+\.\d+$
   megatron-lm-mindspeed:
     dependency: megatron-mindspeed
@@ -196,13 +237,19 @@ sources:
     - allgather_overlap_mindspeed
     - hierarchical_alltoallv_mindspeed
     license: Apache-2.0 (NVIDIA Megatron-LM); verify in the checkout
-    notes: 'The Megatron revision the MindSpeed operators need: MindSpeed core_r0.12.1 (`mindspeed`, commit
-      3f2fb370) is built against Megatron Core 0.12.1, and `operators/hierarchical_alltoallv_mindspeed`
+    notes: 'The Megatron revision the MindSpeed operators need: MindSpeed v26.1.0_core_r0.12.1 (`mindspeed`,
+      commit 81570f17) is built against Megatron Core 0.12.1, and `operators/hierarchical_alltoallv_mindspeed`
       records this commit as its tested pairing.  It is a separate dependency from `megatron` (Megatron
       Core 0.20.0) even though both install the module name `megatron` and the distribution `megatron-core`:
       it lives in the `mindspeed` environment with its own checkout directory (`Megatron-LM-r0.12.1`),
       so the two revisions never share an interpreter. The PyPI `megatron-core` project is not this revision,
       so the pin is the release tag resolved to a commit, never `pip install megatron-core`.'
+    package:
+      distribution: megatron-core
+      modules:
+      - megatron
+      version: 0.12.1
+      version_kind: exact
     release_tag_pattern: ^core_v\d+\.\d+\.\d+$
   mindspeed:
     dependency: mindspeed
@@ -221,12 +268,17 @@ sources:
     - allgather_overlap_mindspeed
     - hierarchical_alltoallv_mindspeed
     license: Apache-2.0 (Ascend MindSpeed); verify in the checkout
-    notes: 'The pin is a commit (3f2fb370), because a branch is not a version: `master` and the release
-      branch `core_r0.12.1` are candidates that move, and they are recorded here as alternatives only
-      -- changing which revision an operator runs is a version decision, not an install detail.  The commit
-      is the one operators/hierarchical_alltoallv_mindspeed records; MindSpeed core_r0.12.1 pairs with
-      the pinned Megatron revision.  Upstream no longer contains the earlier pin c68e201, which is why
-      the candidate branches exist at all.'
+    notes: The pin is release tag v26.1.0_core_r0.12.1 resolved to commit 81570f17 (the installer records
+      both; a branch name alone is not a version).  MindSpeed 0.12.1 pairs with Megatron Core 0.12.1 (`megatron-mindspeed`,
+      commit a845aa7e), and the package metadata version is 0.12.1 even though the release tag carries
+      the Megatron pairing suffix.  Upstream no longer contains the earlier pin c68e201, which is why
+      the candidate branches exist at all.
+    package:
+      distribution: mindspeed
+      modules:
+      - mindspeed
+      version: 0.12.1
+      version_kind: exact
     release_tag_pattern: ^v?\d+\.\d+\.\d+_core_r\d+\.\d+\.\d+$
   moonep-dev-npu:
     dependency: moonep-runtime
@@ -253,6 +305,13 @@ sources:
       for the planner and the UDMA buffer, dev_server_dedup (d8495c4) in <source-cache>/MoonEP_dev_server_dedup
       for the dedup buffer.  They are two commits of one repository, so they must never share a mutable
       directory.'
+    package:
+      distribution: moonep
+      modules:
+      - moonep
+      - npu_patch
+      version: 0.0.1
+      version_kind: exact
     branch: dev_npu
   moonep-dev-server-dedup:
     dependency: moonep-dedup-runtime
@@ -278,7 +337,52 @@ sources:
       for the dedup buffer, dev_npu (b4127ba) in <source-cache>/MoonEP_dev_npu for the planner.  They
       install the same module name from two different commits, so they cannot share a directory or an
       interpreter.'
+    package:
+      distribution: moonep
+      modules:
+      - moonep
+      - npu_patch
+      version: 0.0.1
+      version_kind: exact
     branch: dev_server_dedup
+  sgl-kernel-npu:
+    dependency: sgl-kernel-npu-deep-ep
+    dependencies:
+    - sgl-kernel-npu-deep-ep
+    upstream: https://github.com/sgl-project/sgl-kernel-npu
+    commit: 458e72caf6cdfb5b9c06711e6f84d134d15e3f97
+    directory: sgl-kernel-npu
+    python_modules:
+    - deep_ep
+    environment: deep_ep_sglang
+    install:
+    - pip install output/deep_ep*.whl
+    build:
+    - bash build.sh -a deepep
+    - cd "$($EP_ENV_ROOT/deep_ep_sglang/bin/python -c 'import deep_ep, pathlib; print(pathlib.Path(deep_ep.__file__).parent.parent)')"
+      && ln -sf deep_ep/deep_ep_cpp*.so .
+    operators:
+    - dispatch_ffn_combine_sglang
+    - fused_deep_moe_sglang
+    license: MIT (sgl-project/sgl-kernel-npu)
+    notes: 'SGLang''s DeepEP is a different source from the lueelu fork, installs the SAME module name
+      `deep_ep`, and has a different distribution (`deep_ep` here, `ascend-deepep` for the fork).  The
+      two builds therefore cannot share an interpreter: this dependency lives in `deep_ep_sglang`, the
+      fork in `deep_ep_lueelu`.  No GitCode mirror of sgl-project/sgl-kernel-npu exists (both candidate
+      GitCode URLs answer 403/not found); the upstream GitHub commit is the verified pin, recorded here
+      rather than an unverified mirror.  The build needs CANN 9.0.0/9.1.0, torch and torch-npu >= 2.8.0,
+      and `$ASCEND_HOME_PATH` sourced from the toolkit.  The installed wheel version is dynamic: verify
+      `importlib.metadata.version("deep_ep")` starts with `1.0.0+` and contains the short commit `458e72ca`.'
+    package:
+      directory: python/deep_ep
+      distribution: deep_ep
+      modules:
+      - deep_ep
+      version: dynamic
+      version_contains_commit: 458e72ca
+      version_kind: git_suffix
+      version_prefix: 1.0.0+
+    package_directory: python/deep_ep
   shmem:
     dependency: shmem
     dependencies:
@@ -305,6 +409,13 @@ sources:
       when the CANN release maps to no tag (8.2.RC1 has no supported SHMEM release: v1.8.0 needs >= 8.3.RC1).  The
       build needs the CANN toolkit plus a C++17 compiler, and the runtime needs a bootstrap/rendezvous
       configuration that baselines/l0/shmem/runtime.py reads from the config.'
+    package:
+      distribution: cann-shmem
+      modules:
+      - shmem
+      version: 1.8.0
+      version_kind: file
+      version_source: VERSION
   triton-distributed-ascend:
     dependency: triton-distributed-ascend
     dependencies:
@@ -333,6 +444,13 @@ sources:
       pending.
     submodules:
       3rdparty/shmem: 9b89371494a9d002a9a83b86761951e9316ef721
+    package:
+      distribution: triton_dist
+      modules:
+      - triton_dist
+      version: 3.4.0
+      version_kind: git_suffix
+      version_prefix: 3.4.0+
   vllm-ascend:
     dependency: vllm-ascend
     dependencies:
@@ -350,6 +468,12 @@ sources:
     - dispatch_ffn_combine_vllm_ascend
     license: Apache-2.0 (vLLM Ascend); verify in the checkout
     notes: Provides the fused dispatch/FFN/combine entry point used by dispatch_ffn_combine_vllm_ascend.
+    package:
+      distribution: vllm_ascend
+      modules:
+      - vllm_ascend
+      version: dynamic
+      version_kind: scm
 vendored:
   vendored-ascendep:
     path: operators/vendor/ascendep

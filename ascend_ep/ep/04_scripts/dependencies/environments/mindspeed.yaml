@@ -1,10 +1,10 @@
 schema_version: 1
 id: mindspeed
-title: MindSpeed core_r0.12.1 environment
+title: MindSpeed v26.1.0_core_r0.12.1 environment
 description: >-
   Isolated environment for the MindSpeed operators (`allgather_overlap_mindspeed`,
-  `hierarchical_alltoallv_mindspeed`): MindSpeed core_r0.12.1 at commit
-  `81570f17ee091e783fa68428c04fa536da122dc1`, plus the Megatron revision that pin is
+  `hierarchical_alltoallv_mindspeed`): MindSpeed release v26.1.0_core_r0.12.1 at commit
+  `81570f17ee091e783fa68428c04fa536da122dc1`, plus the Megatron revision that release is
   built against, Megatron Core 0.12.1 (release tag `core_v0.12.1` = commit
   `a845aa7e12b3a117e24c2352b9e3e60bad2e3a17`).
 isolated: true
@@ -21,9 +21,9 @@ members:
   - megatron-mindspeed
 notes: >-
   This is NOT the Megatron the pure-Megatron operators use. `megatron_core` pins Core
-  0.20.0 for `allgather_megatron` / `alltoall_megatron`; MindSpeed core_r0.12.1 is built
-  against Core 0.8.0, so the module name `megatron` resolves to 0.8.0 here and to 0.20.0
-  there. Both checkouts keep their own directory (`Megatron-LM-r0.12.1` vs
+  0.20.0 for `allgather_megatron` / `alltoall_megatron`; MindSpeed v26.1.0_core_r0.12.1
+  is built against Core 0.12.1, so the module name `megatron` resolves to 0.12.1 here and
+  to 0.20.0 there. Both checkouts keep their own directory (`Megatron-LM-r0.12.1` vs
   `Megatron-LM-0.20.0`), and the MindSpeed checkout stays in `<source-cache>/MindSpeed`.
   The environment shares the host CANN toolkit through `set_env.sh` and never installs
   torch / torch_npu: it inherits them from `base` via `--system-site-packages`.

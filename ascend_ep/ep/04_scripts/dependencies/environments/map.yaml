@@ -4,11 +4,11 @@
 # installed there.  An operator gets its own venv (`operator_<id>`) unless the entry
 # names a shared environment -- and a shared environment is only legal when it is the
 # operator's own closure, i.e. the family that was validated together (deep_ep_lueelu,
-# moonep_npu, moonep_dedup, megatron_core, mindspeed).  Those install a module name
-# another family also installs (deep_ep, npu_patch, moonep, megatron), so sharing them
-# is the isolation, not a shortcut.  No operator may map to two Megatron families: the
-# pure-Megatron operators are the only ones in `megatron_core` (Core 0.20.0), the
-# MindSpeed operators the only ones in `mindspeed` (Core 0.8.0).
+# deep_ep_sglang, moonep_npu, moonep_dedup, megatron_core, mindspeed).  Those install a
+# module name another family also installs (deep_ep, npu_patch, moonep, megatron), so
+# sharing them is the isolation, not a shortcut.  No operator may map to two Megatron
+# families: the pure-Megatron operators are the only ones in `megatron_core` (Core
+# 0.20.0), the MindSpeed operators the only ones in `mindspeed` (Core 0.12.1).
 schema_version: 2
 default: operator_default
 template: operator_default
@@ -62,8 +62,9 @@ operators:
     environment: deep_ep_lueelu
     closure: deep_ep_lueelu
   dispatch_ffn_combine_sglang:
-    environment: deep_ep_lueelu
-    closure: deep_ep_lueelu
+    # SGLang native DeepEP (sgl-kernel-npu), not the lueelu fork.
+    environment: deep_ep_sglang
+    closure: deep_ep_sglang
   dispatch_ffn_combine_vllm_ascend:
     environment: operator_dispatch_ffn_combine_vllm_ascend
     closure: base
@@ -74,8 +75,9 @@ operators:
     environment: deep_ep_lueelu
     closure: deep_ep_lueelu
   fused_deep_moe_sglang:
-    environment: deep_ep_lueelu
-    closure: deep_ep_lueelu
+    # SGLang native DeepEP (sgl-kernel-npu), not the lueelu fork.
+    environment: deep_ep_sglang
+    closure: deep_ep_sglang
   fused_fsdpturbo:
     environment: operator_fused_fsdpturbo
     closure: base

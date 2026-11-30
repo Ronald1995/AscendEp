@@ -18,6 +18,19 @@
 #
 # Only `rejected` may become BLOCKED_PLATFORM, and it requires `evidence`.
 # `promote()` in common/platform_support.py refuses an upgrade without evidence.
+#
+# CANN compatibility is a separate axis from SoC support, and four facts are kept apart:
+#
+#   declared_cann            the CANN releases the upstream release notes declare
+#   repository_tested_cann   the CANN releases a real run in *this* repository used
+#   repository_evidence      the run id / report that proves the tested entry (null = none)
+#   the container triple     torch / torch_npu / CANN actually installed by the image
+#                            (manifest `compatibility.rows`)
+#
+# "torch_npu imports on CANN 9.x" is not evidence that a third-party EP operator is
+# compatible with 9.x: build, import, correctness and benchmark are four different gates.
+# A `validated` claim without `repository_evidence` is refused by the audit (DEP-012), and
+# a dependency whose notes omit a CANN release stays a documentation gap, never a pass.
 schema_version: 1
 
 #: Default status for a dependency whose release notes omit the SoC.
@@ -77,10 +90,31 @@ dependencies:
         vllm-ascend itself supports 950; the adapter
         `dispatch_ffn_combine_vllm_ascend` is the one restricted to Atlas A3 by
         its own constraints.hardware, so the block comes from the operator.
-  sgl-kernel-npu:
-    upstream: (provided by the sglang adapter)
+  sgl-kernel-npu-deep-ep:
+    upstream: https://github.com/sgl-project/sgl-kernel-npu
+    commit: 458e72caf6cdfb5b9c06711e6f84d134d15e3f97
+    source_id: sgl-kernel-npu
+    # Upstream declared support (python/deep_ep/README.md at that commit): CANN 9.0.0
+    # and 9.1.0, Atlas A2/A3/A5, torch/torch-npu >= 2.8.0.
+    declared_cann: [9.0.0, 9.1.0]
+    # This repository has not built or run the extension on any of them.
+    repository_tested_cann: []
+    repository_evidence: null
     Ascend950:
       status: documented
+      validation_required: true
       note: >-
-        Same picture as vllm-ascend: `dispatch_ffn_combine_sglang` declares
-        Atlas A3 in its own constraints.hardware.
+        `fused_deep_moe_sglang` targets Ascend 950 (MXFP8).  Upstream documents A5 but
+        this repository has no build/import/correctness/benchmark evidence on it.
+    Ascend910_93:
+      status: documented
+      validation_required: true
+      note: >-
+        `dispatch_ffn_combine_sglang` targets Atlas A3; upstream documents A3.  No
+        repository run exists, so this is documentation, not validation.
+    Ascend910B:
+      status: documented
+      validation_required: true
+      note: >-
+        Upstream documents an A2 build (`bash build.sh -a deepep2`), but no operator in
+        this repository targets A2 and no build has been attempted here.

@@ -28,7 +28,7 @@ def test_every_operator_has_its_own_environment_or_its_own_closure():
     # The validated families are the only shared environments: deep_ep_lueelu (9 operators),
     # moonep_npu (2), moonep_dedup (1), plus the two Megatron families added when the single
     # `megatron` pin was split -- megatron_core (2 operators, Core 0.20.0) and mindspeed
-    # (2 operators, Core 0.8.0).  A Megatron operator that is *not* in these counts would be
+    # (2 operators, Core 0.12.1).  A Megatron operator that is *not* in these counts would be
     # running against a revision nobody validated.
     assert shared == 16, shared
     for operator_id in ("allgather_megatron", "alltoall_megatron"):

@@ -1,8 +1,41 @@
 """Pinned SGLang FuseEP inference paths and quantization-aware references."""
+import inspect
 from dataclasses import replace
 
 from common.backend import BenchmarkUnavailable, EPBackend
 from operators.mxfp import dequantize
+
+#: Symbols the pinned sgl-kernel-npu DeepEP build must expose.  The SGLang build and
+#: the lueelu fork install the same module name `deep_ep`, so "the import worked" is
+#: not evidence that this API exists; check the symbols and the call signature.
+REQUIRED_FUSE_MODES = ("FUSED_DEEP_MOE", "DISPATCH_FFN_COMBINE")
+REQUIRED_FUSED_PARAMETERS = ("fuse_mode", "activation", "num_max_dispatch_tokens_per_rank",
+                             "num_experts")
+
+
+def validate_native_api(Buffer, FuseMode):
+    """Fail with the missing symbol instead of an AttributeError half-way through setup."""
+    missing_modes = [name for name in REQUIRED_FUSE_MODES if not hasattr(FuseMode, name)]
+    if missing_modes:
+        raise BenchmarkUnavailable(
+            "dependency_missing",
+            f"the installed deep_ep FuseMode lacks {missing_modes}; this is not the pinned "
+            f"sgl-kernel-npu build")
+    function = getattr(Buffer, "fused_deep_moe", None)
+    if not callable(function):
+        raise BenchmarkUnavailable(
+            "dependency_missing",
+            "the installed deep_ep.Buffer has no callable fused_deep_moe; this is not the "
+            "pinned sgl-kernel-npu build")
+    parameters = inspect.signature(function).parameters
+    accepts_kwargs = any(item.kind is inspect.Parameter.VAR_KEYWORD
+                         for item in parameters.values())
+    missing = [name for name in REQUIRED_FUSED_PARAMETERS if name not in parameters]
+    if missing and not accepts_kwargs:
+        raise BenchmarkUnavailable(
+            "dependency_missing",
+            f"deep_ep.Buffer.fused_deep_moe lacks {missing}; the adapter calls the pinned "
+            f"signature")
 
 
 class SGLangFusedBackend(EPBackend):
@@ -14,6 +47,8 @@ class SGLangFusedBackend(EPBackend):
         super().initialize(ctx)
         import torch_npu
         from deep_ep.buffer import Buffer, FuseMode
+
+        validate_native_api(Buffer, FuseMode)
 
         self.torch_npu = torch_npu
         self.buffer = None
@@ -27,8 +62,6 @@ class SGLangFusedBackend(EPBackend):
             raise BenchmarkUnavailable("unsupported", f"the selected SGLang quantized recipe targets {expected}")
         self.fuse_mode = (FuseMode.FUSED_DEEP_MOE if self.mode == "mxfp8"
                           else FuseMode.DISPATCH_FFN_COMBINE)
-        if not hasattr(Buffer, "fused_deep_moe"):
-            raise BenchmarkUnavailable("dependency_missing", "install the pinned sgl-kernel-npu DeepEP extension")
         self.group = ctx.dist.new_group(backend="hccl")
         nvl_bytes = ctx.config["benchmark"].get("sglang_buffer_bytes", 2_000_000_000)
         self.buffer = Buffer(self.group, nvl_bytes, num_qps_per_rank=1)

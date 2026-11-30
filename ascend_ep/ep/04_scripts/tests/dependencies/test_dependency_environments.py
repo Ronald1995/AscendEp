@@ -47,13 +47,12 @@ def test_dependency_environment_isolated(manifest, entries):
             owners[module].append(identifier)
     collisions = {module: sorted(identifiers) for module, identifiers in owners.items()
                   if len(identifiers) > 1}
-    # The catalog's remaining collisions are the two MoonEP branches (`npu_patch`) and
-    # the planner/dedup runtimes (`moonep`).  DeepEP is a single pinned source now, so
-    # `deep_ep` is deliberately absent here: it must not be installed by two
-    # dependencies, and if one ever added a second DeepEP source this assertion would
-    # force it into its own environment.
-    assert {"npu_patch", "moonep"} <= set(collisions), sorted(collisions)
-    assert "deep_ep" not in collisions, collisions.get("deep_ep")
+    # The catalog's collisions are the two MoonEP branches (`npu_patch`), the
+    # planner/dedup runtimes (`moonep`), the two Megatron revisions (`megatron`), and now
+    # the two DeepEP sources (`deep_ep`: lueelu fork vs sgl-kernel-npu).  Each pair must
+    # sit in a different interpreter; the loop below enforces that.
+    assert {"npu_patch", "moonep", "megatron", "deep_ep"} <= set(collisions), sorted(collisions)
+    assert set(collisions["deep_ep"]) == {"deep-ep", "sgl-kernel-npu-deep-ep"}
     for module, identifiers in collisions.items():
         names = {entries[identifier]["environment"] for identifier in identifiers}
         assert len(names) == len(identifiers), (module, identifiers, names)

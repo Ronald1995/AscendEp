@@ -140,11 +140,18 @@ def test_candidates_are_pending_and_keep_the_current_pin():
     assert "candidate_upgrade:\n      commit: null" in text
 
 
-def test_up_to_date_sources_do_not_become_candidates():
+def test_up_to_date_sources_are_a_baseline_snapshot_not_a_candidate():
+    """Every pinned source keeps a row (the file is also the baseline snapshot), but an
+    unchanged pin stays `status: OK` with `candidate_upgrade.commit: null` -- it is never
+    promoted to an upgrade candidate."""
     report = audit.audit(catalogue(dep=source(branch="main")),
                          runner=FakeRunner(heads={"u": {"main": SHA_A}}))
-    assert "candidates:" in audit.render_candidates(report)
-    assert "dep:" not in audit.render_candidates(report)
+    text = audit.render_candidates(report)
+    assert "candidates:" in text
+    assert "  dep:" in text
+    assert f"current_pin: {SHA_A}" in text
+    assert "status: OK" in text
+    assert "candidate_upgrade:\n      commit: null" in text
 
 
 def test_reports_are_written_and_json_round_trips(tmp_path):

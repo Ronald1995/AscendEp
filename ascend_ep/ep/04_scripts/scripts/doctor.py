@@ -21,6 +21,20 @@ Three rules the implementation keeps:
 * the capability matrix is derived from ``dependencies/manifest.yaml``, so the
   catalog is the single place where "who needs what" is written down.
 
+Two things a ``skip`` *must* mean, and both are reported in the detail line:
+
+* **BLOCKED** -- the check could not run *here*: the dependency is not installed in
+  this interpreter (the CPU-only workstation case), or a declared API surface was not
+  executed because ``check.import`` is false.  Absence of a dependency and absence of
+  evidence are different facts, and neither is a pass;
+* **not requested** -- the check is opt-in (``import: true`` / ``EP_RUNTIME_PROBE=1``).
+
+A ``python_module`` check that declares ``check.api`` reports ``skip`` rather than
+``pass`` while the API surface is unexecuted: the module metadata may be correct and
+the API still missing, and the doctor must not blur the two.  A missing *symbol* inside
+an installed module is a ``fail`` that names it (``dependency_missing: a.b.C``), never
+a generic "import failed".
+
 Nothing here installs anything, imports a device runtime, or touches the
 network.  ``scripts/install_deps.sh`` is the installer; ``scripts/check_cann.py``,
 ``scripts/check_communication.py`` and ``scripts/check_environment.py`` are thin
@@ -606,9 +620,237 @@ def probe_python_version(entry, check, ctx):
                         "", evidence)
 
 
+def declared_package(entry, check):
+    """The ``package``/``check`` declaration a probe compares against.
+
+    Returns ``(distribution, version, version_kind, prefix, contains_commit)``.  The
+    distribution is the *real* Python distribution, which need not be the module name
+    (``deep_ep`` is provided by ``ascend-deepep``); when neither block declares one the
+    module name is only a fallback for the metadata lookup, and the evidence says so.
+    """
+    package = entry.get("package") or {}
+    distribution = check.get("distribution") or package.get("distribution")
+    version = check.get("version") or package.get("version")
+    kind = check.get("version_kind") or package.get("version_kind") or "exact"
+    prefix = check.get("version_prefix") or package.get("version_prefix")
+    contains = (check.get("version_contains_commit")
+                or package.get("version_contains_commit"))
+    if not distribution:
+        distribution = check.get("module")
+    if version in (None, "", "dynamic"):
+        version = None
+    if kind == "scm" and not contains:
+        # setuptools_scm names the commit it built from; the manifest already pins it.
+        contains = str(entry.get("commit") or "").strip()[:7] or None
+    return distribution, version, kind, prefix, contains
+
+
+def _distributions_module():
+    """``common.distributions`` with the scripts root on ``sys.path``.
+
+    This file is also run as ``python scripts/doctor.py``, where ``sys.path[0]`` is
+    ``scripts/`` and ``common`` is not importable yet.  The shared version rules live
+    there so the doctor and the audit cannot disagree about what ``git_suffix`` means.
+    """
+    if str(SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(SCRIPTS))
+    from common import distributions
+
+    return distributions
+
+
+def _version_verdict(entry, check, version):
+    """Compare ``version`` with the declaration, honouring ``version_kind``.
+
+    Returns ``(satisfied, declared, kind, reason)`` where ``satisfied`` is
+    ``True``/``False``/``None`` (not comparable).  ``exact`` keeps the original
+    behaviour -- the entry's ``version`` constraint (``==2.10.0``, ``>=3.10``) is
+    evaluated with :func:`satisfies` -- while ``file`` compares with the version the
+    checkout's ``VERSION`` file names and ``git_suffix`` requires a dynamic build to
+    start with ``version_prefix`` and contain ``version_contains_commit``.
+    """
+    _distribution, declared, kind, prefix, contains = declared_package(entry, check)
+    if kind in ("git_suffix", "scm"):
+        matched, reason = _distributions_module().version_matches(
+            version, kind, declared=declared, prefix=prefix,
+            contains_commit=contains)
+        return matched, declared, kind, reason
+    if declared is not None:
+        matched, reason = _distributions_module().version_matches(
+            version, kind, declared=declared)
+        return matched, declared, kind, reason
+    constraint = entry.get("version")
+    return satisfies(version, constraint), constraint, kind, (
+        f"version {version!r} against {constraint!r}")
+
+
+def _import_allowed(check):
+    """Importing a device module is opt-in: ``check.import`` or ``EP_RUNTIME_PROBE=1``."""
+    declared = check.get("import")
+    if declared is True or str(declared).strip().lower() in ("true", "1", "yes"):
+        return True
+    return os.getenv("EP_RUNTIME_PROBE", "").strip() in ("1", "true", "TRUE", "yes")
+
+
+def _import_statement(statement, namespace):
+    """Execute one ``import``/``from ... import ...`` statement into ``namespace``.
+
+    Returns ``{"statement", "missing", "error"}`` or ``None`` on success.  ``missing``
+    is the exact symbol (``deep_ep.buffer.FuseMode``), which is what a caller needs to
+    fix; "import failed" is not.
+    """
+    import ast
+
+    statement = str(statement).strip()
+    record = {"statement": statement, "missing": None, "error": None}
+    try:
+        tree = ast.parse(statement, mode="exec")
+    except SyntaxError as exc:
+        record.update(missing=statement, error=f"SyntaxError: {exc}")
+        return record
+    if not tree.body:
+        record.update(missing=statement, error="empty statement")
+        return record
+    node = tree.body[0]
+    if isinstance(node, ast.ImportFrom):
+        if node.level:
+            record.update(missing=statement, error="relative imports are not probeable")
+            return record
+        module = node.module or ""
+        try:
+            imported = import_module(module)
+        except Exception as exc:  # noqa: BLE001 - vendor extensions raise anything
+            record.update(missing=module, error=f"{type(exc).__name__}: {exc}"[:300])
+            return record
+        for alias in node.names:
+            if alias.name == "*":
+                continue
+            if not hasattr(imported, alias.name):
+                record.update(missing=f"{module}.{alias.name}",
+                              error=f"{module} has no attribute {alias.name!r}")
+                return record
+            namespace[alias.asname or alias.name] = getattr(imported, alias.name)
+        return None
+    if isinstance(node, ast.Import):
+        for alias in node.names:
+            try:
+                namespace[alias.asname or alias.name.split(".")[0]] = import_module(alias.name)
+            except Exception as exc:  # noqa: BLE001
+                record.update(missing=alias.name, error=f"{type(exc).__name__}: {exc}"[:300])
+                return record
+        return None
+    record.update(missing=statement, error="not an import statement")
+    return record
+
+
+def _attribute_expression(expression, namespace):
+    """Resolve ``Buffer.fused_deep_moe`` against the imported names, naming the gap."""
+    expression = str(expression).strip()
+    parts = expression.split(".")
+    if len(parts) < 2 or not all(part.isidentifier() for part in parts):
+        return {"expression": expression, "missing": expression,
+                "error": "not a dotted attribute expression"}
+    head = parts[0]
+    if head in namespace:
+        current = namespace[head]
+    else:
+        try:
+            current = import_module(head)
+        except Exception as exc:  # noqa: BLE001
+            return {"expression": expression, "missing": head,
+                    "error": f"{type(exc).__name__}: {exc}"[:300]}
+    walked = head
+    for part in parts[1:]:
+        if not hasattr(current, part):
+            return {"expression": expression, "missing": f"{walked}.{part}",
+                    "error": f"{walked} has no attribute {part!r}"}
+        current = getattr(current, part)
+        walked = f"{walked}.{part}"
+    return None
+
+
+def probe_python_api(entry, check, ctx):
+    """Check the declared API surface (``check.api.imports``/``attributes``).
+
+    Three outcomes, deliberately distinct:
+
+    * the module is not installed *here* -> ``skip`` ("BLOCKED"), never a fail: a
+      CPU-only host cannot prove an NPU extension's API and must not be read as a
+      broken installation;
+    * importing is not requested (``import: false`` and no ``EP_RUNTIME_PROBE``) ->
+      ``skip`` ("not executed"), never a pass;
+    * importing is allowed -> the imports and dotted attributes are resolved and the
+      fail detail names the exact missing symbol (``dependency_missing: ...``).
+    """
+    api = check.get("api") if isinstance(check.get("api"), dict) else {}
+    imports = api.get("imports") or []
+    attributes = api.get("attributes") or []
+    module = check.get("module") or api.get("module")
+    evidence = {"module": module, "imports": list(imports), "attributes": list(attributes),
+                "executed": False, "import_allowed": _import_allowed(check),
+                "missing": [], "errors": []}
+    if not isinstance(imports, list) or not isinstance(attributes, list):
+        return _entry_check(entry, "fail",
+                            "check.api.imports/attributes must be lists",
+                            "declare the API surface as lists of strings", evidence)
+    if not imports and not attributes:
+        return _entry_check(entry, "skip", "check.api declares no import or attribute",
+                            "remove the empty check.api block or list the API to verify",
+                            evidence)
+    if module:
+        spec, spec_error = _find_spec(module)
+        evidence["find_spec"] = getattr(spec, "origin", None) if spec else None
+        evidence["spec_error"] = spec_error
+        if spec is None:
+            evidence["blocked_reason"] = (f"{module} is not installed in this interpreter; "
+                                          f"the API surface was not executed")
+            return _entry_check(
+                entry, "skip",
+                f"BLOCKED: {module} is not installed here, so its API was not executed",
+                _catalog_hint(entry, "python_module"), evidence)
+    if not evidence["import_allowed"]:
+        evidence["blocked_reason"] = ("check.import is false and EP_RUNTIME_PROBE is not set; "
+                                      "the API surface was not executed")
+        return _entry_check(entry, "skip",
+                            "not executed: the API probe is opt-in (check.import / "
+                            "EP_RUNTIME_PROBE=1)",
+                            f"re-run with EP_RUNTIME_PROBE=1 once {module or 'the module'} "
+                            f"is installed", evidence)
+    namespace = {}
+    problems = []
+    for statement in imports:
+        problem = _import_statement(statement, namespace)
+        if problem:
+            problems.append(problem)
+    for expression in attributes:
+        problem = _attribute_expression(expression, namespace)
+        if problem:
+            problems.append(problem)
+    evidence["executed"] = True
+    evidence["missing"] = [problem["missing"] for problem in problems]
+    evidence["errors"] = [problem["error"] for problem in problems]
+    if problems:
+        first = problems[0]
+        return _entry_check(
+            entry, "fail",
+            f"dependency_missing: {first['missing']} ({first['error']})",
+            f"install/pin the build that provides {first['missing']}, or fix the "
+            f"declaration in dependencies/manifest.yaml", evidence)
+    return _entry_check(
+        entry, "pass",
+        f"API present: {len(imports)} import(s), {len(attributes)} attribute(s)",
+        "", evidence)
+
+
+#: Severity order used when a ``python_module`` check also declares ``check.api``: a
+#: skipped API surface must outrank a passing version check, or the doctor would claim
+#: an unexecuted compatibility check as a pass.
+_PROBE_SEVERITY = {"fail": 3, "warn": 2, "skip": 1, "pass": 0}
+
+
 def probe_python_module(entry, check, ctx):
     module = check.get("module")
-    distribution = check.get("distribution") or module
+    distribution, declared, version_kind, prefix, contains = declared_package(entry, check)
     version = installed_version(distribution)
     spec, spec_error = _find_spec(module)
     libraries = check.get("libraries") or []
@@ -618,42 +860,100 @@ def probe_python_module(entry, check, ctx):
         directory_hits = {name: _locate_library(name, directories) for name in libraries}
     requires_env = check.get("requires_env")
     env_value = os.getenv(requires_env) if requires_env else None
-    evidence = {"module": module, "distribution": distribution, "version": version,
+    evidence = {"module": module, "distribution": distribution,
+                "distribution_version": version, "version": version,
+                "declared_version": declared, "version_kind": version_kind,
+                "entry_version": entry.get("version"),
                 "find_spec": getattr(spec, "origin", None) if spec else None,
                 "spec_error": spec_error, "requires_env": requires_env,
                 "env_value": env_value, "libraries": directory_hits}
 
+    def with_api(result):
+        """Merge the API probe into a module result; the worse status wins."""
+        if not check.get("api"):
+            return result
+        api_result = probe_python_api(entry, check, ctx)
+        merged = dict(evidence)
+        merged["api"] = api_result.evidence
+        merged["api_status"] = api_result.status
+        if _PROBE_SEVERITY[api_result.status] <= _PROBE_SEVERITY[result.status]:
+            return replace(result, evidence=merged)
+        detail = api_result.detail
+        if result.status != "pass":
+            detail = f"{result.detail}; {detail}"
+        return replace(api_result, detail=detail, evidence=merged)
+
     if spec is None:
-        return _entry_check(entry, "fail", f"{module} is not importable",
-                            _catalog_hint(entry, "python_module"), evidence)
+        return with_api(_entry_check(entry, "fail", f"{module} is not importable",
+                                     _catalog_hint(entry, "python_module"), evidence))
 
     if check.get("import"):
         imported, error = _try_import(module)
         evidence["imported"] = imported
         evidence["import_error"] = error
         if not imported:
-            return _entry_check(entry, "fail", f"{module} imports and fails: {error}",
-                                "repair the installation; the metadata is present but the module is not usable",
-                                evidence)
+            return with_api(_entry_check(
+                entry, "fail", f"{module} imports and fails: {error}",
+                "repair the installation; the metadata is present but the module is not usable",
+                evidence))
 
-    satisfied = satisfies(version, entry.get("version"))
+    satisfied, constraint, kind, reason = _version_verdict(entry, check, version)
     evidence["version_satisfies"] = satisfied
+    evidence["version_reason"] = reason
+    if kind not in _distributions_module().VERSION_KINDS:
+        return with_api(_entry_check(
+            entry, "warn", f"{distribution} {version}: {reason}",
+            "fix check.version_kind in dependencies/manifest.yaml "
+            "(exact, file or git_suffix)", evidence))
     if libraries and not all(directory_hits.values()):
         missing = [name for name in libraries if not directory_hits.get(name)]
-        return _entry_check(entry, "warn",
-                            f"{module} is importable but {missing} was not found on the library path",
-                            f"add the build output directory to LD_LIBRARY_PATH (missing: {missing})",
-                            evidence)
+        return with_api(_entry_check(
+            entry, "warn",
+            f"{module} is importable but {missing} was not found on the library path",
+            f"add the build output directory to LD_LIBRARY_PATH (missing: {missing})",
+            evidence))
     if satisfied is False:
-        return _entry_check(entry, "warn",
-                            f"{distribution} {version} does not satisfy {entry.get('version')}",
-                            f"pin {distribution}{entry.get('version')} or update the manifest with the observed pairing",
-                            evidence)
+        if kind == "git_suffix":
+            return with_api(_entry_check(
+                entry, "warn",
+                f"{distribution} {version} does not match {prefix}*{contains}: {reason}",
+                f"rebuild from the pinned checkout so the dynamic version names the "
+                f"pinned commit {contains}", evidence))
+        if kind == "scm":
+            return with_api(_entry_check(
+                entry, "warn", f"{distribution} {version} is not the pinned build: {reason}",
+                "rebuild from the pinned checkout, or declare version_contains_commit so "
+                "the scm version can be verified", evidence))
+        return with_api(_entry_check(
+            entry, "warn",
+            f"{distribution} {version} does not satisfy {constraint}",
+            f"pin {distribution}{constraint} or update the manifest with the observed pairing",
+            evidence))
+    if satisfied is None and kind in ("git_suffix", "scm"):
+        # A declared dynamic version that cannot be confirmed (no prefix/commit to compare,
+        # or no distribution metadata) is not a pass.
+        return with_api(_entry_check(
+            entry, "warn",
+            f"{distribution} {version or '(no metadata)'} could not be verified ({reason})",
+            "declare version_prefix/version_contains_commit so the probe can decide, and "
+            "install the distribution", evidence))
+    if satisfied is None and declared is not None:
+        # A declared version that cannot be confirmed is not a pass: either the
+        # distribution metadata is missing, or the declaration is incomplete.
+        detail = (f"{distribution} declares {declared!r} but no distribution metadata "
+                  f"was found" if version is None else
+                  f"{distribution} {version} was observed but could not be compared ({reason})")
+        return with_api(_entry_check(
+            entry, "warn", detail,
+            "install the distribution (or fix the declared version/version_kind) so the "
+            "probe can decide", evidence))
     if requires_env and not env_value:
-        return _entry_check(entry, "warn",
-                            f"{module} resolves, but {requires_env} is unset so the pinned tree cannot be verified",
-                            f"export {requires_env} pointing at the pinned checkout", evidence)
-    return _entry_check(entry, "pass", f"{module} {version or '(no metadata)'}", "", evidence)
+        return with_api(_entry_check(
+            entry, "warn",
+            f"{module} resolves, but {requires_env} is unset so the pinned tree cannot be verified",
+            f"export {requires_env} pointing at the pinned checkout", evidence))
+    return with_api(_entry_check(entry, "pass",
+                                 f"{module} {version or '(no metadata)'}", "", evidence))
 
 
 def probe_shared_library(entry, check, ctx):
@@ -1861,6 +2161,10 @@ def main(argv=None):
                         help="restrict the probe to a comma-separated list of A-E categories "
                              "(disables the matrix; used by the focused check_* CLIs)")
     parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
+    parser.add_argument("--runtime-probe", action="store_true",
+                        help="also import the declared check.api surface (sets "
+                             "EP_RUNTIME_PROBE=1); without it an API check is reported as "
+                             "not executed, never as a pass")
     parser.add_argument("--offline-wheelhouse", metavar="DIR", default=None,
                         help="prove that DIR can satisfy the pinned requirements without network")
     parser.add_argument("--manifest", default=None, help="catalog path (default: dependencies/manifest.yaml)")
@@ -1878,6 +2182,10 @@ def main(argv=None):
                         help=f"where the isolated environments live (default $EP_ENV_ROOT "
                              f"or {DEFAULT_ENV_ROOT})")
     args = parser.parse_args(argv)
+    if args.runtime_probe:
+        # The probe helper reads the environment so a nested `--all-environments` run
+        # inherits the opt-in instead of silently dropping back to "not executed".
+        os.environ["EP_RUNTIME_PROBE"] = "1"
     if getattr(args, "operator", None):
         from common import operator_environments
 
