@@ -2225,7 +2225,11 @@ dependencies:
   - 8.2.RC1
   - 8.3.RC1
   notes: Provides the `deep_gemm` kernels used by megamoe_deepgemm_ascend. It compiles Ascend C kernels,
-    so the build needs the CANN toolkit plus ccec.
+    so the build needs the CANN toolkit plus ccec.    It also needs a C++20 standard library with <format>: the host's GCC 12.3 does not
+    provide it, so the build is done with gcc-toolset-14 (extracted under a chroot on a
+    data disk, with /opt/openEuler pointing at it and its libstdc++ registered in
+    /usr/local/lib64).  Without that toolchain the wheel fails on
+    `deep_jit/cache/disk.hpp: fatal error: format: No such file or directory`.
   manual_step_owner: null
   id: deepgemm-ascend
   source_id: deepgemm-ascend
