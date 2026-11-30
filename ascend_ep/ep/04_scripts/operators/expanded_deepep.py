@@ -36,10 +36,12 @@ class ExpandedDeepEPBackend(AscendEPBackend):
                 from deep_ep import EPBuffer
                 return EPBuffer, {"allow_hybrid_mode": False}
             except ImportError:
-                # The pinned fork's V2 buffer is ElasticBuffer, and its constructor is the
-                # one that accepts num_max_tokens_per_rank/hidden/num_topk/allow_hybrid_mode.
+                # The pinned fork's V2 buffer is ElasticBuffer.  Its runtime accepts only the
+                # default options plus num_allocated_qps in {0, 6}: any explicit option such as
+                # allow_hybrid_mode=False is rejected with "ElasticBuffer supports default
+                # options and num_allocated_qps=0/6".  The sizing keywords are fine.
                 from deep_ep import ElasticBuffer
-                return ElasticBuffer, {"allow_hybrid_mode": False, "use_1g_huge_pages": False}
+                return ElasticBuffer, {}
         from deep_ep import ElasticBuffer
         return ElasticBuffer, {"use_1g_huge_pages": False}
 

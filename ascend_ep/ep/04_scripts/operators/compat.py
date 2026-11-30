@@ -20,6 +20,7 @@ def install():
     _accelerator_stream()
     _grouped_matmul_group_list()
     _megamoe_bf16_alias()
+    _symm_buffer_kwargs()
     return True
 
 
@@ -69,3 +70,30 @@ def _grouped_matmul_group_list():
 
     npu_grouped_matmul._ascendep_compat = True
     torch_npu.npu_grouped_matmul = npu_grouped_matmul
+
+
+def _symm_buffer_kwargs():
+    """Drop keywords the fork's SymmBuffer no longer takes.
+
+    The vendored adapter passes need_grad/gmm1_save_type/max_recv_tokens from an
+    older DeepEP; the pinned wheel's SymmBuffer.__init__ has neither, so the call
+    raised "unexpected keyword argument 'need_grad'".  The eliminated keywords only
+    tuned the training path, which this benchmark does not drive.
+    """
+    try:
+        from deep_ep_experimental.megamoe import SymmBuffer
+    except ImportError:  # pragma: no cover - only when the experiment wheel is absent
+        return
+    if getattr(SymmBuffer, "_ascendep_compat", False):
+        return
+    import inspect
+
+    original = SymmBuffer.__init__
+    accepted = set(inspect.signature(original).parameters)
+
+    def __init__(self, *args, **kwargs):
+        return original(self, *args, **{key: value for key, value in kwargs.items()
+                                        if key in accepted})
+
+    SymmBuffer.__init__ = __init__
+    SymmBuffer._ascendep_compat = True

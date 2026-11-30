@@ -48,3 +48,23 @@ def test_grouped_matmul_casts_without_changing_the_call_shape(monkeypatch):
 
     compat._grouped_matmul_group_list()
     assert getattr(torch_npu.npu_grouped_matmul, "_ascendep_compat", False)
+
+def test_symm_buffer_drops_keywords_the_fork_removed(monkeypatch):
+    """The adapter passes need_grad/gmm1_save_type; the pinned fork's SymmBuffer has neither."""
+    module = types.ModuleType("deep_ep_experimental.megamoe")
+
+    class SymmBuffer:
+        def __init__(self, group, num_experts, num_max_tokens_per_rank, num_topk, hidden,
+                     intermediate_hidden, mma_type="fp8xfp4"):
+            self.mma_type = mma_type
+
+    module.SymmBuffer = SymmBuffer
+    package = types.ModuleType("deep_ep_experimental")
+    package.megamoe = module
+    monkeypatch.setitem(sys.modules, "deep_ep_experimental", package)
+    monkeypatch.setitem(sys.modules, "deep_ep_experimental.megamoe", module)
+
+    compat._symm_buffer_kwargs()
+    buffer = SymmBuffer(None, 24, 8, 6, 16, 32, mma_type="bf16xbf16",
+                        need_grad=True, gmm1_save_type="bf16", max_recv_tokens=48)
+    assert buffer.mma_type == "bf16xbf16"
