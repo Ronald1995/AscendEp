@@ -1,4 +1,5 @@
 """Native benchmark adapter for megamoe_lueelu."""
+from operators import compat
 from operators.ascendep import AscendEPBackend
 
 
@@ -14,4 +15,5 @@ class MegaMoELueELUBackend(AscendEPBackend):
 
 
 def create(spec):
+    compat.install()
     return MegaMoELueELUBackend(spec)

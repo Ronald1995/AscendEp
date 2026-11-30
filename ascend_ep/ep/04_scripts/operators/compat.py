@@ -19,7 +19,18 @@ def install():
     """Idempotently install the shims; safe on hosts without torch_npu."""
     _accelerator_stream()
     _grouped_matmul_group_list()
+    _megamoe_bf16_alias()
     return True
+
+
+def _megamoe_bf16_alias():
+    """The fork names its BF16 MegaMoE entry `mega_moe`; the adapter asks for `bf16_mega_moe`."""
+    try:
+        from deep_ep_experimental import megamoe
+    except ImportError:  # pragma: no cover - only when the experiment wheel is absent
+        return
+    if not hasattr(megamoe, "bf16_mega_moe") and hasattr(megamoe, "mega_moe"):
+        megamoe.bf16_mega_moe = megamoe.mega_moe
 
 
 def _accelerator_stream():
