@@ -35,8 +35,9 @@ sources:
     - megamoe_cann
     license: CANN Open Software License Agreement v2.0
     notes: 'The context Torch extension compiles Ascend C kernels, so the build needs the CANN toolkit
-      plus ccec on the target.  ``pinned by commit, not by a version string``: ops-transformer has no
-      stable release tag.'
+      plus ccec on the target.  The pin follows the CANN release: tag v9.2.1 matches the installed CANN
+      9.2.1. The previous commit (68a67e1) predates that tag, and its mc2 wrappers call aclnnMegaMoe/
+      ElasticBuffer with an ABI the 9.2.1 runtime rejects (expertTokenNumsOut null, SIGSEGV).'
   deep-ep:
     dependency: deep-ep
     dependencies:
