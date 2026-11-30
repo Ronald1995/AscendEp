@@ -50,7 +50,9 @@ class DeepEPSGLangBackend(AscendEPBackend):
         # documented defaults, so num_qps_per_rank stays 24 and the runtime must be told to
         # release explicitly -- otherwise __init__ raises NotImplementedError
         # ("Buffer supports only the single-domain MTE resource runtime").
-        buffer = Buffer(group, int(2e9), explicitly_destroy=True)
+        # The mesh-clos runtime requires the capacity to be a multiple of 2 MiB;
+        # int(2e9) is not (2e9 % 2 MiB != 0) and __init__ rejects it.
+        buffer = Buffer(group, 2 * 1024 ** 3, explicitly_destroy=True)
         self.layer.sgl_group = group
         self.layer.buffer = buffer
 

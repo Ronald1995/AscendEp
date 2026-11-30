@@ -33,3 +33,5 @@ def test_sglang_buffer_uses_the_supported_runtime_options(monkeypatch):
 
     assert isinstance(buffer, _FakeBuffer)
     assert _FakeBuffer.calls[0]["kwargs"] == {"explicitly_destroy": True}
+    capacity = _FakeBuffer.calls[0]["bytes"]
+    assert capacity % (2 << 20) == 0, "the mesh-clos runtime requires 2 MiB alignment"
