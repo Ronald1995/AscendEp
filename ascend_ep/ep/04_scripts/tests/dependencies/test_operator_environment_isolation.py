@@ -12,12 +12,21 @@ from common import operator_environments, registry
 from scripts import dependency_plan
 
 
-def test_every_operator_has_its_own_environment_by_default():
+def test_every_operator_has_its_own_environment_or_its_own_closure():
+    """Own venv by default; a shared one is only legal when it is the operator's closure."""
     default, assigned = registry.environment_assignments()
+    closures = registry.environment_closures()
     operators = registry.registry()
     assert set(assigned) == set(operators)
+    shared = 0
     for operator_id, environment in assigned.items():
-        assert environment == f"operator_{operator_id}", (operator_id, environment)
+        if environment == f"operator_{operator_id}":
+            continue
+        shared += 1
+        assert environment == closures[operator_id], (operator_id, environment,
+                                                      closures[operator_id])
+    # The three validated families are the only shared environments.
+    assert shared == 12, shared
 
 
 def test_the_operator_environment_materialises_from_the_template():
@@ -38,21 +47,21 @@ def test_the_closure_is_the_dependency_family_not_the_operator():
 
 
 def test_resolve_reports_a_missing_venv_instead_of_falling_back(tmp_path):
-    record = operator_environments.resolve("deepep_lueelu", root=tmp_path)
-    assert record["environment"] == "operator_deepep_lueelu"
-    assert record["closure"] == "deep_ep_lueelu"
+    record = operator_environments.resolve("alltoall_hccl", root=tmp_path)
+    assert record["environment"] == "operator_alltoall_hccl"
+    assert record["closure"] == "base"
     assert record["status"] == "missing"
     assert record["present"] is False
     # No silent substitution by the current interpreter.
-    assert operator_environments.interpreter("deepep_lueelu", root=tmp_path) is None
+    assert operator_environments.interpreter("alltoall_hccl", root=tmp_path) is None
 
 
 def test_resolve_finds_a_created_venv(tmp_path):
-    venv = tmp_path / "operator_deepep_lueelu" / "bin"
+    venv = tmp_path / "operator_alltoall_hccl" / "bin"
     venv.mkdir(parents=True)
     python = venv / "python"
     python.write_text("#!/bin/sh\n", encoding="utf-8")
-    record = operator_environments.resolve("deepep_lueelu", root=tmp_path)
+    record = operator_environments.resolve("alltoall_hccl", root=tmp_path)
     assert record["status"] == "ready"
     assert Path(record["interpreter"]) == python
 
@@ -75,21 +84,23 @@ def test_a_plan_for_one_operator_lands_in_its_own_environment(tmp_path):
     target = operator_environments.resolve("deepep_lueelu", root=tmp_path)
     moved = dependency_plan.retarget_plan(plan, target)
     assert moved["operator"] == "deepep_lueelu"
-    assert moved["environment"] == "operator_deepep_lueelu"
+    assert moved["environment"] == target["environment"]
     assert moved["closure"] == "deep_ep_lueelu"
     environments = {step.get("environment") for step in moved["steps"]}
-    assert "deep_ep_lueelu" not in environments
+    # deepep_lueelu now runs in its validated family env, so every step lands there.
+    assert environments <= {target["environment"]}
     # The base/npu requirement files are inherited, so their pip steps must not be repeated.
     for step in moved["steps"]:
         for requirement in dependency_plan.INHERITED_REQUIREMENTS:
             assert requirement not in step.get("command", ""), step
 
 
-def test_two_operators_sharing_a_closure_do_not_share_a_venv(tmp_path):
+def test_the_deep_ep_family_shares_the_validated_environment(tmp_path):
+    """The family installs one colliding module name, so sharing *is* the isolation."""
     left = operator_environments.resolve("deepep_lueelu", root=tmp_path)
     right = operator_environments.resolve("megamoe_lueelu", root=tmp_path)
     assert left["closure"] == right["closure"] == "deep_ep_lueelu"
-    assert left["environment"] != right["environment"]
+    assert left["environment"] == right["environment"] == "deep_ep_lueelu"
 
 
 def test_the_creator_and_the_resolver_share_one_environment_root():

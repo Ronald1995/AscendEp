@@ -1,15 +1,12 @@
-schema_version: 2
 # Operator -> dependency environment.
 #
-# schema_version 2 makes the environment an operator-level decision: every enabled
-# operator names the environment that runs it, and by default that environment is its
-# own venv (`operator_<id>`), materialised from the `operator_default` template.
-#
-# `closure:` names the dependency family whose packages are installed into that venv:
-#   - closure: base            -> nothing beyond the inherited system stack is installed
-#   - closure: deep_ep_lueelu  -> that family's pinned packages are installed on top
-# The closure is what the dependency catalog describes; the environment is where it
-# lands, so two operators can share a closure without sharing an interpreter.
+# schema_version 2: every operator names the environment that runs it and the closure
+# installed there.  An operator gets its own venv (`operator_<id>`) unless the entry
+# names a shared environment -- and a shared environment is only legal when it is the
+# operator's own closure, i.e. the family that was validated together (deep_ep_lueelu,
+# moonep_npu, moonep_dedup).  Those three install a module name another family also
+# installs, so sharing them is the isolation, not a shortcut.
+schema_version: 2
 default: operator_default
 template: operator_default
 operators:
@@ -44,22 +41,22 @@ operators:
     environment: operator_chunkmoe_fsdpturbo
     closure: base
   deepep_ascend:
-    environment: operator_deepep_ascend
+    environment: deep_ep_lueelu
     closure: deep_ep_lueelu
   deepep_cann:
-    environment: operator_deepep_cann
+    environment: deep_ep_lueelu
     closure: deep_ep_lueelu
   deepep_direct_lueelu:
-    environment: operator_deepep_direct_lueelu
+    environment: deep_ep_lueelu
     closure: deep_ep_lueelu
   deepep_lueelu:
-    environment: operator_deepep_lueelu
+    environment: deep_ep_lueelu
     closure: deep_ep_lueelu
   deepep_sglang:
-    environment: operator_deepep_sglang
+    environment: deep_ep_lueelu
     closure: deep_ep_lueelu
   dispatch_ffn_combine_sglang:
-    environment: operator_dispatch_ffn_combine_sglang
+    environment: deep_ep_lueelu
     closure: deep_ep_lueelu
   dispatch_ffn_combine_vllm_ascend:
     environment: operator_dispatch_ffn_combine_vllm_ascend
@@ -68,10 +65,10 @@ operators:
     environment: operator_domino_fsdpturbo
     closure: base
   ep_gmm_fused_lueelu:
-    environment: operator_ep_gmm_fused_lueelu
+    environment: deep_ep_lueelu
     closure: deep_ep_lueelu
   fused_deep_moe_sglang:
-    environment: operator_fused_deep_moe_sglang
+    environment: deep_ep_lueelu
     closure: deep_ep_lueelu
   fused_fsdpturbo:
     environment: operator_fused_fsdpturbo
@@ -104,17 +101,17 @@ operators:
     environment: operator_megamoe_fsdpturbo
     closure: base
   megamoe_lueelu:
-    environment: operator_megamoe_lueelu
+    environment: deep_ep_lueelu
     closure: deep_ep_lueelu
   megamoe_td:
     environment: operator_megamoe_td
     closure: base
   moonep:
-    environment: operator_moonep
+    environment: moonep_npu
     closure: moonep_npu
   moonep_dynamic_planner:
-    environment: operator_moonep_dynamic_planner
+    environment: moonep_npu
     closure: moonep_npu
   moonep_server_dedup:
-    environment: operator_moonep_server_dedup
+    environment: moonep_dedup
     closure: moonep_dedup
