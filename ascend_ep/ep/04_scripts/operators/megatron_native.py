@@ -636,8 +636,19 @@ def _legacy_submodules(num_local_experts, grouped):
             values = dict(use_te=_te_available(), num_experts=int(num_local_experts),
                           moe_grouped_gemm=bool(grouped))
             spec = helper(**_accepted_kwargs(helper, values))
-            return getattr(spec, "submodules", None)
+            submodules = getattr(spec, "submodules", None)
+            # A layer spec's ``submodules`` may be the MoE container (experts /
+            # shared_experts) rather than the MLP container SequentialMLP expects;
+            # MoESubmodules has no linear_fc1, so passing it raised
+            # "'MoESubmodules' object has no attribute 'linear_fc1'".
+            if _is_mlp_submodules(submodules):
+                return submodules
     return _default_submodules()
+
+
+def _is_mlp_submodules(value):
+    """True for the container Megatron's MLP/SequentialMLP constructors accept."""
+    return value is not None and hasattr(value, "linear_fc1") and hasattr(value, "linear_fc2")
 
 
 def _default_submodules():
