@@ -1891,12 +1891,14 @@ dependencies:
   install:
   - git clone https://github.com/sgl-project/sgl-kernel-npu <source-cache>/sgl-kernel-npu
   - git -C <source-cache>/sgl-kernel-npu checkout 458e72caf6cdfb5b9c06711e6f84d134d15e3f97
-  # build.sh autodetects A2/A3/A5; `-a deepep` builds only the DeepEP extension.
+  # build.sh autodetects A2/A3/A5; `-a deepep` compiles the extension into output/lib
+  # but does not package it, so the wheel is produced from python/deep_ep (the repo's
+  # make_deepep_package flow) and installed from there.
   - bash build.sh -a deepep
-  - pip install output/deep_ep*.whl
+  - bash -c 'cd python/deep_ep && cp -f ../../output/lib/* deep_ep/ && "$EP_ENV_ROOT/deep_ep_sglang/bin/python" setup.py clean --all && "$EP_ENV_ROOT/deep_ep_sglang/bin/python" setup.py bdist_wheel && "$EP_ENV_ROOT/deep_ep_sglang/bin/python" -m pip install --no-deps --force-reinstall dist/deep_ep*.whl'
   # deep_ep/__init__.py imports the top-level module `deep_ep_cpp`; its .so is shipped
-  # inside the package, so link it into site-packages with the environment interpreter.
-  - cd "$($EP_ENV_ROOT/deep_ep_sglang/bin/python -c 'import deep_ep, pathlib; print(pathlib.Path(deep_ep.__file__).parent.parent)')" && ln -sf deep_ep/deep_ep_cpp*.so .
+  # inside the package, so link it into site-packages.
+  - bash -c 'sp=$("$EP_ENV_ROOT/deep_ep_sglang/bin/python" -c "import site; print(site.getsitepackages()[0])") && ln -sf "$sp"/deep_ep/deep_ep_cpp*.so "$sp"/'
   package:
     distribution: deep_ep
     version: dynamic
