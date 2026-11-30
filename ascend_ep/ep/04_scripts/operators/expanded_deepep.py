@@ -28,8 +28,10 @@ class ExpandedDeepEPBackend(AscendEPBackend):
                 from deep_ep import EPBuffer
                 return EPBuffer, {"allow_hybrid_mode": False}
             except ImportError:
-                from deep_ep import Buffer
-                return Buffer, {}
+                # The pinned fork's V2 buffer is ElasticBuffer, and its constructor is the
+                # one that accepts num_max_tokens_per_rank/hidden/num_topk/allow_hybrid_mode.
+                from deep_ep import ElasticBuffer
+                return ElasticBuffer, {"allow_hybrid_mode": False, "use_1g_huge_pages": False}
         from deep_ep import ElasticBuffer
         return ElasticBuffer, {"use_1g_huge_pages": False}
 
