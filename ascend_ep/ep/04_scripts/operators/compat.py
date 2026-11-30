@@ -23,13 +23,15 @@ def install():
 
 
 def _accelerator_stream():
+    """FSDPTurbo asks for `Stream`, MindSpeed for the `stream` context manager."""
     accelerator = getattr(torch, "accelerator", None)
-    if accelerator is None or hasattr(accelerator, "Stream"):
-        return
     npu = getattr(torch, "npu", None)
-    if npu is None or not hasattr(npu, "Stream"):
+    if accelerator is None or npu is None:
         return
-    accelerator.Stream = npu.Stream
+    if not hasattr(accelerator, "Stream") and hasattr(npu, "Stream"):
+        accelerator.Stream = npu.Stream
+    if not hasattr(accelerator, "stream") and hasattr(npu, "stream"):
+        accelerator.stream = npu.stream
 
 
 def _grouped_matmul_group_list():
@@ -41,11 +43,18 @@ def _grouped_matmul_group_list():
     if original is None or getattr(original, "_ascendep_compat", False):
         return
 
-    def npu_grouped_matmul(x, weight, group_list=None, *args, **kwargs):
-        if group_list is not None and getattr(group_list, "dtype", None) is not None \
-                and group_list.dtype != torch.int64:
-            group_list = group_list.to(torch.int64)
-        return original(x, weight, group_list, *args, **kwargs)
+    def npu_grouped_matmul(*args, **kwargs):
+        # Forward the original call shape untouched: the op is schema-dispatched, so
+        # reordering or dropping an argument turns it into "failed to match any schema".
+        if "group_list" in kwargs:
+            group_list = kwargs["group_list"]
+            if getattr(group_list, "dtype", None) is not None and group_list.dtype != torch.int64:
+                kwargs["group_list"] = group_list.to(torch.int64)
+        elif len(args) > 2:
+            group_list = args[2]
+            if getattr(group_list, "dtype", None) is not None and group_list.dtype != torch.int64:
+                args = (*args[:2], group_list.to(torch.int64), *args[3:])
+        return original(*args, **kwargs)
 
     npu_grouped_matmul._ascendep_compat = True
     torch_npu.npu_grouped_matmul = npu_grouped_matmul
