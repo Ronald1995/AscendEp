@@ -33,11 +33,13 @@ class MC2V1Backend(EPBackend):
 
     def dispatch(self, work, cached=None):
         torch = self.context.torch
-        rows, _, indices, counts, peers, _ = self.native.npu_moe_distribute_dispatch(
+        # torch_npu gained trailing outputs; the adapter only uses these five.
+        outputs = self.native.npu_moe_distribute_dispatch(
             work.hidden_states.contiguous(), work.topk_ids.int().contiguous(), *self.route_args(work),
             shared_expert_num=1, shared_expert_rank_num=0,
             global_bs=sum(work.route.tokens), expert_token_nums_type=1,
         )
+        rows, _, indices, counts, peers = outputs[:5]
         counts = tuple(counts.tolist())
         handle = NativeV1Handle(indices, peers, len(rows))
         expert_ids = torch.repeat_interleave(torch.tensor(work.local_experts, device=rows.device),

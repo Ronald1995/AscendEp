@@ -1,4 +1,5 @@
 """Native benchmark adapter for domino_fsdpturbo."""
+from operators import compat
 from operators.ascendep import AscendEPBackend
 
 
@@ -14,4 +15,5 @@ class DominoFSDPTurboBackend(AscendEPBackend):
 
 
 def create(spec):
+    compat.install()
     return DominoFSDPTurboBackend(spec)

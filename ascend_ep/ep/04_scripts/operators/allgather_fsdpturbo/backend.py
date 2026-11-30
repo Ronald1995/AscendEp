@@ -1,4 +1,5 @@
 """Native benchmark adapter for allgather_fsdpturbo."""
+from operators import compat
 from operators.ascendep import AscendEPBackend
 
 
@@ -14,4 +15,5 @@ class FSDPTurboAllGatherBackend(AscendEPBackend):
 
 
 def create(spec):
+    compat.install()
     return FSDPTurboAllGatherBackend(spec)
