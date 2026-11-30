@@ -532,6 +532,38 @@ shmem_compatibility:
     8.5.0: v1.8.0
     9.0.0: v1.8.0
     9.1.0: v1.8.0
+# ---------------------------------------------------------------------------
+# Native API source references.
+#
+# Some operators call an API that `torch_npu` exposes, but the API's implementation
+# lives in another repository (the ACLNN binding in Ascend/op-plugin).  That repository
+# is the *source reference* for the ABI the adapter was written against; it is NOT a
+# pip-installable runtime dependency of the operator, and it must not be added to
+# `required_by` or to an environment closure.  Keeping the two facts separate is the
+# point: a version reference is evidence, a dependency is an install plan.
+# ---------------------------------------------------------------------------
+native_api_references:
+- operator: alltoallv_gmm_cann
+  api: npu_alltoallv_gmm / npu_gmm_alltoallv
+  repository: https://github.com/Ascend/op-plugin
+  commit: c83e36b808c4e053c9245f95c7bc45cfaae0000d
+  note: ACLNN binding source reference; the operator calls the symbol through torch_npu.
+- operator: alltoallv_quant_gmm_cann
+  api: npu_alltoallv_quant_gmm
+  repository: https://github.com/Ascend/op-plugin
+  commit: c83e36b808c4e053c9245f95c7bc45cfaae0000d
+  note: ACLNN binding source reference; only torch_npu is installed for this operator.
+- operator: mc2_dispatch_cann_v1
+  api: npu_moe_distribute_dispatch / npu_moe_distribute_combine
+  repository: https://github.com/Ascend/op-plugin
+  commit: c83e36b808c4e053c9245f95c7bc45cfaae0000d
+  note: ACLNN binding source reference; the symbols come from torch_npu at run time.
+- operator: mc2_combine_add_rmsnorm_cann
+  api: npu_moe_distribute_combine_add_rms_norm
+  repository: https://github.com/Ascend/op-plugin
+  commit: c83e36b808c4e053c9245f95c7bc45cfaae0000d
+  note: ACLNN binding source reference; the symbol comes from torch_npu at run time.
+
 dependencies:
 - id: python
   category: A
@@ -1137,10 +1169,17 @@ dependencies:
   - git -C <source-cache>/ops-transformer checkout 68a67e130417593f37ea3cece1ebfb4be366b95f
   - bash -c 'rm -rf /tmp/ascendep-ops-transformer && cp -a . /tmp/ascendep-ops-transformer && cd /tmp/ascendep-ops-transformer && bash build.sh --opapi -j32'
   - pip install --no-build-isolation /tmp/ascendep-ops-transformer/torch_extension
+  package:
+    distribution: cann_ops_transformer
+    version: 1.0.0
+    version_kind: exact
+    modules:
+    - cann_ops_transformer
+
   check:
     type: python_module
     module: cann_ops_transformer
-    distribution: cann-ops-transformer
+    distribution: cann_ops_transformer
     import: false
   runtime_paths:
   - <site-packages>/cann_ops_transformer
@@ -1430,10 +1469,20 @@ dependencies:
   - git -C <source-cache>/shmem checkout ed07fa687d1ca30e636b5a86e1e6ceba82d88535
   - bash scripts/build.sh -python_extension
   - pip install --no-build-isolation ./dist/cann_shmem-*.whl
+  # The distribution is `cann-shmem` (setup.py name="cann-shmem"), not the module name.
+  package:
+    distribution: cann-shmem
+    version: 1.8.0
+    version_kind: file
+    version_source: VERSION
+    modules:
+    - shmem
   check:
     type: python_module
     module: shmem
-    distribution: shmem
+    distribution: cann-shmem
+    version_kind: file
+    version_source: VERSION
     import: false
     libraries:
     - libshmem.so
@@ -1512,10 +1561,17 @@ dependencies:
   - git -C <source-cache>/MoonEP_dev_npu checkout b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f
   - bash npu_patch/scripts/build_base.sh -soc_type Ascend950
   - pip install --no-build-isolation ./npu_patch
+  package:
+    distribution: moonep
+    version: 0.0.1
+    version_kind: exact
+    modules:
+    - npu_patch
+
   check:
     type: python_module
     module: npu_patch
-    distribution: npu_patch
+    distribution: moonep
     import: false
     libraries:
     - libnpu_patch.so
@@ -1569,10 +1625,17 @@ dependencies:
   installable: true
   install_reason: null
   manual_step: null
+  package:
+    distribution: moonep
+    version: 0.0.1
+    version_kind: exact
+    modules:
+    - npu_patch
+
   check:
     type: python_module
     module: npu_patch
-    distribution: npu_patch
+    distribution: moonep
     import: false
     libraries:
     - libnpu_patch.so
@@ -1633,8 +1696,6 @@ dependencies:
   - operator:deepep_direct_lueelu
   - operator:deepep_lueelu
   - operator:deepep_sglang
-  - operator:dispatch_ffn_combine_sglang
-  - operator:fused_deep_moe_sglang
   source_url: https://gitcode.com/Ronald1995/DeepEP
   commit: 83252a54d2363734a706a7dd8368bebc3094af5a
   build_env:
@@ -1658,10 +1719,21 @@ dependencies:
   submodules:
     third-party/catlass: 2b4bd7cbf7e67ebab23d7d5a99d472c83f90d9a1
     third-party/shmem: 7af7bf48410abca964a5edd246d243600d634b66
+  # The distribution is `ascend-deepep` (setup.py: name="ascend-deepep"), NOT the module
+  # name `deep_ep`.  The version comes from the checkout's `VERSION` file; the installed
+  # metadata is what the runtime check verifies.
+  package:
+    distribution: ascend-deepep
+    version: 0.1.0.dev5
+    version_kind: file
+    version_source: VERSION
+    modules:
+    - deep_ep
   check:
     type: python_module
     module: deep_ep
-    distribution: deep_ep
+    distribution: ascend-deepep
+    version_kind: file
     import: false
     libraries:
     - libdeep_ep.so
@@ -1678,7 +1750,9 @@ dependencies:
   notes: DeepEP has a single pinned source. ``deep-ep`` and ``deep-ep-experimental`` share this
     checkout and commit, and both install modules that have to live in one interpreter, so one
     environment serves the whole family; the doctor reports the checkout each distribution belongs
-    to in the evidence.
+    to in the evidence.  The installed distribution is ``ascend-deepep`` (the module name
+    ``deep_ep`` is not a distribution); it is not the SGLang DeepEP build, which is a different
+    source with the same module name and therefore its own environment.
   ownership: external
   environment: deep_ep_lueelu
   modules:
@@ -1687,9 +1761,10 @@ dependencies:
     kind: commit
     value: 83252a54d2363734a706a7dd8368bebc3094af5a
     verify: git rev-parse HEAD
-  # DeepEP has a single pinned source now, so no other dependency installs the module
-  # name ``deep_ep`` and there is nothing left to conflict with.
-  conflicts: []
+  # SGLang DeepEP installs the module name `deep_ep` too; the two builds cannot be
+  # importable in one interpreter.
+  conflicts:
+  - sgl-kernel-npu-deep-ep
   install_spec:
     mode: source
     source:
@@ -1731,9 +1806,18 @@ dependencies:
   - bash scripts/prepare_ep_gmm_fused_dependencies.sh
   - python -m build --wheel --no-isolation
   - python -m pip install --no-deps --force-reinstall dist/ascend_deepep-*.whl
+  package:
+    distribution: ascend-deepep
+    version: 0.1.0.dev5
+    version_kind: file
+    version_source: VERSION
+    modules:
+    - deep_ep_experimental
   check:
     type: python_module
     module: deep_ep_experimental
+    distribution: ascend-deepep
+    version_kind: file
     import: false
     requires_env: EP_ASCENDEP_ROOT
   runtime_paths:
@@ -1755,7 +1839,8 @@ dependencies:
     kind: commit
     value: 83252a54d2363734a706a7dd8368bebc3094af5a
     verify: git rev-parse HEAD
-  conflicts: []
+  conflicts:
+  - sgl-kernel-npu-deep-ep
   install_spec:
     mode: source
     source:
@@ -1775,6 +1860,116 @@ dependencies:
     subdirectories:
     - experiments/ep_gmm_fused/python
     - experiments/megamoe/python
+- id: sgl-kernel-npu-deep-ep
+  source_id: sgl-kernel-npu
+  category: C
+  kind: native_build
+  # The source commit is the pin.  The wheel version is generated by the checkout's
+  # setup.py as `1.0.0` + `+<git-short-8>` + `.cann.<cann-version>.b<build>`; it is
+  # therefore NOT a fixed version string and must be verified from the installed
+  # metadata together with the source commit.
+  version: dynamic
+  distribution_version: dynamic
+  distribution_version_scheme: "1.0.0+<git-short-8>.cann<cann-version>"
+  required_by:
+  - operator:dispatch_ffn_combine_sglang
+  - operator:fused_deep_moe_sglang
+  source_url: https://github.com/sgl-project/sgl-kernel-npu
+  commit: 458e72caf6cdfb5b9c06711e6f84d134d15e3f97
+  license: MIT (sgl-project/sgl-kernel-npu)
+  optional: false
+  installable: true
+  install_reason: null
+  manual_step: null
+  install:
+  - git clone https://github.com/sgl-project/sgl-kernel-npu <source-cache>/sgl-kernel-npu
+  - git -C <source-cache>/sgl-kernel-npu checkout 458e72caf6cdfb5b9c06711e6f84d134d15e3f97
+  # build.sh autodetects A2/A3/A5; `-a deepep` builds only the DeepEP extension.
+  - bash build.sh -a deepep
+  - pip install output/deep_ep*.whl
+  # deep_ep/__init__.py imports the top-level module `deep_ep_cpp`; its .so is shipped
+  # inside the package, so link it into site-packages with the environment interpreter.
+  - cd "$($EP_ENV_ROOT/deep_ep_sglang/bin/python -c 'import deep_ep, pathlib; print(pathlib.Path(deep_ep.__file__).parent.parent)')" && ln -sf deep_ep/deep_ep_cpp*.so .
+  package:
+    distribution: deep_ep
+    version: dynamic
+    version_kind: git_suffix
+    version_prefix: "1.0.0+"
+    version_contains_commit: 458e72ca
+    directory: python/deep_ep
+    modules:
+    - deep_ep
+  check:
+    type: python_module
+    module: deep_ep
+    distribution: deep_ep
+    version_kind: git_suffix
+    version_prefix: "1.0.0+"
+    version_contains_commit: 458e72ca
+    import: false
+    libraries:
+    - deep_ep_cpp.so
+    # The fused operators call these symbols; a module that imports is not proof that
+    # the SGLang build (rather than the Lueelu build of the same module name) is
+    # installed.  The runtime probe checks them only when an interpreter exists.
+    api:
+      imports:
+      - from deep_ep.buffer import Buffer, FuseMode
+      attributes:
+      - Buffer.fused_deep_moe
+      - FuseMode.DISPATCH_FFN_COMBINE
+      - FuseMode.FUSED_DEEP_MOE
+  runtime_paths:
+  - <site-packages>/deep_ep
+  - $ASCEND_HOME_PATH/lib64
+  supported_soc:
+  - Ascend910B
+  - Ascend910_93
+  - Ascend950
+  supported_cann:
+  - 9.0.0
+  - 9.1.0
+  notes: >-
+    SGLang's DeepEP is a different source from the lueelu fork, installs the SAME module
+    name `deep_ep`, and has a different distribution (`deep_ep` here, `ascend-deepep`
+    for the fork).  The two builds therefore cannot share an interpreter: this
+    dependency lives in `deep_ep_sglang`, the fork in `deep_ep_lueelu`.  No GitCode
+    mirror of sgl-project/sgl-kernel-npu exists (both candidate GitCode URLs answer
+    403/not found); the upstream GitHub commit is the verified pin, recorded here rather
+    than an unverified mirror.  The build needs CANN 9.0.0/9.1.0, torch and torch-npu
+    >= 2.8.0, and `$ASCEND_HOME_PATH` sourced from the toolkit.  The installed wheel
+    version is dynamic: verify `importlib.metadata.version("deep_ep")` starts with
+    `1.0.0+` and contains the short commit `458e72ca`.
+  ownership: external
+  environment: deep_ep_sglang
+  modules:
+  - deep_ep
+  pin:
+    kind: commit
+    value: 458e72caf6cdfb5b9c06711e6f84d134d15e3f97
+    verify: git rev-parse HEAD
+  # The lueelu fork installs the module name `deep_ep` too.
+  conflicts:
+  - deep-ep
+  install_spec:
+    mode: source
+    source:
+      url: https://github.com/sgl-project/sgl-kernel-npu
+      directory: sgl-kernel-npu
+      package_directory: python/deep_ep
+      submodules: false
+      pin:
+        kind: commit
+        value: 458e72caf6cdfb5b9c06711e6f84d134d15e3f97
+    steps:
+    - run: bash build.sh -a deepep
+    - run: pip install output/deep_ep*.whl
+    - run: cd "$($EP_ENV_ROOT/deep_ep_sglang/bin/python -c 'import deep_ep, pathlib; print(pathlib.Path(deep_ep.__file__).parent.parent)')" && ln -sf deep_ep/deep_ep_cpp*.so .
+    verify:
+    - python -c "import deep_ep; print(deep_ep.__file__)"
+    - python -c "import importlib.metadata as m; print(m.version('deep_ep'))"
+    - python -c "from deep_ep.buffer import Buffer, FuseMode; print(Buffer.fused_deep_moe, FuseMode.FUSED_DEEP_MOE)"
+    - python -c "import deep_ep_cpp; print(deep_ep_cpp.__file__)"
 - id: moonep-runtime
   source_id: moonep-dev-npu
   category: C
@@ -1794,9 +1989,17 @@ dependencies:
   - git clone https://gitcode.com/Ascend/MoonEP <source-cache>/MoonEP_dev_npu
   - git -C <source-cache>/MoonEP_dev_npu checkout b4127baa1bec0bcccd49b48c2dc2a3be70da9a0f
   - pip install --no-build-isolation -e .
+  package:
+    distribution: moonep
+    version: 0.0.1
+    version_kind: exact
+    modules:
+    - moonep
+
   check:
     type: python_module
     module: moonep
+    distribution: moonep
     import: false
   runtime_paths:
   - <site-packages>/moonep
@@ -1844,9 +2047,17 @@ dependencies:
   installable: true
   install_reason: null
   manual_step: null
+  package:
+    distribution: moonep
+    version: 0.0.1
+    version_kind: exact
+    modules:
+    - moonep
+
   check:
     type: python_module
     module: moonep
+    distribution: moonep
     import: false
   runtime_paths:
   - <site-packages>/moonep
@@ -1917,9 +2128,17 @@ dependencies:
   - git clone https://gitcode.com/Ascend/FSDPTurbo <source-cache>/FSDPTurbo
   - git -C <source-cache>/FSDPTurbo checkout 474a39a4f367fd740723238ebd3e4695f8c3f26c
   - pip install -e .
+  package:
+    distribution: fsdp-turbo
+    version: 0.1.0
+    version_kind: exact
+    modules:
+    - fsdp_turbo
+
   check:
     type: python_module
     module: fsdp_turbo
+    distribution: fsdp-turbo
     import: false
     requires_env: EP_ASCENDEP_ROOT
   runtime_paths:
@@ -1978,9 +2197,17 @@ dependencies:
   - pip install -e . --no-deps
   submodules:
     3rdparty/bigop: 68ca4cb68dca41ca8960e6aedc38bd224b08a2af
+  package:
+    distribution: mega-moe-td
+    version: 0.2.0
+    version_kind: exact
+    modules:
+    - mega_moe
+    - _moe_testkit
   check:
     type: python_module
     module: mega_moe
+    distribution: mega-moe-td
     import: false
     requires_env: EP_ASCENDEP_ROOT
   runtime_paths:
@@ -2096,20 +2323,21 @@ dependencies:
 # Both install the module name `megatron` *and* the distribution name
 # `megatron-core`, at different commits, so one pin cannot serve both families:
 #
-#   megatron            Megatron Core 0.20.0   tag core_v0.20.0 = 685fb8bd
+#   megatron            Megatron Core 0.20.0   tag core_v0.20.0  = 685fb8bd
 #                       -> operator:allgather_megatron, operator:alltoall_megatron
-#   megatron-mindspeed  Megatron Core 0.12.1    tag core_v0.12.1  = baf94af3
+#   megatron-mindspeed  Megatron Core 0.12.1   tag core_v0.12.1  = a845aa7e
 #                       -> the MindSpeed operators, because the pinned MindSpeed
-#                          core_r0.12.1 (3f2fb370) is built against that revision
+#                          v26.1.0_core_r0.12.1 (81570f17) is built against that revision
 #
 # A single `megatron` pin of 0.20.0 would have silently changed what the MindSpeed
-# operators import; keeping 0.8.0 would have pinned the pure-Megatron operators to a
-# 2024 revision.  So each revision gets its own environment (`megatron_core` /
-# `mindspeed`) and its own checkout directory, and `import megatron` in the
-# interpreter that runs a case means exactly one revision.
+# operators import; keeping the 0.12.x revision would have pinned the pure-Megatron
+# operators to an older release.  So each revision gets its own environment
+# (`megatron_core` / `mindspeed`) and its own checkout directory, and `import megatron`
+# in the interpreter that runs a case means exactly one revision.
 #
-# Neither entry is `core_v0.20.1` / `core_v0.8.1`: a newer tag is an upgrade decision,
-# not a documentation fix, and would need build + run + benchmark evidence.
+# Neither entry is `core_v0.20.1` or a newer MindSpeed release tag: a newer tag is an
+# upgrade decision, not a documentation fix, and would need build + run + benchmark
+# evidence.
 # ---------------------------------------------------------------------------
 - id: megatron
   source_id: megatron-lm
@@ -2129,9 +2357,17 @@ dependencies:
   installable: true
   install_reason: null
   manual_step: null
+  package:
+    distribution: megatron-core
+    version: 0.20.0
+    version_kind: exact
+    modules:
+    - megatron
   check:
     type: python_module
     module: megatron
+    distribution: megatron-core
+    version_kind: exact
     import: false
   runtime_paths:
   - <site-packages>/megatron
@@ -2186,9 +2422,9 @@ dependencies:
   source_id: megatron-lm-mindspeed
   category: C
   kind: python_import
-  # Megatron Core 0.12.1 (`megatron/core/package_info.py` declares VERSION (0, 8, 0)).
-  # The `version` string follows the MindSpeed branch it is paired with; the release tag
-  # below is what the checkout is pinned to.
+  # Megatron Core 0.12.1 (`megatron/core/package_info.py` declares VERSION (0, 12, 1)).
+  # The `version` string follows the MindSpeed release it is paired with; the release
+  # tag below is what the checkout is pinned to.
   version: 0.12.1
   release_tag: core_v0.12.1
   source_url: https://gitcode.com/Ronald1995/Megatron-LM
@@ -2203,9 +2439,17 @@ dependencies:
   installable: true
   install_reason: null
   manual_step: null
+  package:
+    distribution: megatron-core
+    version: 0.12.1
+    version_kind: exact
+    modules:
+    - megatron
   check:
     type: python_module
     module: megatron
+    distribution: megatron-core
+    version_kind: exact
     import: false
   runtime_paths:
   - <site-packages>/megatron
@@ -2216,8 +2460,8 @@ dependencies:
   supported_cann:
   - 8.2.RC1
   - 8.3.RC1
-  notes: 'The Megatron revision the MindSpeed operators need: MindSpeed core_r0.12.1
-    (`mindspeed`, commit 3f2fb370) is built against Megatron Core 0.12.1, and
+  notes: 'The Megatron revision the MindSpeed operators need: MindSpeed v26.1.0_core_r0.12.1
+    (`mindspeed`, commit 81570f17) is built against Megatron Core 0.12.1, and
     `operators/hierarchical_alltoallv_mindspeed` records this commit as its tested
     pairing.  It is a separate dependency from `megatron` (Megatron Core 0.20.0) even
     though both install the module name `megatron` and the distribution
@@ -2259,19 +2503,30 @@ dependencies:
   - pip install --no-build-isolation -e .
 - category: C
   kind: python_import
-  version: v26.1.0_core_r0.12.1
+  # The release is v26.1.0_core_r0.12.1; its setup.py declares the distribution
+  # `mindspeed` version `0.12.1`, so the package version and the release tag differ.
+  version: 0.12.1
   release_tag: v26.1.0_core_r0.12.1
   source_url: https://gitcode.com/Ascend/MindSpeed
   commit: 81570f17ee091e783fa68428c04fa536da122dc1
+  commit_source: release_tag
   release_tag_pattern: '^v?\d+\.\d+\.\d+_core_r\d+\.\d+\.\d+$'
   license: Apache-2.0 (Ascend MindSpeed); verify in the checkout
   optional: false
   installable: true
   install_reason: null
   manual_step: null
+  package:
+    distribution: mindspeed
+    version: 0.12.1
+    version_kind: exact
+    modules:
+    - mindspeed
   check:
     type: python_module
     module: mindspeed
+    distribution: mindspeed
+    version_kind: exact
     import: false
   runtime_paths:
   - <site-packages>/mindspeed
@@ -2282,11 +2537,11 @@ dependencies:
   supported_cann:
   - 8.2.RC1
   - 8.3.RC1
-  notes: 'The pin is a commit (3f2fb370), because a branch is not a version: `master` and the release
-    branch `core_r0.12.1` are candidates that move, and they are recorded here as alternatives only --
-    changing which revision an operator runs is a version decision, not an install detail.  The commit
-    is the one operators/hierarchical_alltoallv_mindspeed records; MindSpeed core_r0.12.1 pairs with the
-    pinned Megatron revision.  Upstream no longer contains the earlier pin c68e201, which is why the
+  notes: 'The pin is release tag v26.1.0_core_r0.12.1 resolved to commit 81570f17 (the
+    installer records both; a branch name alone is not a version).  MindSpeed 0.12.1 pairs
+    with Megatron Core 0.12.1 (`megatron-mindspeed`, commit a845aa7e), and the package
+    metadata version is 0.12.1 even though the release tag carries the Megatron pairing
+    suffix.  Upstream no longer contains the earlier pin c68e201, which is why the
     candidate branches exist at all.'
   manual_step_owner: null
   id: mindspeed
@@ -2333,9 +2588,20 @@ dependencies:
   installable: true
   install_reason: null
   manual_step: null
+  package:
+    distribution: deep_gemm
+    version: 0.1.1
+    version_kind: file
+    version_source: deep_gemm/__init__.py
+    modules:
+    - deep_gemm
+
   check:
     type: python_module
     module: deep_gemm
+    distribution: deep_gemm
+    version_kind: file
+    version_source: deep_gemm/__init__.py
     import: false
   runtime_paths:
   - <site-packages>/deep_gemm
@@ -2395,9 +2661,17 @@ dependencies:
   installable: true
   install_reason: null
   manual_step: null
+  package:
+    distribution: vllm_ascend
+    version: dynamic
+    version_kind: scm
+    modules:
+    - vllm_ascend
   check:
     type: python_module
     module: vllm_ascend
+    distribution: vllm_ascend
+    version_kind: scm
     import: false
   runtime_paths:
   - <site-packages>/vllm_ascend
@@ -2983,9 +3257,19 @@ dependencies:
   # recorded offline blocker (see notes), not a silent omission.
   submodules:
     3rdparty/shmem: 9b89371494a9d002a9a83b86761951e9316ef721
+  package:
+    distribution: triton_dist
+    version: 3.4.0
+    version_kind: git_suffix
+    version_prefix: "3.4.0+"
+    modules:
+    - triton_dist
   check:
     type: python_module
     module: triton_dist
+    distribution: triton_dist
+    version_kind: git_suffix
+    version_prefix: "3.4.0+"
     import: false
   runtime_paths:
   - <site-packages>/triton_dist
@@ -3028,3 +3312,11 @@ ownership:
   note: No dependency may be satisfied by an unmanaged external checkout at run time. The vendored ascendep
     adapter tree is the only third-party source copied into this repository, and it is hash-verified.
 
+
+  package:
+    distribution: triton_dist
+    version: 3.4.0
+    version_kind: git_suffix
+    version_prefix: 3.4.0+
+    modules:
+    - triton_dist

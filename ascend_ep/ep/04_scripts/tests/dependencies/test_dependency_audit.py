@@ -3,7 +3,7 @@
 Two kinds of test live here, and the split is deliberate:
 
 * **the real repository** -- the Megatron split (``megatron`` = Core 0.20.0 for the
-  pure-Megatron operators, ``megatron-mindspeed`` = Core 0.8.0 for MindSpeed) must be
+  pure-Megatron operators, ``megatron-mindspeed`` = Core 0.12.1 for MindSpeed) must be
   visible in the manifest, the generated catalogue, ``environments/map.yaml`` and the four
   operator READMEs, and ``audit(load_context())`` must report no FAIL.  These tests fail
   when the pins drift, which is the whole point of the audit;
@@ -60,10 +60,23 @@ def synthetic(manifest=None, **overrides):
     return audit.Context(**options)
 
 
+#: The checks moved to stable DEP ids; the older tests name them by their legacy letter.
+#: One letter may now be folded into a DEP id (c/i -> DEP-001, e/f/g -> DEP-007), so the
+#: helper accepts either the id or the old name.
+LEGACY_IDS = {"a.": "DEP-001", "b.": "DEP-002", "c.": "DEP-001", "d.": "DEP-003",
+              "e.": "DEP-007", "f.": "DEP-007", "g.": "DEP-007", "h.": "DEP-010",
+              "i.": "DEP-001"}
+
+
 def status_of(result, key):
     for item in result:
-        if item["check"].startswith(key):
+        if item["check"] == key or item["check"].startswith(key):
             return item["status"], item
+    mapped = LEGACY_IDS.get(key)
+    if mapped:
+        for item in result:
+            if item["check"] == mapped:
+                return item["status"], item
     raise AssertionError(f"no check {key!r} in {[item['check'] for item in result]}")
 
 
@@ -210,8 +223,32 @@ def test_the_checked_in_report_covers_every_dependency(context):
     assert {row["dependency"] for row in payload["dependencies"]} == set(context.dependencies)
     text = markdown.read_text(encoding="utf-8")
     for heading in ("## A. Dependency table", "## B. Version-conflict table",
-                    "## C. Fix log", "## D. Cannot verify"):
+                    "## C. Fix log", "## D. Cannot verify", "## E. Runtime matrix",
+                    "## F. Not verified here"):
         assert heading in text, heading
+
+
+def test_the_report_carries_the_dep_table_and_runtime_matrix(context, result):
+    """Every finding is addressable by id, and an unprobed environment is listed, not hidden."""
+    report = audit.build_report(result, context)
+    assert [row["id"] for row in report["dep_table"]] == \
+        [item["check"] for item in result["checks"]]
+    assert [row["id"] for row in report["dep_table"]] == \
+        [f"DEP-{number:03d}" for number in range(1, 13)]
+    for row in report["dep_table"]:
+        assert row["status"] in audit.STATUSES
+        assert row["title"]
+        assert isinstance(row["details"], int)
+    # No runtime was requested for this context: the matrix is empty and the runtime
+    # checks are BLOCKED.
+    assert report["runtime_matrix"] == []
+    blocked = {row["area"] for row in report["not_verified"]
+               if row["status"] in (audit.BLOCKED, audit.SKIP)}
+    assert any(area.startswith("DEP-005") for area in blocked)
+    assert any(area.startswith("DEP-006") for area in blocked)
+    rendered = audit.render_report(report)
+    assert "| id | title | status | summary | details |" in rendered
+    assert "## F. Not verified here" in rendered
 
 
 # ------------------------------------------------------------------ check a: drift --
@@ -553,3 +590,234 @@ def test_a_distribution_row_must_agree_with_the_manifest(tmp_path):
         synthetic(manifest, auxiliary_tables=[broken]))], "i.")
     assert status == audit.FAIL
     assert any("package_name" in line or "module" in line for line in item["details"])
+
+
+# ------------------------------------------------------- DEP-004: distribution names --
+def _distribution_entry(identifier="deep-ep", modules=("deep_ep",), **extra):
+    entry = {"id": identifier, "modules": list(modules),
+             "kind": "native_build", "source_id": identifier,
+             "install_spec": {"mode": "source"},
+             "check": {"type": "python_module", "module": modules[0]}}
+    entry.update(extra)
+    return entry
+
+
+def test_dep004_a_missing_distribution_is_a_failure():
+    manifest = {"dependencies": [_distribution_entry()]}
+    status, item = status_of(
+        [audit.check_distribution_declarations(synthetic(manifest))], "DEP-004")
+    assert status == audit.FAIL
+    joined = " ".join(item["details"])
+    assert "no check.distribution/package.distribution" in joined
+    assert "deep_ep" in joined
+
+
+def test_dep004_module_used_as_distribution_fails_when_the_package_block_disagrees():
+    """``module: deep_ep, distribution: deep_ep`` vs the real wheel ``ascend-deepep``."""
+    entry = _distribution_entry(
+        check={"type": "python_module", "module": "deep_ep", "distribution": "deep_ep"},
+        package={"distribution": "ascend-deepep", "modules": ["deep_ep"]})
+    status, item = status_of(
+        [audit.check_distribution_declarations(synthetic({"dependencies": [entry]}))],
+        "DEP-004")
+    assert status == audit.FAIL
+    assert "module used as distribution" in " ".join(item["details"])
+
+
+def test_dep004_an_explicit_mapping_passes_even_when_module_and_distribution_differ():
+    entry = _distribution_entry(
+        check={"type": "python_module", "module": "deep_ep",
+               "distribution": "ascend-deepep"},
+        package={"distribution": "ascend-deepep", "modules": ["deep_ep"]})
+    status, _item = status_of(
+        [audit.check_distribution_declarations(synthetic({"dependencies": [entry]}))],
+        "DEP-004")
+    assert status == audit.PASS
+
+
+def test_dep004_a_source_build_that_names_its_module_as_distribution_warns():
+    entry = _distribution_entry(
+        identifier="fsdp-turbo", modules=("fsdp_turbo",),
+        check={"type": "python_module", "module": "fsdp_turbo",
+               "distribution": "fsdp_turbo"})
+    status, item = status_of(
+        [audit.check_distribution_declarations(synthetic({"dependencies": [entry]}))],
+        "DEP-004")
+    assert status == audit.WARNING
+    assert any("package.distribution" in line for line in item["details"])
+
+
+# ------------------------------------------------------------ DEP-008: candidates --
+CANDIDATE_SHA = "a" * 40
+
+
+def _candidate_manifest(identifier="pkg", sha=CANDIDATE_SHA):
+    return {"dependencies": [{
+        "id": identifier, "source_id": identifier, "environment": "base",
+        "kind": "native_build", "modules": ["pkg_module"], "commit": sha,
+        "pin": {"kind": "commit", "value": sha},
+        "install_spec": {"source": {"url": "https://example.invalid/pkg", "directory": "Pkg",
+                                    "pin": {"kind": "commit", "value": sha}}},
+    }]}
+
+
+def _candidates_file(tmp_path, rows):
+    path = tmp_path / "candidates.yaml"
+    path.write_text(yaml.safe_dump({"schema_version": 1, "candidates": rows}),
+                    encoding="utf-8")
+    return path
+
+
+def test_dep008_a_matching_candidate_pin_passes(tmp_path):
+    path = _candidates_file(tmp_path, {"pkg": {"current_pin": CANDIDATE_SHA}})
+    context = synthetic(_candidate_manifest(), package=tmp_path, candidates=path)
+    status, _item = status_of([audit.check_candidate_pins(context)], "DEP-008")
+    assert status == audit.PASS
+
+
+def test_dep008_a_stale_candidate_pin_fails(tmp_path):
+    path = _candidates_file(tmp_path, {"pkg": {"current_pin": "b" * 40}})
+    context = synthetic(_candidate_manifest(), package=tmp_path, candidates=path)
+    status, item = status_of([audit.check_candidate_pins(context)], "DEP-008")
+    assert status == audit.FAIL
+    assert any("current_pin" in line and "!=" in line for line in item["details"])
+
+
+def test_dep008_a_missing_candidate_row_fails(tmp_path):
+    path = _candidates_file(tmp_path, {})
+    context = synthetic(_candidate_manifest(), package=tmp_path, candidates=path)
+    status, item = status_of([audit.check_candidate_pins(context)], "DEP-008")
+    assert status == audit.FAIL
+    assert any("no candidate row" in line for line in item["details"])
+
+
+def test_dep008_a_missing_candidate_file_fails(tmp_path):
+    context = synthetic(_candidate_manifest(), package=tmp_path,
+                        candidates=tmp_path / "nope.yaml")
+    status, _item = status_of([audit.check_candidate_pins(context)], "DEP-008")
+    assert status == audit.FAIL
+
+
+# ------------------------------------------------------------- DEP-009: conflicts --
+def _conflict_context(conflicts, environments):
+    manifest = {"dependencies": [
+        {"id": "fork", "modules": ["deep_ep"], "environment": environments[0],
+         "conflicts": conflicts[0]},
+        {"id": "sgl", "modules": ["deep_ep"], "environment": environments[1],
+         "conflicts": conflicts[1]}]}
+    return synthetic(manifest, environments={
+        environments[0]: {"conflicts_with": [environments[1]]},
+        environments[1]: {"conflicts_with": [environments[0]]}})
+
+
+def test_dep009_two_dependencies_installing_one_module_need_reciprocal_conflicts():
+    context = _conflict_context(([], []), ("deep_ep_lueelu", "deep_ep_sglang"))
+    status, item = status_of([audit.check_environment_conflicts(context)], "DEP-009")
+    assert status == audit.FAIL
+    joined = " ".join(item["details"])
+    assert "conflicts does not name" in joined
+
+
+def test_dep009_reciprocal_conflicts_and_environments_pass():
+    context = _conflict_context((["sgl"], ["fork"]),
+                                ("deep_ep_lueelu", "deep_ep_sglang"))
+    status, _item = status_of([audit.check_environment_conflicts(context)], "DEP-009")
+    assert status == audit.PASS
+
+
+def test_dep009_an_environment_without_conflicts_with_fails():
+    manifest = {"dependencies": [
+        {"id": "fork", "modules": ["deep_ep"], "environment": "one", "conflicts": ["sgl"]},
+        {"id": "sgl", "modules": ["deep_ep"], "environment": "two", "conflicts": ["fork"]}]}
+    context = synthetic(manifest, environments={"one": {}, "two": {}})
+    status, item = status_of([audit.check_environment_conflicts(context)], "DEP-009")
+    assert status == audit.FAIL
+    assert any("conflicts_with" in line for line in item["details"])
+
+
+# ------------------------------------------------------------ DEP-011: submodules --
+def test_dep011_a_short_submodule_pin_fails():
+    entry = _candidate_manifest()["dependencies"][0]
+    entry["submodules"] = {"third-party/shmem": "7af7bf4"}
+    status, item = status_of(
+        [audit.check_submodule_pins(synthetic({"dependencies": [entry]}))], "DEP-011")
+    assert status == audit.FAIL
+    assert "40-hex" in " ".join(item["details"])
+
+
+def test_dep011_a_submodule_that_is_not_in_the_catalogue_fails():
+    entry = _candidate_manifest()["dependencies"][0]
+    # No install_spec.source means the source catalogue has no entry to carry the pin.
+    entry.pop("install_spec")
+    entry["submodules"] = {"third-party/shmem": "7" * 40}
+    status, item = status_of(
+        [audit.check_submodule_pins(synthetic({"dependencies": [entry]}))], "DEP-011")
+    assert status == audit.FAIL
+    assert any("missing from" in line for line in item["details"])
+
+
+# --------------------------------------------------------------- DEP-012: CANN --
+def _platform_support(tmp_path, table):
+    path = tmp_path / "platform_support.yaml"
+    path.write_text(yaml.safe_dump({"schema_version": 1, "dependencies": table}),
+                    encoding="utf-8")
+    return path
+
+
+def _compat_context(tmp_path, table, supported_soc=("Ascend950",),
+                    supported_cann=("9.0.0",), rows=None):
+    manifest = {"dependencies": [{"id": "widget", "modules": [],
+                                  "supported_soc": list(supported_soc),
+                                  "supported_cann": list(supported_cann)}],
+                "compatibility": {"rows": rows or [
+                    {"id": "triple", "cann": "9.0.0", "torch": "2.10.0", "torch_npu": None,
+                     "soc": ["Ascend950"], "status": "documented",
+                     "evidence": "vendor release matrix"}]}}
+    return synthetic(manifest, platform_support=_platform_support(tmp_path, table))
+
+
+def test_dep012_validated_without_evidence_fails(tmp_path):
+    context = _compat_context(tmp_path, {
+        "widget": {"Ascend950": {"status": "validated"}}})
+    status, item = status_of([audit.check_cann_compatibility(context)], "DEP-012")
+    assert status == audit.FAIL
+    assert any("without an evidence citation" in line for line in item["details"])
+
+
+def test_dep012_tested_cann_without_repository_evidence_fails(tmp_path):
+    context = _compat_context(tmp_path, {
+        "widget": {"declared_cann": ["9.0.0"], "repository_tested_cann": ["9.0.0"],
+                   "repository_evidence": None,
+                   "Ascend950": {"status": "documented"}}})
+    status, item = status_of([audit.check_cann_compatibility(context)], "DEP-012")
+    assert status == audit.FAIL
+    assert any("repository_evidence" in line for line in item["details"])
+
+
+def test_dep012_documented_with_a_cann_mismatch_warns(tmp_path):
+    context = _compat_context(tmp_path, {
+        "widget": {"declared_cann": ["8.2.RC1"],
+                   "Ascend950": {"status": "documented"}}})
+    status, item = status_of([audit.check_cann_compatibility(context)], "DEP-012")
+    assert status == audit.WARNING
+    joined = " ".join(item["details"])
+    assert "declared_cann" in joined and "9.0.0" in joined
+
+
+def test_dep012_an_undocumented_soc_warns_and_is_never_promoted(tmp_path):
+    context = _compat_context(tmp_path, {
+        "widget": {"Ascend950": {"status": "undocumented"}}})
+    status, item = status_of([audit.check_cann_compatibility(context)], "DEP-012")
+    assert status == audit.WARNING
+    assert any("undocumented" in line and "never promoted" in line
+               for line in item["details"])
+
+
+def test_dep012_a_probed_triple_without_evidence_fails(tmp_path):
+    rows = [{"id": "triple", "cann": "9.0.0", "torch": "2.10.0", "torch_npu": None,
+             "soc": ["Ascend950"], "status": "probed", "evidence": None}]
+    context = _compat_context(tmp_path, {
+        "widget": {"Ascend950": {"status": "documented"}}}, rows=rows)
+    status, item = status_of([audit.check_cann_compatibility(context)], "DEP-012")
+    assert status == audit.FAIL
+    assert any("no evidence citation" in line for line in item["details"])

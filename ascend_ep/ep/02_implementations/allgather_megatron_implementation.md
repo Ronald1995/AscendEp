@@ -1315,11 +1315,15 @@ checkout 为：
 a845aa7e12b3a117e24c2352b9e3e60bad2e3a17
 ```
 
-而当前 infra 的 `dependencies/manifest.yaml` 中，Megatron 依赖固定为：
+而当前 infra 的 `dependencies/manifest.yaml` 中，纯 Megatron 算子固定为 Megatron Core
+0.20.0（`core_v0.20.0`）：
 
 ``` text
-baf94af3c667248865f23df73b9fb8e2395e6fd0
+685fb8bd970185e9ac3283fe32a5d6667bf4b268
 ```
+
+MindSpeed 算子配套的是另一个依赖 `megatron-mindspeed`（Megatron Core 0.12.1，
+`core_v0.12.1` = `a845aa7e12b3a117e24c2352b9e3e60bad2e3a17`），两者不共用解释器。
 
 两个版本的 `MoEAllGatherTokenDispatcher` API 不一致。
 

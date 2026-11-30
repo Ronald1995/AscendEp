@@ -376,8 +376,10 @@ def render_candidates(report):
              f"generated_at: {report['generated_at']}",
              "candidates:"]
     for row in report["sources"]:
-        if row["status"] in (OK, UNPINNED):
-            continue
+        # Every pinned source is emitted, including one whose pin is already the
+        # upstream head.  The file is the candidate *and* the baseline snapshot: a
+        # missing row would make "the current pin of this source" unknowable from it,
+        # and an unchanged source with `status: OK` is still a decision (do nothing).
         upstream = row["latest_upstream"]
         release = row["latest_release"]
         lines.append(f"  {row['source']}:")

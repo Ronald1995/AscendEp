@@ -15,7 +15,7 @@ from pathlib import Path
 
 from common import scheduler
 from common.case_spec import catalog
-from common.registry import registry
+from common.registry import environment_assignments, hardware_family, registry
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -248,31 +248,69 @@ def contract_section(operator, spec, planned):
     return ["## Benchmark contract", ""] + contract_bullets(operator, spec, planned) + [""]
 
 
+def _section_bounds(lines, heading):
+    """``(start, end)`` line indices of ``heading``'s section, or ``(None, None)``.
+
+    ``start`` is the heading line itself and ``end`` is the next top-level ``##`` heading
+    (a ``###`` subsection never closes its parent), so the section owns everything up to
+    the next section regardless of what it contains.
+    """
+    try:
+        start = lines.index(heading)
+    except ValueError:
+        return None, None
+    for index in range(start + 1, len(lines)):
+        if lines[index].startswith("## "):
+            return start, index
+    return start, len(lines)
+
+
+def splice_section(text, lines, heading, keep=None):
+    """Replace the generated section under ``heading``; leave the rest of the file alone.
+
+    ``lines`` is the complete section, heading included.  A README that has the heading
+    gets its body replaced (the section is *generated*, so a stale copy is dropped, not
+    merged); a README that does not have it gets the section appended.  ``keep`` is the
+    escape hatch used by the benchmark contract: every line it accepts survives inside the
+    section, which is how hand-written correctness/timing prose stays put.
+
+    Running the same splice twice is a no-op, and a section followed by more sections keeps
+    exactly one blank line between them.
+    """
+    lines = list(lines)
+    if lines and lines[0] == heading:              # the heading is ours, not content
+        lines = lines[1:]
+    while lines and not lines[-1].strip():
+        lines.pop()
+    while lines and not lines[0].strip():
+        lines.pop(0)
+    raw = text.splitlines()
+    start, end = _section_bounds(raw, heading)
+    if start is None:
+        return text.rstrip() + "\n\n" + "\n".join([heading, ""] + lines) + "\n"
+    kept = ([] if keep is None
+            else [line for line in raw[start + 1:end] if keep(line)])
+    while kept and not kept[0].strip():
+        kept.pop(0)
+    merged = [""] + lines + [""] + kept
+    return "\n".join(raw[:start + 1] + merged + raw[end:]).rstrip() + "\n"
+
+
 def splice_contract(text, section_lines):
     """Replace the generated bullets of ``## Benchmark contract``, keep the rest.
 
     Operator-specific prose (correctness, timing, registry constraints, source) is
     hand-written and stays; only the capability statements are generated.
     """
-    lines = text.splitlines()
-    try:
-        start = lines.index("## Benchmark contract")
-    except ValueError:
-        return text.rstrip() + "\n\n" + "\n".join(section_lines) + "\n"
-    end = len(lines)
-    for index in range(start + 1, len(lines)):
-        if lines[index].startswith("## "):
-            end = index
-            break
-    kept = [line for line in lines[start + 1:end]
-            if not (line.startswith("- ") and any(label in line for label in GENERATED_LABELS))]
-    block = section_lines[1:]                     # drop the heading, it already exists
-    while block and not block[-1].strip():
-        block.pop()
-    while kept and not kept[0].strip():
-        kept.pop(0)
-    merged = block + [""] + kept
-    return "\n".join(lines[:start + 1] + merged + lines[end:]).rstrip() + "\n"
+    return splice_section(
+        text, section_lines, "## Benchmark contract",
+        keep=lambda line: not (line.startswith("- ")
+                               and any(label in line for label in GENERATED_LABELS)))
+
+
+def splice_dependency(text, section_lines):
+    """Replace (or append) the fully generated ``## Dependency Versions`` section."""
+    return splice_section(text, section_lines, "## Dependency Versions")
 
 
 def render_matrix(plans):
@@ -547,4 +585,371 @@ EVIDENCE_LEGEND = [
     "",
     "CPU/Gloo 双卡测试只证明框架接线，**不等于** NPU 算子测试通过；历史报告不能作为本次代码版本的实测证据。",
 ]
+
+
+# ---------------------------------------------------------------------------
+# the per-operator dependency section
+# ---------------------------------------------------------------------------
+#
+# Every operator README used to carry its own prose copy of the pinned revisions, and it
+# drifted the moment the manifest moved.  `## Dependency Versions` is generated from the
+# manifest's `required_by` closure for the operator plus the operator's registry entry, so
+# a README cannot claim a dependency (or a version) the installer does not use.
+#
+# Four rules decide the cells, because each one is a way the old prose lied:
+#
+# * the distribution and the import module are different things -- `deep-ep` installs the
+#   distribution `ascend-deepep`, and `deep_ep` is only the module it exposes;
+# * a version nobody declared is printed as `-` with the reason, never inferred from the
+#   module name, the commit or the newest upstream release;
+# * a dynamically versioned wheel says `dynamic (<scheme>)` and is never given a number;
+# * container/host components are separated from dependencies this repository installs,
+#   because "the image has torch 2.10.0" is verification, not an install step.
+
+#: Dependencies the benchmark image provides even though the manifest marks them ``pip``:
+#: the image defines their version and this repository only verifies what it observes.
+CONTAINER_DEPENDENCIES = ("torch", "torch-npu")
+
+#: The vendored ascendep adapter tree a README may call "vendored".
+VENDOR_ROOT = ROOT / "operators" / "vendor" / "ascendep"
+
+#: Platform-support verdicts; only the one-line compatibility note may quote this file.
+PLATFORM_SUPPORT = ROOT / "dependencies" / "platform_support.yaml"
+
+
+def _load_yaml(path):
+    """The parsed YAML document, or ``{}`` when the file is absent."""
+    import yaml
+
+    path = Path(path)
+    if not path.is_file():
+        return {}
+    return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+
+
+def manifest_document(path=None):
+    """The parsed ``dependencies/manifest.yaml`` (empty when it is absent)."""
+    return _load_yaml(path or MANIFEST)
+
+
+def manifest_dependencies(path=None):
+    """``{id: entry}`` for every dependency the manifest declares."""
+    return {entry["id"]: entry
+            for entry in (manifest_document(path).get("dependencies") or ())
+            if isinstance(entry, dict) and entry.get("id")}
+
+
+def native_api_rows(path=None):
+    """The optional ``native_api_references`` block, as a list of rows.
+
+    It records APIs that are a *source reference* rather than a pip dependency -- the
+    op-plugin bindings reached through ``torch_npu`` -- and is empty until the manifest
+    declares them, so the generator must not require it.
+    """
+    rows = manifest_document(path).get("native_api_references") or []
+    return [row for row in rows if isinstance(row, dict)]
+
+
+def required_dependencies(operator, entries=None):
+    """The manifest entries whose ``required_by`` names ``operator:<id>``, sorted by id."""
+    entries = manifest_dependencies() if entries is None else entries
+    marker = f"operator:{operator}"
+    required = [entry for entry in entries.values()
+                if marker in (entry.get("required_by") or ())]
+    return sorted(required, key=lambda entry: entry["id"])
+
+
+def is_container_dependency(entry):
+    """Whether the benchmark image or the host provides the dependency, not this repo."""
+    return (entry.get("kind") == "host_provided"
+            or entry.get("id") in CONTAINER_DEPENDENCIES)
+
+
+def _short(commit, length=8):
+    """An abbreviated object id, long enough to be greppable, short enough for a cell."""
+    text = str(commit)
+    return text if len(text) <= length else text[:length] + "…"
+
+
+def distribution_cell(entry):
+    """The installed distribution, which is NOT the import module unless declared so.
+
+    A vendored tree is explicitly *not* presented as a distribution: it is adapter
+    provenance that this repository verifies in place, and no pip command installs it.
+    """
+    package = entry.get("package") or {}
+    check = entry.get("check") or {}
+    name = package.get("distribution") or check.get("distribution")
+    if name:
+        return f"`{name}`"
+    modules = package.get("modules") or entry.get("modules") or []
+    listed = ", ".join(f"`{module}`" for module in modules)
+    if entry.get("ownership") == "vendored":
+        if listed:
+            return (f"- (vendored adapter tree; module {listed}; "
+                    f"not a runtime package)")
+        return "- (vendored adapter tree; not a runtime package)"
+    if modules:
+        return f"- (no distribution declared; module {listed})"
+    return "- (no distribution declared)"
+
+
+def _dynamic_version_cell(package, check, entry):
+    """``dynamic (<scheme>) ... (verify after install)`` -- never a guessed number."""
+    scheme = (package.get("version_kind") or package.get("scheme")
+              or check.get("version_kind") or check.get("scheme"))
+    prefix = package.get("version_prefix") or ""
+    commit = package.get("version_contains_commit") or entry.get("commit")
+    expected = ""
+    if prefix or commit:
+        expected = f"; expect {prefix}{str(commit)[:8] if commit else '<commit>'}"
+    return (f"dynamic ({scheme or 'scheme not declared'}{expected}) "
+            f"(verify after install)")
+
+
+def version_cell(entry):
+    """The declared version; the installed distribution's version wins over the pin."""
+    package = entry.get("package") or {}
+    check = entry.get("check") or {}
+    for declared in (package.get("version"), entry.get("version")):
+        if declared is None or not str(declared).strip():
+            continue
+        if str(declared).strip().lower() == "dynamic":
+            return _dynamic_version_cell(package, check, entry)
+        return f"`{declared}`"
+    return "- (no version declared)"
+
+
+def commit_cell(entry):
+    """The pinned source revision, with the release tag that named it when there is one."""
+    commit = entry.get("commit")
+    tag = entry.get("release_tag")
+    if commit:
+        cell = f"`{_short(commit)}`"
+        return f"{cell} (tag `{tag}`)" if tag else cell
+    if tag:
+        return f"- (tag `{tag}`, no commit pinned)"
+    return "- (no source commit declared)"
+
+
+def environment_cell(entry, fallback=None):
+    """The environment that installs the dependency, or the operator's own environment."""
+    name = entry.get("environment") or fallback
+    return f"`{name}`" if name else "- (no environment declared)"
+
+
+def provider_cell(entry):
+    """Who provides a container dependency: the image or the host deployment."""
+    install = entry.get("install_spec") or {}
+    provisioned = install.get("provisioned_by") or entry.get("provisioned_by")
+    if provisioned:
+        return {"container": "container image", "deployment": "deployment"}.get(
+            provisioned, str(provisioned))
+    owner = entry.get("manual_step_owner")
+    if owner == "deployment":
+        return "deployment"
+    return "host image"
+
+
+def platform_support(path=None):
+    """``{dependency: {soc: verdict}}`` from ``dependencies/platform_support.yaml``."""
+    return _load_yaml(path or PLATFORM_SUPPORT).get("dependencies") or {}
+
+
+def _platform_note(spec, entries, support=None):
+    """One line of platform-compatibility context; never a copy of the support table."""
+    support = platform_support() if support is None else support
+    parts = []
+    hardware = (spec.constraints or {}).get("hardware") or ()
+    if isinstance(hardware, str):
+        hardware = (hardware,)
+    families = []
+    for declared in hardware:
+        family = hardware_family(declared)
+        if family and family not in families:
+            families.append(family)
+    if families:
+        parts.append("adapter declares SoC "
+                     + ", ".join(f"`{item}`" for item in families))
+    grouped = {}
+    for entry in entries:
+        declared = support.get(entry["id"]) or support.get(entry.get("source_id")) or {}
+        for soc, verdict in declared.items():
+            if not isinstance(verdict, dict) or not verdict.get("status"):
+                continue                      # `upstream` / `commit`: metadata, not a verdict
+            key = (entry["id"], str(verdict["status"]),
+                   bool(verdict.get("validation_required")))
+            grouped.setdefault(key, []).append(soc)
+    for (dependency, status, validation), socs in grouped.items():
+        suffix = " (validate with a real run; not a blocker)" if validation else ""
+        parts.append(f"`{dependency}` is `{status}` on {', '.join(socs)}{suffix}")
+    if not parts:
+        return ("- Platform compatibility: no per-SoC verdict recorded for this "
+                "operator's dependencies. See `dependencies/platform_support.yaml`.")
+    return ("- Platform compatibility: " + "; ".join(parts)
+            + ". See `dependencies/platform_support.yaml`.")
+
+
+def _operator_environment(spec):
+    """The environment the operator runs in, resolved through the environment map."""
+    try:
+        _, assigned = environment_assignments()
+    except (OSError, ValueError):
+        return spec.environment or "-"
+    return assigned.get(spec.id) or spec.environment or "-"
+
+
+def _is_in_repo_adapter(operator, spec):
+    """Whether this repository's adapter code calls a native API or dependency.
+
+    The registry ``source`` then names the *native implementation* (op-plugin,
+    ops-transformer, sgl-kernel-npu, ...), not an adapter artifact: the adapter is
+    ``operators/<id>/backend.py``.  Two kinds of adapter keep the upstream URL as their
+    own source instead: the vendored ascendep tree (the adapter *is* that tree) and a
+    framework bridge (``communication.implementation == "framework"``, where the upstream
+    is torch/distributed and the adapter is a thin binding).
+    """
+    implementation = spec.implementation or {}
+    if implementation.get("type") not in ("native_fused", "communication_plus_gmm"):
+        return False
+    communication = implementation.get("communication") or {}
+    if communication.get("implementation") == "framework":
+        return False
+    if "ascendep" in (spec.source or "") and VENDOR_ROOT.is_dir():
+        return False
+    return (ROOT / "operators" / operator / "backend.py").is_file()
+
+
+def _native_source_bullet(row):
+    """One native-API source reference (not a pip dependency)."""
+    api = row.get("api") or "-"
+    repository = row.get("repository")
+    commit = row.get("commit")
+    if repository and commit:
+        text = f"- `{api}` — source reference `{repository}` at `{_short(commit)}`"
+    elif repository:
+        text = f"- `{api}` — source reference `{repository}` (commit not pinned)"
+    elif commit:
+        text = f"- `{api}` — source reference at `{_short(commit)}`"
+    else:
+        text = f"- `{api}` — source reference not declared"
+    text += " (not a pip dependency)"
+    note = (row.get("note") or "").strip().rstrip(".。")
+    if note:
+        text += f" — {note}"
+    return text + "."
+
+
+def verification_line(operator, spec, smoke=None):
+    """One sentence of evidence class; a historical report never becomes a current run."""
+    level, detail = evidence_for(operator, spec, smoke)
+    status = f"registry status `{spec.status}`"
+    if str(spec.status).startswith("blocked"):
+        return (f"- `blocked` — {status}; "
+                f"{spec.reason or 'the registry blocks this adapter'}. No execution is "
+                f"planned for it.")
+    if level == "historical":
+        return (f"- `historical` — {status}; inherited from the ascendep reference "
+                f"revision and **not** re-run on this commit.")
+    if level == "npu_smoke":
+        return (f"- `npu_smoke` — {status}; the newest local smoke report recorded "
+                f"`{detail}`. A smoke pass is not a benchmark result.")
+    if level == "npu_benchmark":
+        return (f"- `npu_benchmark` — {status}; the newest local benchmark report "
+                f"recorded `{detail}`.")
+    if level in ("none", ""):
+        return f"- `unverified` — {status}; no evidence class is recorded."
+    return (f"- `static` — {status}; declaration only, no execution recorded for this "
+            f"revision.")
+
+
+def dependency_section(operator, spec, entries=None, native_rows=None, support=None,
+                       smoke=None):
+    """The generated ``## Dependency Versions`` section for one operator.
+
+    Only ``dependencies/manifest.yaml`` (the pins), ``operators/registry.yaml`` (the
+    adapter header) and the one-line platform note may contribute; nothing here is
+    inferred from a module name or from a commit that the manifest does not declare.
+    """
+    entries = manifest_dependencies() if entries is None else entries
+    required = required_dependencies(operator, entries)
+    runtime = [entry for entry in required if not is_container_dependency(entry)]
+    container = [entry for entry in required if is_container_dependency(entry)]
+    rows = native_api_rows() if native_rows is None else native_rows
+    references = [row for row in rows if row.get("operator") == operator]
+    operator_environment = _operator_environment(spec)
+
+    lines = [
+        "## Dependency Versions",
+        "",
+        "_Generated by `python scripts/docgen.py --write`; edit `dependencies/manifest.yaml` "
+        "or `operators/registry.yaml`, never this table._",
+        "",
+        "_This table is the normative dependency list for this operator; version prose "
+        "elsewhere in this README is context, not the pin._",
+        "",
+        "### Adapter source",
+    ]
+    source = spec.source or ""
+    vendor_path = VENDOR_ROOT.relative_to(ROOT).as_posix()
+    vendored = bool(source and "ascendep" in source and VENDOR_ROOT.is_dir())
+    in_repo_adapter = _is_in_repo_adapter(operator, spec)
+    if in_repo_adapter:
+        native_impl = f"`{source}`" if source else "not declared"
+        native_pin = f"at `{spec.commit}`" if spec.commit else "(commit not pinned)"
+        lines.append(
+            f"- Source: in this repository: `operators/{operator}/backend.py`; the native "
+            f"implementation is {native_impl} {native_pin} (see Runtime dependencies / "
+            f"Native API source).")
+    elif source and spec.commit:
+        lines.append(f"- Source: `{source}` at commit `{spec.commit}`.")
+    elif source:
+        lines.append(f"- Source: `{source}` (commit not pinned).")
+    elif spec.commit:
+        lines.append(f"- Source: - (no upstream source declared); commit `{spec.commit}`.")
+    else:
+        lines.append("- Source: - (no upstream source declared).")
+    if vendored:
+        lines.append(f"- Vendored: yes (`{vendor_path}/`).")
+    elif in_repo_adapter:
+        lines.append("- Vendored: no (the adapter is implemented in this repository; the "
+                     "upstream URL above is the native implementation, not an adapter "
+                     "revision).")
+    else:
+        lines.append("- Vendored: no (the adapter source is upstream, not the vendored "
+                     "ascendep tree).")
+    lines.append("- Adapter revision is NOT a runtime dependency version.")
+
+    lines += ["", "### Runtime dependencies"]
+    if runtime:
+        lines += ["| Dependency | Distribution | Version | Source commit | Environment |",
+                  "|---|---|---|---|---|"]
+        for entry in runtime:
+            lines.append(f"| `{entry['id']}` | {distribution_cell(entry)} | "
+                         f"{version_cell(entry)} | {commit_cell(entry)} | "
+                         f"{environment_cell(entry, operator_environment)} |")
+    else:
+        lines.append("_No runtime dependency is declared for this operator._")
+    lines += ["", f"Operator environment: `{operator_environment}` "
+                  "(`dependencies/environments/map.yaml`).", ""]
+    lines.append(_platform_note(spec, required, support))
+
+    lines += ["", "### Container dependencies"]
+    if container:
+        lines += ["| Component | Provided by | Declared version |", "|---|---|---|"]
+        for entry in container:
+            lines.append(f"| `{entry['id']}` | {provider_cell(entry)} | "
+                         f"{version_cell(entry)} |")
+    else:
+        lines.append("_No container-provided dependency is declared for this operator._")
+
+    lines += ["", "### Native API source"]
+    if references:
+        lines += [_native_source_bullet(row) for row in references]
+    else:
+        lines.append(f"- Adapter API: `{spec.api or '-'}` (no separate native source "
+                     f"revision declared).")
+
+    lines += ["", "### Verification status", verification_line(operator, spec, smoke)]
+    return lines + [""]
 

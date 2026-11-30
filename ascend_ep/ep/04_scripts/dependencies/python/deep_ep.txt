@@ -2,6 +2,14 @@
 #
 # There is intentionally NO `name==version` line in this file.
 #
+# Two different DeepEP sources install the SAME module name `deep_ep`:
+#   * lueelu fork (gitcode.com/Ronald1995/DeepEP @83252a5) -> distribution
+#     `ascend-deepep`, modules `deep_ep` + `deep_ep_experimental`, environment
+#     `deep_ep_lueelu`;
+#   * sgl-kernel-npu (github.com/sgl-project/sgl-kernel-npu @458e72ca,
+#     `python/deep_ep`) -> distribution `deep_ep`, environment `deep_ep_sglang`.
+# They are two environments that conflict; never install both into one interpreter.
+#
 # DeepEP is a C++/Ascend C extension compiled against the local CANN toolkit and
 # torch_npu.  A `deep_ep @ git+https://...@<commit>` direct reference would make
 # pip start that build with no compiler checks, and on a CPU-only host it would
@@ -10,19 +18,30 @@
 # and by dependencies/system/cann.yaml, which can check the toolchain first.
 #
 # Pins (short hash == manifest `version`, full hash == manifest `commit`):
-#   deep_ep        83252a5   github.com/lueelu/DeepEP
+#   deep_ep        83252a5   gitcode.com/Ronald1995/DeepEP
 #                            build for operator:deepep_ascend / deepep_lueelu /
-#                            deepep_sglang / deepep_direct_lueelu
+#                            deepep_sglang / deepep_direct_lueelu /
+#                            ep_gmm_fused_lueelu / megamoe_lueelu
+#   deep_ep        458e72ca  github.com/sgl-project/sgl-kernel-npu (python/deep_ep)
+#                            build for operator:dispatch_ffn_combine_sglang /
+#                            fused_deep_moe_sglang; wheel version is dynamic
 #
 # Only one DeepEP build may be importable at a time: every DeepEP checkout ships the
 # module name `deep_ep`, so a second checkout on sys.path would shadow the first.
 #
 # Build steps (documentation, executed by install_deps.sh only after the
 # toolchain probe passes):
-#   git clone https://github.com/lueelu/DeepEP.git && git -C DeepEP checkout 83252a54d2363734a706a7dd8368bebc3094af5a
+#   git clone https://gitcode.com/Ronald1995/DeepEP.git && git -C DeepEP checkout 83252a54d2363734a706a7dd8368bebc3094af5a
 #   cd DeepEP && bash build.sh          # fork build script, read the checkout README
 #   pip install --no-build-isolation .
 #
+#   git clone https://github.com/sgl-project/sgl-kernel-npu.git && git -C sgl-kernel-npu checkout 458e72caf6cdfb5b9c06711e6f84d134d15e3f97
+#   cd sgl-kernel-npu && bash build.sh -a deepep
+#   pip install output/deep_ep*.whl
+#
 # Verification without importing (importing deep_ep opens a device):
+#   # lueelu environment: distribution is ascend-deepep, NOT deep_ep
+#   python -c "import importlib.metadata as m; print(m.version('ascend-deepep'))"
+#   # SGLang environment: distribution is deep_ep, version starts with 1.0.0+<git8>
 #   python -c "import importlib.metadata as m; print(m.version('deep_ep'))"
 #   python scripts/doctor.py --profile communication

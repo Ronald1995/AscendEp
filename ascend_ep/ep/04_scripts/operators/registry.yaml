@@ -2235,9 +2235,9 @@
           "reason": "native fused dispatch+FFN+combine; internal stages only in a trace"
         },
         "dependencies": {
-          "environment": "deep_ep_lueelu",
+          "environment": "deep_ep_sglang",
           "lock_reference": [
-            "deep-ep",
+            "sgl-kernel-npu-deep-ep",
             "torch-npu"
           ]
         },
@@ -2306,9 +2306,9 @@
           "reason": "native fused DeepMoE; internal stages only in a trace"
         },
         "dependencies": {
-          "environment": "deep_ep_lueelu",
+          "environment": "deep_ep_sglang",
           "lock_reference": [
-            "deep-ep",
+            "sgl-kernel-npu-deep-ep",
             "torch-npu"
           ]
         },

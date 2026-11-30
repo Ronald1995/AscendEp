@@ -205,7 +205,8 @@ Families that install the **same** Python module name cannot share an interprete
 | Environment | Installs | Conflicts with |
 |---|---|---|
 | `base` | framework, CANN extensions, SHMEM, FSDPTurbo, MegaMoE, DeepGEMM, vllm-ascend, vendored ascendep (no Megatron, no MindSpeed) | -- |
-| `deep_ep_lueelu` | `deep_ep`, `deep_ep_experimental` (lueelu/DeepEP @83252a5) | -- |
+| `deep_ep_lueelu` | `deep_ep`, `deep_ep_experimental` (lueelu/DeepEP @83252a5, distribution `ascend-deepep`) | `deep_ep_sglang` |
+| `deep_ep_sglang` | `deep_ep` (sgl-kernel-npu @458e72ca, `python/deep_ep`, distribution `deep_ep`) | `deep_ep_lueelu` |
 | `moonep_npu` | `moonep`, `npu_patch` (MoonEP `dev_npu` @b4127ba) | `moonep_dedup` |
 | `moonep_dedup` | `moonep`, `npu_patch` (MoonEP `dev_server_dedup` @d8495c4) | `moonep_npu` |
 | `megatron_core` | `megatron` = Megatron Core 0.20.0 (`core_v0.20.0` @685fb8bd) for `allgather_megatron`/`alltoall_megatron` | `mindspeed` |

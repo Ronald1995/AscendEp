@@ -281,6 +281,34 @@ def _build_source(source_id, entries, manifest):
                 raise SourceCatalogError(
                     f"{source_id}: submodule {sub_path} commit {sub_commit!r} is not a full "
                     f"40-hex object id")
+
+    # A checkout may install more than one distribution, and a module name is not a
+    # distribution name.  Record the declared package identity so the catalogue (and
+    # every report derived from it) can state "distribution X, module Y" instead of
+    # guessing one from the other.
+    packages = [(entry.get("package") or {}) for entry in entries if entry.get("package")]
+    package = {}
+    if packages:
+        for key in ("distribution", "version", "version_kind", "version_prefix",
+                    "version_contains_commit", "version_source", "directory"):
+            values = {str(item.get(key)) for item in packages if item.get(key) is not None}
+            if len(values) > 1:
+                raise SourceCatalogError(
+                    f"{source_id}: dependencies disagree about package.{key} {sorted(values)}")
+            if values:
+                package[key] = values.pop()
+        modules = _unique(module for item in packages for module in (item.get("modules") or ()))
+        if modules:
+            package["modules"] = modules
+    package_directories = {str(_source_block(entry).get("package_directory") or "").strip()
+                           for entry in entries}
+    package_directories.discard("")
+    if len(package_directories) > 1:
+        raise SourceCatalogError(
+            f"{source_id}: dependencies share a source id but name different package "
+            f"directories {sorted(package_directories)}")
+    package_directory = package_directories.pop() if package_directories else None
+
     install, build = [], []
     for entry in entries:
         for command in (entry.get("install_spec") or {}).get("steps") or ():
@@ -310,6 +338,10 @@ def _build_source(source_id, entries, manifest):
         # A submodule is part of the pinned source: without it the checkout is not the
         # revision that was built, and an offline host cannot fetch it later.
         entry["submodules"] = dict(sorted(submodules.items()))
+    if package:
+        entry["package"] = dict(sorted(package.items()))
+    if package_directory:
+        entry["package_directory"] = package_directory
     branches = {entry.get("branch") for entry in entries if entry.get("branch")}
     if len(branches) > 1:
         raise SourceCatalogError(

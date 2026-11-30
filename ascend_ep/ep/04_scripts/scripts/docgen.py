@@ -5,6 +5,11 @@
 
 The data comes from `common.docgen`, which asks the scheduler.  Nothing is inferred
 from a case ID's prefix, from a level name, or from a hand-written table.
+
+Each operator README carries two generated sections: `## Benchmark contract` (which cases
+the adapter can run) and `## Dependency Versions` (what has to be installed, pinned by
+`dependencies/manifest.yaml`).  Both are rewritten in place; hand-written prose between
+them is preserved, and `--check` fails when either section drifted.
 """
 import argparse
 import sys
@@ -27,6 +32,22 @@ OPERATOR_MATRIX = OPERATORS / "README.md"
 
 def readme_path(operator):
     return OPERATORS / operator / "README.md"
+
+
+def regenerate_readme(original, operator, spec, planned):
+    """``(text, moved)``: the README with both generated sections current.
+
+    ``moved`` names the sections that changed, so ``--check`` can say *which* section
+    drifted instead of only which operator did.
+    """
+    contract = docgen.splice_contract(original, docgen.contract_section(
+        operator, spec, planned))
+    moved = [] if contract == original else ["benchmark contract"]
+    dependency = docgen.splice_dependency(contract, docgen.dependency_section(
+        operator, spec))
+    if dependency != contract:
+        moved.append("dependency versions")
+    return dependency, moved
 
 
 def operator_matrix_text(plans, specs=None):
@@ -102,10 +123,9 @@ def main(argv=None):
                 stale.append(f"{name}: README missing")
                 continue
             original = path.read_text(encoding="utf-8")
-            updated = docgen.splice_contract(original, docgen.contract_section(
-                name, specs[name], plans[name]))
+            updated, moved = regenerate_readme(original, name, specs[name], plans[name])
             if updated != original:
-                changed.append(name)
+                changed.append(f"{name} ({', '.join(moved)})")
                 if args.write:
                     path.write_text(updated, encoding="utf-8")
 

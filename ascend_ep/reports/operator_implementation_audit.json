@@ -179,17 +179,17 @@
         "native_experts": [
           {
             "file": "operators/megatron_native.py",
-            "line": 591,
+            "line": 596,
             "call": "getattr(..., 'TEGroupedMLP')"
           },
           {
             "file": "operators/megatron_native.py",
-            "line": 597,
+            "line": 602,
             "call": "getattr(..., 'GroupedMLP')"
           },
           {
             "file": "operators/megatron_native.py",
-            "line": 603,
+            "line": 608,
             "call": "getattr(..., 'SequentialMLP')"
           }
         ],
@@ -483,17 +483,17 @@
         "native_experts": [
           {
             "file": "operators/megatron_native.py",
-            "line": 591,
+            "line": 596,
             "call": "getattr(..., 'TEGroupedMLP')"
           },
           {
             "file": "operators/megatron_native.py",
-            "line": 597,
+            "line": 602,
             "call": "getattr(..., 'GroupedMLP')"
           },
           {
             "file": "operators/megatron_native.py",
-            "line": 603,
+            "line": 608,
             "call": "getattr(..., 'SequentialMLP')"
           }
         ],
@@ -1143,67 +1143,67 @@
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 183,
+            "line": 188,
             "call": "_native_grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 185,
+            "line": 189,
             "call": "_reference_grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 201,
+            "line": 205,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 210,
+            "line": 214,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 212,
+            "line": 216,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 234,
+            "line": 238,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 241,
+            "line": 245,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 242,
+            "line": 246,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 250,
+            "line": 254,
             "call": "grouped_linear"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 263,
+            "line": 267,
             "call": "grouped_linear"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 269,
+            "line": 273,
             "call": "gmm1"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 270,
+            "line": 274,
             "call": "gmm2"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 275,
+            "line": 279,
             "call": "expert_forward_rows"
           },
           {
@@ -1337,7 +1337,7 @@
     },
     "dispatch_ffn_combine_sglang": {
       "execution_type": "native_fused",
-      "environment": "deep_ep_lueelu",
+      "environment": "deep_ep_sglang",
       "status": "integrated",
       "evidence": {
         "adapter": "operators/dispatch_ffn_combine_sglang/backend.py",
@@ -1360,11 +1360,17 @@
         "fused_calls": [
           {
             "file": "operators/sglang_fused.py",
-            "line": 76,
+            "line": 109,
             "call": "self.buffer.fused_deep_moe"
           }
         ],
-        "demo_calls": [],
+        "demo_calls": [
+          {
+            "file": "operators/sglang_fused.py",
+            "line": 24,
+            "call": "getattr(..., 'fused_deep_moe')"
+          }
+        ],
         "verdict": "PASS: measured path calls the native fused operator"
       }
     },
@@ -1422,67 +1428,67 @@
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 183,
+            "line": 188,
             "call": "_native_grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 185,
+            "line": 189,
             "call": "_reference_grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 201,
+            "line": 205,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 210,
+            "line": 214,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 212,
+            "line": 216,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 234,
+            "line": 238,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 241,
+            "line": 245,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 242,
+            "line": 246,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 250,
+            "line": 254,
             "call": "grouped_linear"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 263,
+            "line": 267,
             "call": "grouped_linear"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 269,
+            "line": 273,
             "call": "gmm1"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 270,
+            "line": 274,
             "call": "gmm2"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 275,
+            "line": 279,
             "call": "expert_forward_rows"
           }
         ],
@@ -1728,7 +1734,7 @@
     },
     "fused_deep_moe_sglang": {
       "execution_type": "native_fused",
-      "environment": "deep_ep_lueelu",
+      "environment": "deep_ep_sglang",
       "status": "integrated",
       "evidence": {
         "adapter": "operators/fused_deep_moe_sglang/backend.py",
@@ -1751,11 +1757,17 @@
         "fused_calls": [
           {
             "file": "operators/sglang_fused.py",
-            "line": 76,
+            "line": 109,
             "call": "self.buffer.fused_deep_moe"
           }
         ],
-        "demo_calls": [],
+        "demo_calls": [
+          {
+            "file": "operators/sglang_fused.py",
+            "line": 24,
+            "call": "getattr(..., 'fused_deep_moe')"
+          }
+        ],
         "verdict": "PASS: measured path calls the native fused operator"
       }
     },
@@ -1921,67 +1933,67 @@
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 183,
+            "line": 188,
             "call": "_native_grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 185,
+            "line": 189,
             "call": "_reference_grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 201,
+            "line": 205,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 210,
+            "line": 214,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 212,
+            "line": 216,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 234,
+            "line": 238,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 241,
+            "line": 245,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 242,
+            "line": 246,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 250,
+            "line": 254,
             "call": "grouped_linear"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 263,
+            "line": 267,
             "call": "grouped_linear"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 269,
+            "line": 273,
             "call": "gmm1"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 270,
+            "line": 274,
             "call": "gmm2"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 275,
+            "line": 279,
             "call": "expert_forward_rows"
           }
         ],
@@ -2103,67 +2115,67 @@
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 183,
+            "line": 188,
             "call": "_native_grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 185,
+            "line": 189,
             "call": "_reference_grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 201,
+            "line": 205,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 210,
+            "line": 214,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 212,
+            "line": 216,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 234,
+            "line": 238,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 241,
+            "line": 245,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 242,
+            "line": 246,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 250,
+            "line": 254,
             "call": "grouped_linear"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 263,
+            "line": 267,
             "call": "grouped_linear"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 269,
+            "line": 273,
             "call": "gmm1"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 270,
+            "line": 274,
             "call": "gmm2"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 275,
+            "line": 279,
             "call": "expert_forward_rows"
           },
           {
@@ -2392,67 +2404,67 @@
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 183,
+            "line": 188,
             "call": "_native_grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 185,
+            "line": 189,
             "call": "_reference_grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 201,
+            "line": 205,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 210,
+            "line": 214,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 212,
+            "line": 216,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 234,
+            "line": 238,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 241,
+            "line": 245,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 242,
+            "line": 246,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 250,
+            "line": 254,
             "call": "grouped_linear"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 263,
+            "line": 267,
             "call": "grouped_linear"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 269,
+            "line": 273,
             "call": "gmm1"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 270,
+            "line": 274,
             "call": "gmm2"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 275,
+            "line": 279,
             "call": "expert_forward_rows"
           }
         ],
@@ -2657,67 +2669,67 @@
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 183,
+            "line": 188,
             "call": "_native_grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 185,
+            "line": 189,
             "call": "_reference_grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 201,
+            "line": 205,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 210,
+            "line": 214,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 212,
+            "line": 216,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 234,
+            "line": 238,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 241,
+            "line": 245,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 242,
+            "line": 246,
             "call": "grouped_matmul"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 250,
+            "line": 254,
             "call": "grouped_linear"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 263,
+            "line": 267,
             "call": "grouped_linear"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 269,
+            "line": 273,
             "call": "gmm1"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 270,
+            "line": 274,
             "call": "gmm2"
           },
           {
             "file": "baselines/reference/experts.py",
-            "line": 275,
+            "line": 279,
             "call": "expert_forward_rows"
           }
         ],
@@ -3001,7 +3013,7 @@
         "fused_calls": [
           {
             "file": "operators/megamoe_td/backend.py",
-            "line": 17,
+            "line": 19,
             "call": "MegaMoETDBackend"
           },
           {

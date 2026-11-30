@@ -25,17 +25,39 @@ GITHUB_ONLY_SUBMODULES = {
 }
 
 
+#: Whole checkouts whose only verified home is github.com.  A GitCode mirror was probed and
+#: does not exist (both `gitcode.com/Ronald1995/sgl-kernel-npu` and
+#: `gitcode.com/sgl-project/sgl-kernel-npu` answer 403 / not found), so the verified upstream
+#: commit is the pin and the entry's notes must say that an offline host needs it staged.
+#: Adding a name here is a conscious, reviewable exception -- not a silent GitHub fallback.
+GITHUB_ONLY_SOURCES = {
+    "sgl-kernel-npu": "no GitCode mirror exists; upstream GitHub commit is the verified pin",
+}
+
+
 def test_no_source_url_points_at_github():
     catalogue = source_catalog.build()
     offenders = {name: entry["upstream"] for name, entry in catalogue["sources"].items()
-                 if "github.com" in str(entry.get("upstream") or "")}
+                 if "github.com" in str(entry.get("upstream") or "")
+                 and name not in GITHUB_ONLY_SOURCES}
     assert offenders == {}, f"sources still fetched from GitHub: {offenders}"
+
+
+def test_github_only_sources_are_documented():
+    catalogue = source_catalog.build()
+    for name, reason in GITHUB_ONLY_SOURCES.items():
+        entry = catalogue["sources"][name]
+        assert "github.com" in str(entry["upstream"]), name
+        # The notes must explain the exception and the offline implication, not just exist.
+        assert "GitCode" in str(entry.get("notes") or ""), (name, reason)
 
 
 def test_no_install_step_clones_from_github():
     catalogue = source_catalog.build()
     offenders = []
     for name, entry in catalogue["sources"].items():
+        if name in GITHUB_ONLY_SOURCES:
+            continue
         for command in [*(entry.get("install") or []), *(entry.get("build") or [])]:
             if "github.com" in str(command):
                 offenders.append((name, command))

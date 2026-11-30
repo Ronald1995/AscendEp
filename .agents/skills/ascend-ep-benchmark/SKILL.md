@@ -264,7 +264,8 @@ families install the same module name:
 
 | environment | operators | what it pins |
 |---|---|---|
-| `deep_ep_lueelu` | `deepep_ascend`, `deepep_cann`, `deepep_direct_lueelu`, `deepep_lueelu`, `deepep_sglang`, `dispatch_ffn_combine_sglang`, `ep_gmm_fused_lueelu`, `fused_deep_moe_sglang`, `megamoe_lueelu` | `deep_ep` @83252a5 |
+| `deep_ep_lueelu` | `deepep_ascend`, `deepep_cann`, `deepep_direct_lueelu`, `deepep_lueelu`, `deepep_sglang`, `ep_gmm_fused_lueelu`, `megamoe_lueelu` | `deep_ep` @83252a5 (distribution `ascend-deepep`) |
+| `deep_ep_sglang` | `dispatch_ffn_combine_sglang`, `fused_deep_moe_sglang` | `deep_ep` @458e72ca from sgl-kernel-npu (`python/deep_ep`; wheel version dynamic) |
 | `moonep_npu` | `moonep`, `moonep_dynamic_planner` | `moonep` + `npu_patch` @b4127ba |
 | `moonep_dedup` | `moonep_server_dedup` | `moonep` + `npu_patch` @d8495c4 |
 | `megatron_core` | `allgather_megatron`, `alltoall_megatron` | `megatron` = Megatron Core 0.20.0 (`core_v0.20.0` @685fb8bd) |
@@ -332,6 +333,11 @@ verified:
   `.gitmodules` still points at github.com is listed in
   `tests/dependencies/test_gitcode_sources.py` as an explicit, reviewed exception and has to
   be staged as a separate mirror before an offline build.
+  One whole checkout is such an exception: `sgl-kernel-npu` (the SGLang DeepEP source) has no
+  GitCode mirror -- both candidate GitCode URLs answer 403/not found -- so its verified
+  upstream GitHub commit `458e72ca` is the pin, recorded in the same reviewed exception list.
+  An offline A5 host must stage that checkout from a mirror; the audit reports it as a
+  documentation-known GitHub source, never as a silent fallback.
 
 ## 6. Test plan generation
 

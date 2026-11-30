@@ -16,59 +16,81 @@ least once in this repository:
 * the install paths still described ``torch 2.6.0`` / ``torch_npu 2.6.0.post3`` after the
   container moved to 2.10.0 / 2.10.0.post4.
 
-This module is the gate.  ``--check`` prints PASS / WARNING / FAIL per check and exits 0
-when nothing FAILs, 1 when something does, 2 on an invalid invocation:
+This module is the gate.  Every finding carries a stable check id (``DEP-001`` ..
+``DEP-012``) next to its status, so a report line and a test can name the same check
+even when the prose changes.  ``--check`` prints PASS / WARNING / FAIL / SKIP /
+BLOCKED per check and exits 0 when nothing FAILs, 1 when something does, 2 on an
+invalid invocation:
 
 ```sh
 python scripts/dependency_audit.py                       # the same as --check
 python scripts/dependency_audit.py --check --runtime     # + installed-vs-declared
+python scripts/dependency_audit.py --check --runtime-all # + every dependency environment
 python scripts/dependency_audit.py --check --strict-runtime
 python scripts/dependency_audit.py --check --json /tmp/dependency_audit.json
 python scripts/dependency_audit.py --check --write-report --runtime
 ```
 
-Checks:
+``SKIP`` and ``BLOCKED`` are not passes: ``SKIP`` means the check is opt-in or has
+nothing to inspect, ``BLOCKED`` means it was *supposed* to run but could not (no
+interpreter for an environment, a dependency not installed here, a runtime-only check
+without ``--runtime``).  Neither ever turns into ``PASS``, and both are listed in the
+report's "not verified here" section with their reason.
 
-a. ``required_by`` <-> the operator registry, both ways: every ``operator:<id>`` in a
-   dependency's ``required_by`` is a real operator whose environment can reach that
-   dependency, and every dependency in an operator's
-   ``implementation.dependencies.lock_reference`` declares that operator (and vice versa);
-   the registry's declared environment must be the one ``map.yaml`` assigns.
-b. every dependency's environment exists as a declared environment file, and the
-   environment graph itself is coherent (schema, inheritance, symmetric ``conflicts_with``).
-c. the generated ``third_party/sources.yaml`` matches the manifest -- delegated to
-   :func:`scripts.source_catalog.check`, never re-implemented here.
-d. one checkout directory per dependency; no two dependencies that install the same module
-   name (or the same directory) at different pins land in one environment.
-e. commit ids quoted in the documentation resolve to a declared pin: a full 40-hex object
-   id must be a manifest pin (or a commit the operator registry declares), a 7..39-hex
-   prefix must prefix one.  Lines that explicitly name a *historical* revision ("the old
-   ...", "no longer", "not the pin") are skipped and counted, so a "Not the pin" table
-   stays legal while a stale claim does not.
-f. Megatron version strings (``core_rX.Y.Z``, ``core_vX.Y.Z``, ``Megatron Core X.Y.Z``)
-   agree with the Megatron revision that runs the operator whose README states them; a
-   version no pin declares -- the old ``0.12.0``-era claims -- is a FAIL, and quoting the
-   *other* family's revision requires naming that family on the same line.
-g. install paths contain no hard-coded ``name==version`` that contradicts the manifest
-   (``scripts/install_deps.sh``, ``scripts/dependency_plan.py``, ``README.md``,
-   ``docs/installation.md``, ``dependencies/python/*.txt``).
-h. ``--runtime`` (optional): the current interpreter's installed distributions against the
-   declared pins.  A module that is not importable is a WARNING ("not installed here"), and
-   an installed version that differs is a WARNING because the audit cannot fix a host that
-   is not the benchmark image; ``--strict-runtime`` promotes that mismatch to FAIL for a
-   prepared image or CI.
-i. the auxiliary tables that repeat a pin (``dependencies/platform_support.yaml``,
-   ``dependencies/distributions.yaml``) agree with the manifest, so they cannot become a
-   second catalogue.
+Checks (ids are part of the report):
+
+DEP-001 manifest/source alignment   required_by <-> operator registry, the generated
+                                    ``third_party/sources.yaml`` matches the manifest, and
+                                    the auxiliary pin tables repeat the same pins.
+DEP-002 operator environment map    environment files are coherent, and every operator's
+                                    ``implementation.dependencies.{environment,lock_reference}``
+                                    agrees with ``environments/map.yaml``.
+DEP-003 checkout pin                one directory per commit, the catalogue's commit is
+                                    the manifest's pin, and no directory is claimed twice.
+DEP-004 distribution declaration    every Python module declares the *distribution* that
+                                    provides it; ``module: deep_ep`` with
+                                    ``distribution: deep_ep`` must be an explicit claim,
+                                    not a fallback (the real wheel is ``ascend-deepep``).
+DEP-005 module path (runtime)       the module resolves inside the declared checkout or
+                                    the environment's own site-packages; no interpreter
+                                    means BLOCKED, never PASS.
+DEP-006 API compatibility           static: every ``check.api`` statement/attribute is
+                                    valid and names a declared module, and every
+                                    ``native_api_references`` row is complete; runtime:
+                                    execute the probe (a declared surface without a
+                                    runtime is BLOCKED).
+DEP-007 README versions             documentation commit ids resolve to a declared pin,
+                                    Megatron version claims match the running family, and
+                                    install paths/report files quote no contradicting pin.
+DEP-008 candidate current_pin       ``third_party/dependency_upgrade_candidates.yaml``
+                                    pins the same commit as ``sources.yaml`` for every
+                                    source, and no source is missing a row.
+DEP-009 environment conflicts       a module installed by two dependencies is named in
+                                    each ``conflicts`` list and the environments are
+                                    reciprocal ``conflicts_with``.
+DEP-010 runtime stack               installed distributions against the declared pins,
+                                    per interpreter (``--runtime`` = this one,
+                                    ``--runtime-all`` = every declared environment).
+DEP-011 submodule pins              every ``submodules:`` entry is a full 40-hex object
+                                    id and appears, unchanged, in ``sources.yaml``.
+DEP-012 CANN compatibility          manifest ``supported_cann``, the platform-support
+                                    status/notes and the container triples agree; a
+                                    ``validated``/``verified``/``tested`` claim without
+                                    a citation is FAIL, an undocumented SoC is WARNING.
 
 Nothing here writes to the repository except ``--json PATH`` and ``--write-report``, and
-nothing installs, fetches or imports a device library.
+nothing installs, fetches or imports a device library: the runtime probes run in a
+subprocess and only import what a manifest explicitly opted into (``check.import`` /
+``EP_RUNTIME_PROBE=1``).
 """
 import argparse
+import ast
 import importlib.metadata
 import importlib.util
 import json
+import os
 import re
+import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -81,14 +103,20 @@ REPO = PACKAGE.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from common import distributions as distribution_table     # noqa: E402
+from common import operator_environments                   # noqa: E402
 from common import registry as operator_registry           # noqa: E402
 from scripts import source_catalog                        # noqa: E402
 
-PASS, WARNING, FAIL, SKIP = "PASS", "WARNING", "FAIL", "SKIP"
-STATUSES = (PASS, WARNING, FAIL, SKIP)
+PASS, WARNING, FAIL, SKIP, BLOCKED = "PASS", "WARNING", "FAIL", "SKIP", "BLOCKED"
+STATUSES = (PASS, WARNING, FAIL, SKIP, BLOCKED)
+#: How bad a status is when two findings are merged into one check id.
+SEVERITY = {PASS: 0, SKIP: 1, BLOCKED: 2, WARNING: 3, FAIL: 4}
 
 MANIFEST = ROOT / "dependencies" / "manifest.yaml"
 ENVIRONMENT_DIR = ROOT / "dependencies" / "environments"
+PLATFORM_SUPPORT = ROOT / "dependencies" / "platform_support.yaml"
+CANDIDATES = "third_party/dependency_upgrade_candidates.yaml"
 REPORT_DIR = PACKAGE / "reports"
 REPORT_MD = "dependency_version_audit.md"
 REPORT_JSON = "dependency_version_audit.json"
@@ -124,6 +152,164 @@ LEGACY_MEGATRON_VERSIONS = ("0.12.0",)
 #: Requirement files that pin build tools, not benchmark dependencies.
 BUILD_TOOL_FILES = {"bootstrap.txt"}
 
+#: A dotted attribute expression: ``Buffer.fused_deep_moe``.  The audit parses it, it
+#: never evaluates it.
+ATTRIBUTE_EXPRESSION = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+")
+
+#: The interpreter probe.  It runs in the *judged* interpreter, reads one JSON spec on
+#: stdin and prints one JSON record on stdout; it imports only what the spec marks as
+#: opted in, so the audit process itself never loads a device runtime.
+PROBE_SCRIPT = r'''
+import ast
+import importlib
+import importlib.metadata
+import importlib.util
+import json
+import sys
+import sysconfig
+
+try:
+    SPEC = json.load(sys.stdin)
+except Exception:
+    SPEC = {}
+
+
+def module_record(module):
+    record = {"found": False, "origin": None, "locations": [], "error": None}
+    if not module:
+        record["error"] = "no module declared"
+        return record
+    try:
+        spec = importlib.util.find_spec(module)
+    except BaseException as exc:                      # a broken extension can raise anything
+        record["error"] = "%s: %s" % (type(exc).__name__, exc)
+        return record
+    if spec is None:
+        return record
+    record["found"] = True
+    record["origin"] = getattr(spec, "origin", None)
+    record["locations"] = [str(path) for path in (spec.submodule_search_locations or [])]
+    return record
+
+
+def distribution_version(distribution):
+    if not distribution:
+        return None
+    try:
+        return importlib.metadata.version(distribution)
+    except BaseException:
+        return None
+
+
+def api_record(dep, module):
+    api = dep.get("api") or {}
+    imports = api.get("imports") or []
+    attributes = api.get("attributes") or []
+    record = {"executed": False, "imports": list(imports), "attributes": list(attributes),
+              "missing": [], "reason": None}
+    if not imports and not attributes:
+        record["reason"] = "no API surface declared"
+        return record
+    if not module_record(module).get("found"):
+        record["reason"] = "%s is not installed in this interpreter" % (module,)
+        return record
+    if not dep.get("import"):
+        record["reason"] = "importing is not requested (check.import is false / EP_RUNTIME_PROBE unset)"
+        return record
+    namespace = {}
+    missing = []
+
+    def note(symbol, error):
+        missing.append({"symbol": symbol, "error": str(error)[:300]})
+
+    for statement in imports:
+        try:
+            tree = ast.parse(str(statement), mode="exec")
+        except BaseException as exc:
+            note(str(statement), "SyntaxError: %s" % (exc,))
+            continue
+        if not tree.body:
+            note(str(statement), "empty statement")
+            continue
+        node = tree.body[0]
+        if isinstance(node, ast.ImportFrom):
+            if node.level:
+                note(str(statement), "relative imports are not probeable")
+                continue
+            name = node.module or ""
+            try:
+                imported = importlib.import_module(name)
+            except BaseException as exc:
+                note(name, "%s: %s" % (type(exc).__name__, exc))
+                continue
+            for alias in node.names:
+                if alias.name == "*":
+                    continue
+                if not hasattr(imported, alias.name):
+                    note("%s.%s" % (name, alias.name),
+                         "%s has no attribute %r" % (name, alias.name))
+                    continue
+                namespace[alias.asname or alias.name] = getattr(imported, alias.name)
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                try:
+                    namespace[alias.asname or alias.name.split(".")[0]] = \
+                        importlib.import_module(alias.name)
+                except BaseException as exc:
+                    note(alias.name, "%s: %s" % (type(exc).__name__, exc))
+        else:
+            note(str(statement), "not an import statement")
+    for expression in attributes:
+        parts = str(expression).split(".")
+        if len(parts) < 2 or not all(part.isidentifier() for part in parts):
+            note(str(expression), "not a dotted attribute expression")
+            continue
+        head = parts[0]
+        if head in namespace:
+            current = namespace[head]
+        else:
+            try:
+                current = importlib.import_module(head)
+            except BaseException as exc:
+                note(head, "%s: %s" % (type(exc).__name__, exc))
+                continue
+        walked = head
+        for part in parts[1:]:
+            if not hasattr(current, part):
+                note("%s.%s" % (walked, part), "%s has no attribute %r" % (walked, part))
+                break
+            current = getattr(current, part)
+            walked = "%s.%s" % (walked, part)
+    record["executed"] = True
+    record["missing"] = missing
+    return record
+
+
+paths = sysconfig.get_paths()
+OUT = {"schema_version": 1, "environment": SPEC.get("environment"),
+       "python": sys.version.split()[0], "executable": sys.executable,
+       "prefix": sys.prefix,
+       "site_packages": sorted({path for path in (paths.get("purelib"), paths.get("platlib"))
+                                if path}),
+       "modules": {}, "distributions": {}, "api": {}, "errors": []}
+for dep in SPEC.get("dependencies") or []:
+    module = dep.get("module")
+    OUT["modules"][module] = module_record(module)
+    distribution = dep.get("distribution")
+    OUT["distributions"][distribution] = distribution_version(distribution)
+    OUT["api"][dep.get("dependency")] = api_record(dep, module)
+sys.stdout.write(json.dumps(OUT))
+'''
+
+
+def _import_allowed(check):
+    """Importing is opt-in, exactly like the doctor: ``check.import`` or ``EP_RUNTIME_PROBE``."""
+    declared = check.get("import")
+    if declared is True or str(declared).strip().lower() in ("true", "1", "yes"):
+        return True
+    return os.getenv("EP_RUNTIME_PROBE", "").strip() in ("1", "true", "TRUE", "yes")
+
+
 
 # --------------------------------------------------------------------------- context --
 @dataclass
@@ -156,11 +342,32 @@ class Context:
     #: Runtime comparison requested (``--runtime``).
     runtime: bool = False
     strict_runtime: bool = False
+    #: Every declared environment requested (``--runtime-all``).
+    runtime_all: bool = False
+    #: ``{environment: probe record}`` from :func:`probe_all_environments`; empty when no
+    #: runtime probe ran, which is why DEP-005/006/010 are BLOCKED rather than PASS.
+    probes: dict = field(default_factory=dict)
+    #: Candidate file (``--candidates`` / a test fixture); default is the package's.
+    candidates: object = None
+    #: Platform-support table (a test fixture); default is ``dependencies/platform_support.yaml``.
+    platform_support: object = None
+    #: Environment root override (``--env-root`` / a test fixture).
+    env_root: object = None
 
     @property
     def dependencies(self):
         return {entry["id"]: entry for entry in self.manifest.get("dependencies") or ()
                 if isinstance(entry, dict) and entry.get("id")}
+
+    @property
+    def candidates_path(self):
+        return Path(self.candidates) if self.candidates else \
+            Path(self.package) / CANDIDATES
+
+    @property
+    def platform_support_path(self):
+        return Path(self.platform_support) if self.platform_support else \
+            Path(self.root) / "dependencies" / "platform_support.yaml"
 
 
 def default_docs(root=ROOT, package=PACKAGE, repo=REPO):
@@ -188,7 +395,8 @@ def default_auxiliary_tables(root=ROOT):
 
 
 def load_context(manifest=None, root=None, package=None, repo=None, runtime=False,
-                 strict_runtime=False):
+                 strict_runtime=False, runtime_all=False, candidates=None,
+                 platform_support=None, env_root=None):
     """Read the repository state the checks audit."""
     root = Path(root or ROOT)
     package = Path(package or PACKAGE)
@@ -202,10 +410,13 @@ def load_context(manifest=None, root=None, package=None, repo=None, runtime=Fals
     operators, error = {}, ""
     try:
         for operator_id, spec in operator_registry.registry().items():
+            implementation = spec.implementation or {}
             operators[operator_id] = {
                 "environment": spec.environment,
-                "lock_reference": list((spec.implementation or {}).get("dependencies", {})
+                "lock_reference": list((implementation.get("dependencies") or {})
                                        .get("lock_reference") or ()),
+                "implementation_environment": (implementation.get("dependencies") or {})
+                .get("environment"),
                 "commit": spec.commit,
             }
     except (ValueError, KeyError, yaml.YAMLError) as exc:
@@ -220,7 +431,9 @@ def load_context(manifest=None, root=None, package=None, repo=None, runtime=Fals
                    install_paths=default_install_paths(root),
                    requirement_files=default_requirement_files(root),
                    auxiliary_tables=default_auxiliary_tables(root),
-                   runtime=runtime, strict_runtime=strict_runtime)
+                   runtime=runtime, strict_runtime=strict_runtime, runtime_all=runtime_all,
+                   candidates=candidates, platform_support=platform_support,
+                   env_root=env_root)
 
 
 def _operators_from_yaml(path, assignments):
@@ -235,6 +448,8 @@ def _operators_from_yaml(path, assignments):
             "environment": entry.get("environment") or assignments.get(operator_id),
             "lock_reference": list((implementation.get("dependencies") or {})
                                    .get("lock_reference") or ()),
+            "implementation_environment": (implementation.get("dependencies") or {})
+            .get("environment"),
             "commit": entry.get("commit"),
         }
     return operators
@@ -322,28 +537,1220 @@ def distribution_owners(context):
 
 def declared_distribution_version(entry):
     """The version a runtime comparison must observe, or ``None`` when not a distribution."""
+    for block in (entry.get("package") or {}, entry.get("check") or {}):
+        if not isinstance(block, dict):
+            continue
+        version = block.get("version")
+        if isinstance(version, str) and version not in ("", "dynamic"):
+            return version
     explicit = entry.get("distribution_version")
-    if explicit:
-        return str(explicit)
+    if isinstance(explicit, str) and explicit and explicit != "dynamic":
+        return explicit
     version = str(entry.get("version") or "").strip()
     if version.startswith("==") and re.match(r"\d", version[2:]):
         return version[2:]
     return None
 
 
+# ------------------------------------------------------------------ names/refs --
+def package_block(entry):
+    """``entry.package`` as a mapping (the manifest's real-distribution declaration)."""
+    package = entry.get("package")
+    return package if isinstance(package, dict) else {}
+
+
+def declared_distribution(entry):
+    """The distribution that provides this dependency, or ``None`` when undeclared.
+
+    ``check.distribution`` (what the probe asks ``importlib.metadata``) and
+    ``package.distribution`` (what the build actually emits) must agree when both exist;
+    a caller that needs one value uses this precedence.
+    """
+    check = entry.get("check") or {}
+    return check.get("distribution") or package_block(entry).get("distribution")
+
+
+def version_declaration(entry):
+    """How the declared version is compared: kind, prefix, commit and the value itself."""
+    check = entry.get("check") or {}
+    package = package_block(entry)
+    version = check.get("version") or package.get("version")
+    if version in (None, "", "dynamic"):
+        version = entry.get("distribution_version")
+    if version in (None, "", "dynamic"):
+        raw = str(entry.get("version") or "").strip()
+        if raw.startswith("==") and re.match(r"\d", raw[2:]):
+            version = raw[2:]
+    kind = check.get("version_kind") or package.get("version_kind") or "exact"
+    contains = (check.get("version_contains_commit")
+                or package.get("version_contains_commit"))
+    if kind == "scm" and not contains:
+        # setuptools_scm names the commit it built from; the manifest already pins it.
+        contains = str(entry.get("commit") or "").strip()[:7] or None
+    return {
+        "distribution": declared_distribution(entry),
+        "version": None if version in (None, "", "dynamic") else str(version),
+        "kind": kind,
+        "prefix": check.get("version_prefix") or package.get("version_prefix"),
+        "contains_commit": contains,
+    }
+
+
+def _is_relative_to(path, root):
+    try:
+        return Path(path).resolve().is_relative_to(Path(root).resolve())
+    except AttributeError:  # Python < 3.9
+        return str(Path(path).resolve()).startswith(str(Path(root).resolve()))
+
+
+def _line_of(path, needle, occurrence=1):
+    """1-based line number of the ``occurrence``-th literal ``needle`` in ``path``, or 0."""
+    path = Path(path)
+    if not path.is_file():
+        return 0
+    seen = 0
+    for number, line in enumerate(path.read_text(encoding="utf-8", errors="replace")
+                                  .splitlines(), 1):
+        if needle in line:
+            seen += 1
+            if seen == occurrence:
+                return number
+    return 0
+
+
+def _reference(path, needle=None, occurrence=1, base=None):
+    """``file:line`` for a finding, relative to ``base`` when it is inside it."""
+    path = Path(path)
+    if base is not None:
+        try:
+            text = str(path.resolve().relative_to(Path(base).resolve()))
+        except ValueError:
+            text = str(path)
+    else:
+        text = str(path)
+    if needle:
+        line = _line_of(path, needle, occurrence)
+        if line:
+            return f"{text}:{line}"
+    return text
+
+
+def _path_line(path, line, base=None):
+    """``file:line`` (or just ``file`` when the line is unknown)."""
+    text = _reference(path, None, base=base)
+    return f"{text}:{line}" if line else text
+
+
+def _dep_ref(context, entry, key=None):
+    """``dependencies/manifest.yaml:<line>`` for one dependency (entry id or a sub-key)."""
+    identifier = entry.get("id") if isinstance(entry, dict) else entry
+    path = Path(context.root) / "dependencies" / "manifest.yaml"
+    if key:
+        return _reference(path, key, base=context.package.parent)
+    if identifier:
+        for needle in (f"- id: {identifier}", f"id: {identifier}"):
+            line = _line_of(path, needle)
+            if line:
+                return _reference(path, needle, base=context.package.parent)
+    return _reference(path, base=context.package.parent)
+
+
+def _section_line(path, section, child):
+    """Line of ``child`` inside the block that starts with ``section`` (both literal)."""
+    path = Path(path)
+    if not path.is_file():
+        return 0
+    start = _line_of(path, section)
+    if not start:
+        return 0
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    for index in range(start, len(lines)):
+        line = lines[index]
+        if re.match(r"^  \S", line) and child not in line:
+            break                    # the next dependency's block starts here
+        if child in line:
+            return index + 1
+    return 0
+
+
+def checkout_directory(context, entry):
+    """The pinned checkout a source dependency is installed from, or ``None``."""
+    source = ((entry.get("install_spec") or {}).get("source") or {})
+    directory = str(source.get("directory") or "").strip()
+    if not directory or directory in ("in-repo", "."):
+        return None
+    try:
+        root = source_catalog.source_root(context.manifest, context.package)
+    except source_catalog.SourceCatalogError:  # pragma: no cover - defensive
+        return None
+    return Path(root) / directory
+
+
+def environment_root(context):
+    """Where isolated environments live (``--env-root`` / ``$EP_ENV_ROOT`` / the default)."""
+    return operator_environments.env_root(context.env_root)
+
+
+def dependency_environment(entry):
+    return entry.get("environment") or "base"
+
+
+def _merge(check_id, title, items):
+    """Merge several findings into one DEP id; the worst status wins, details concatenated."""
+    items = [item for item in items if item]
+    if not items:
+        return {"check": check_id, "title": title, "status": PASS,
+                "summary": "nothing to compare", "details": []}
+    worst = max(items, key=lambda item: SEVERITY[item["status"]])
+    merged = {
+        "check": check_id,
+        "title": title,
+        "status": worst["status"],
+        "summary": "; ".join(item["summary"] for item in items if item.get("summary")),
+        "details": [line for item in items for line in item.get("details") or ()],
+    }
+    for key in ("observed", "environments"):
+        for item in items:
+            if key in item:
+                merged[key] = item[key]
+                break
+    return merged
+
+
+def _assigned(check_id, title, item):
+    """Give one finding its stable DEP id (and keep any extra fields it carries)."""
+    item = dict(item)
+    item["check"] = check_id
+    item["title"] = title
+    return item
+
+
+# --------------------------------------------------------------- runtime probes --
+def probe_dependencies(context, environment, dependencies):
+    """The probe spec for the ``python_module`` dependencies installed in one environment."""
+    records = []
+    for entry in dependencies:
+        check = entry.get("check") or {}
+        if check.get("type") != "python_module" or not check.get("module"):
+            continue
+        declaration = version_declaration(entry)
+        api = check.get("api") if isinstance(check.get("api"), dict) else {}
+        records.append({
+            "dependency": entry["id"],
+            "module": check.get("module"),
+            "distribution": declaration["distribution"],
+            "version": declaration["version"],
+            "version_kind": declaration["kind"],
+            "version_prefix": declaration["prefix"],
+            "version_contains_commit": declaration["contains_commit"],
+            "import": _import_allowed(check),
+            "api": {"imports": list(api.get("imports") or []),
+                    "attributes": list(api.get("attributes") or [])},
+        })
+    return {"schema_version": 1, "environment": environment, "dependencies": records}
+
+
+def probe_environment(interpreter, spec, environment=None, timeout=180):
+    """Run :data:`PROBE_SCRIPT` in ``interpreter`` and return its record.
+
+    ``status`` is ``PROBED`` only when the subprocess ran and printed JSON; every other
+    outcome is ``BLOCKED`` with the reason (no interpreter, exit code, timeout, unparsable
+    output).  A probe that crashed is not a pass.
+    """
+    record = {"schema_version": 1, "environment": environment or spec.get("environment"),
+              "status": BLOCKED, "reason": "", "python": None,
+              "executable": str(interpreter) if interpreter else None,
+              "prefix": None, "site_packages": [], "modules": {}, "distributions": {},
+              "api": {}, "errors": []}
+    if not interpreter:
+        record["reason"] = "environment has no interpreter"
+        return record
+    command = [str(interpreter), "-c", PROBE_SCRIPT]
+    try:
+        completed = subprocess.run(command, input=json.dumps(spec), capture_output=True,
+                                   text=True, errors="replace", timeout=timeout, check=False)
+    except (OSError, subprocess.SubprocessError) as exc:
+        record["reason"] = f"probe could not run: {type(exc).__name__}: {exc}"
+        return record
+    returncode = getattr(completed, "returncode", None)
+    stdout = getattr(completed, "stdout", "") or ""
+    stderr = getattr(completed, "stderr", "") or ""
+    if returncode not in (0,):
+        tail = " / ".join(line for line in stderr.strip().splitlines()[-3:] if line)
+        record["reason"] = (f"probe exited {returncode}"
+                            + (f": {tail}" if tail else " with no error output"))
+        return record
+    if not stdout.strip():
+        record["reason"] = "probe printed no output"
+        return record
+    try:
+        payload = json.loads(stdout)
+    except ValueError as exc:
+        record["reason"] = f"probe output is not JSON: {exc}"
+        return record
+    if not isinstance(payload, dict):
+        record["reason"] = "probe output is not a mapping"
+        return record
+    record.update(payload)
+    record["status"] = "PROBED"
+    record["reason"] = ""
+    return record
+
+
+def _probe_environment_record(context, name, entry, implicit=False, operator_id=None):
+    """One environment's probe record: interpreter, declared dependencies and status."""
+    deps = [dep for dep in context.dependencies.values()
+            if dependency_environment(dep) == name]
+    for member in entry.get("members") or ():
+        if member in context.dependencies and context.dependencies[member] not in deps:
+            deps.append(context.dependencies[member])
+    record = {
+        "environment": name,
+        "implicit": bool(implicit),
+        "operator": operator_id,
+        "isolated": bool(entry.get("isolated")) and name != "base",
+        "root": str(environment_root(context) / name) if name != "base" else None,
+        "interpreter": str(sys.executable) if name == "base" else None,
+        "dependencies": [dep["id"] for dep in deps],
+        "status": SKIP,
+        "reason": "",
+        "python": None,
+        "prefix": None,
+        "site_packages": [],
+        "modules": {},
+        "distributions": {},
+        "api": {},
+        "errors": [],
+    }
+    if name == "base" or not record["isolated"]:
+        record["interpreter"] = str(sys.executable)
+    else:
+        python = operator_environments.venv_python(environment_root(context) / name)
+        record["interpreter"] = str(python) if python else None
+    if not deps:
+        record["reason"] = ("no dependency is assigned to this environment; its closure is "
+                            "probed under that closure's environment")
+        return record
+    if not record["interpreter"]:
+        record["status"] = BLOCKED
+        record["reason"] = ("no environment root" if not record["root"]
+                            else "environment has no interpreter")
+        return record
+    spec = probe_dependencies(context, name, deps)
+    probed = probe_environment(record["interpreter"], spec, name)
+    for key in ("status", "reason", "python", "prefix", "site_packages", "modules",
+                "distributions", "api", "errors", "executable"):
+        if key in probed:
+            record[key] = probed[key]
+    return record
+
+
+def environment_records(context):
+    """Every declared environment, plus every operator assignment ``map.yaml`` names.
+
+    An implicit ``operator_<id>`` environment is materialised from the template and has
+    the same standing as a file: it either has an interpreter or it does not, and the
+    report must say which.
+    """
+    records, seen = [], set()
+    for name, entry in sorted(context.environments.items(),
+                              key=lambda item: (item[0] != "base", item[0])):
+        records.append(_probe_environment_record(context, name, entry))
+        seen.add(name)
+    for operator_id in sorted(context.operators):
+        name = context.assignments.get(operator_id) or "base"
+        if name in seen:
+            continue
+        seen.add(name)
+        entry = context.environments.get(name)
+        implicit = entry is None
+        if implicit:
+            entry = operator_registry.declared_environment(name, context.environments) or {}
+        records.append(_probe_environment_record(context, name, entry,
+                                                 implicit=implicit, operator_id=operator_id))
+    return records
+
+
+def probe_all_environments(context):
+    """Probe every environment; returns ``{environment: record}``.
+
+    ``environment_records`` resolves each operator's interpreter through the same rules as
+    ``common.operator_environments.resolve`` (base runs here; an isolated environment with
+    no ``bin/python`` is missing, never silently replaced by the invoking interpreter).
+    """
+    return {record["environment"]: record for record in environment_records(context)}
+
+
+def probe_current_interpreter(context):
+    """Probe the invoking interpreter as the ``base`` environment (``--runtime``)."""
+    entry = context.environments.get("base") or {"isolated": False}
+    record = _probe_environment_record(context, "base", entry)
+    return {"base": record}
+
+
+
+# ----------------------------------------------------------- DEP-004 distribution --
+def check_distribution_declarations(context):
+    """Every Python module must name the distribution that provides it, explicitly."""
+    details, failures, warnings, checked = [], 0, 0, 0
+    for identifier, entry in sorted(context.dependencies.items()):
+        check = entry.get("check") or {}
+        modules = [module for module in entry.get("modules") or () if isinstance(module, str)]
+        if not modules:
+            continue
+        if check.get("type") != "python_module":
+            # `modules` on a cann_home/toolchain/vendored entry is the import name the
+            # host component exposes, not a PyPI distribution; metadata cannot verify it.
+            continue
+        checked += 1
+        package = package_block(entry)
+        declared = check.get("distribution")
+        real = package.get("distribution")
+        reference = _dep_ref(context, entry)
+        if not declared and not real:
+            failures += 1
+            details.append(
+                f"{reference}: {identifier} declares module(s) {modules} but no "
+                f"check.distribution/package.distribution; current None, expected the "
+                f"distribution that provides {modules[0]!r} (e.g. `ascend-deepep` for "
+                f"`deep_ep`).  Falling back to the module name is how a lookalike PyPI "
+                f"package gets installed; fix: add package.distribution")
+            continue
+        if declared and real and normalise_distribution(declared) != normalise_distribution(real):
+            failures += 1
+            details.append(
+                f"{reference}: {identifier}.check.distribution {declared!r} != "
+                f"package.distribution {real!r}; exactly one of them is the real wheel "
+                f"(module used as distribution); fix: make both name the distribution")
+            continue
+        package_modules = [module for module in package.get("modules") or ()
+                           if isinstance(module, str)]
+        if package_modules and {normalise_distribution(module) for module in package_modules} \
+                != {normalise_distribution(module) for module in modules}:
+            failures += 1
+            details.append(
+                f"{reference}: {identifier}.package.modules {package_modules} != modules "
+                f"{modules}; one entry, two answers")
+            continue
+        distribution = declared or real
+        source_build = bool(entry.get("source_id")) \
+            or (entry.get("install_spec") or {}).get("mode") == "source"
+        if source_build and not real \
+                and normalise_distribution(distribution) in \
+                {normalise_distribution(module) for module in modules}:
+            warnings += 1
+            details.append(
+                f"{reference}: {identifier} uses the module name {distribution!r} as the "
+                f"distribution without declaring package.distribution; state the real wheel "
+                f"name explicitly (`deep_ep` -> `ascend-deepep` is the class of bug this "
+                f"catches)")
+    summary = f"{checked} python_module declaration(s)"
+    if failures:
+        return finding("DEP-004", FAIL,
+                       f"{failures} undeclared/contradictory distribution(s); {summary}", details)
+    if warnings:
+        return finding("DEP-004", WARNING,
+                       f"{warnings} module-as-distribution declaration(s); {summary}", details)
+    return finding("DEP-004", PASS, summary)
+
+
+# ---------------------------------------------------------------- DEP-005 module path --
+def check_module_path(context):
+    """The imported module must live in the declared checkout or environment (runtime)."""
+    dependencies = [entry for entry in context.dependencies.values()
+                    if entry.get("modules")
+                    and (entry.get("check") or {}).get("type") == "python_module"]
+    if not dependencies:
+        return finding("DEP-005", SKIP, "no python_module dependency declares an import module")
+    if not context.probes:
+        return finding("DEP-005", BLOCKED,
+                       "module origins were not inspected: --runtime / --runtime-all is "
+                       "required",
+                       ["runtime-only check: an unexecuted probe is never PASS",
+                        "fix: python scripts/dependency_audit.py --check --runtime-all"])
+    details, failures, blocked, matched = [], 0, 0, 0
+    for entry in sorted(dependencies, key=lambda item: item["id"]):
+        environment = dependency_environment(entry)
+        record = context.probes.get(environment) or {}
+        reference = _dep_ref(context, entry)
+        isolated = bool(record.get("isolated")) if record else bool(
+            (context.environments.get(environment) or {}).get("isolated"))
+        if record.get("status") != "PROBED":
+            blocked += 1
+            reason = record.get("reason") or f"environment {environment!r} was not probed"
+            if isolated:
+                details.append(
+                    f"{reference}: {entry['id']} in isolated environment "
+                    f"{environment!r}: {reason}; module origin unverified "
+                    f"(BLOCKED, not PASS)")
+            else:
+                details.append(
+                    f"{reference}: base interpreter probe: {entry['id']} was not probed in "
+                    f"{environment!r} ({reason}); module origin unverified (BLOCKED, not PASS)")
+            continue
+        roots = [path for path in (record.get("site_packages") or ()) if path]
+        for key in ("prefix", "root"):
+            if record.get(key):
+                roots.append(record[key])
+        checkout = checkout_directory(context, entry)
+        if checkout:
+            roots.append(str(checkout))
+        for module in entry.get("modules") or ():
+            found = (record.get("modules") or {}).get(module) or {}
+            if not found.get("found"):
+                blocked += 1
+                if isolated:
+                    details.append(
+                        f"{reference}: {module} is not installed in isolated environment "
+                        f"{environment!r} ({found.get('error') or 'not found'}); origin "
+                        f"unverified (BLOCKED)")
+                else:
+                    details.append(
+                        f"{reference}: base interpreter probe: {module} is not installed "
+                        f"(host fact, not an isolation gap); origin unverified (BLOCKED)")
+                continue
+            paths = [path for path in ([found.get("origin")] + list(found.get("locations") or ()))
+                     if path]
+            if not paths:
+                blocked += 1
+                details.append(f"{reference}: {module} has no origin/location; cannot verify")
+                continue
+            if not roots:
+                blocked += 1
+                details.append(
+                    f"{reference}: {module} resolves to {paths[0]} but no expected root is "
+                    f"known for {environment!r}")
+                continue
+            outside = [path for path in paths
+                       if not any(_is_relative_to(path, root) for root in roots)]
+            if outside:
+                failures += 1
+                details.append(
+                    f"{reference}: {module} resolves to {outside} outside the declared "
+                    f"environment/checkout {sorted(set(root for root in roots if root))}; a "
+                    f"lookalike distribution won the import race")
+            else:
+                matched += 1
+    summary = f"{matched} module(s) inside, {blocked} unverified, {failures} outside"
+    if failures:
+        return finding("DEP-005", FAIL,
+                       f"{failures} module(s) resolve outside the declaration; {summary}",
+                       details)
+    if blocked:
+        return finding("DEP-005", BLOCKED, f"origin unverified for {blocked}; {summary}",
+                       details)
+    return finding("DEP-005", PASS, summary)
+
+
+# -------------------------------------------------------------- DEP-006 API compat --
+def parse_import_statement(statement):
+    """Static parse of one ``check.api.imports`` entry.  Returns ``{module, names, error}``."""
+    try:
+        tree = ast.parse(str(statement), mode="exec")
+    except SyntaxError as exc:
+        return {"module": None, "names": [], "error": f"SyntaxError: {exc}"}
+    if not tree.body:
+        return {"module": None, "names": [], "error": "empty statement"}
+    node = tree.body[0]
+    if isinstance(node, ast.ImportFrom):
+        if node.level:
+            return {"module": node.module, "names": [alias.name for alias in node.names],
+                    "error": "relative import"}
+        return {"module": node.module,
+                "names": [alias.name for alias in node.names if alias.name != "*"],
+                "error": None}
+    if isinstance(node, ast.Import):
+        names = [alias.name.split(".")[0] for alias in node.names]
+        return {"module": node.names[0].name if node.names else None, "names": names,
+                "error": None}
+    return {"module": None, "names": [], "error": "not an import statement"}
+
+
+def _declared_module_matches(module, declared):
+    return any(module == name or str(module).startswith(f"{name}.")
+               for name in declared if name)
+
+
+def _check_native_api_references(context):
+    """Static validation of the manifest's ``native_api_references`` list."""
+    details, failures, checked = [], 0, 0
+    rows = context.manifest.get("native_api_references")
+    if rows is None:
+        return details, failures, checked
+    if not isinstance(rows, list):
+        return ([f"{_reference(Path(context.root) / 'dependencies' / 'manifest.yaml', 'native_api_references', base=context.package.parent)}: "
+                 "native_api_references must be a list"], 1, 0)
+    for index, row in enumerate(rows, 1):
+        checked += 1
+        if not isinstance(row, dict):
+            failures += 1
+            details.append(f"native_api_references[{index}]: entry must be a mapping")
+            continue
+        operator_id = row.get("operator")
+        if operator_id not in context.operators:
+            failures += 1
+            details.append(f"native_api_references[{index}]: operator {operator_id!r} is not "
+                           f"in operators/registry.yaml")
+        if not str(row.get("api") or "").strip():
+            failures += 1
+            details.append(f"native_api_references[{index}]: api is empty")
+        repository = str(row.get("repository") or "").strip()
+        if repository and not re.match(r"https?://", repository):
+            failures += 1
+            details.append(f"native_api_references[{index}]: repository {repository!r} is not "
+                           f"a URL")
+        commit = row.get("commit")
+        if commit is not None and not (isinstance(commit, str)
+                                       and FULL_SHA.fullmatch(commit.strip())):
+            failures += 1
+            details.append(f"native_api_references[{index}]: commit {commit!r} is not a full "
+                           f"40-hex object id")
+        if not str(row.get("note") or "").strip():
+            failures += 1
+            details.append(f"native_api_references[{index}]: note is empty (say why the "
+                           f"reference exists)")
+    return details, failures, checked
+
+
+def check_api_compatibility(context):
+    """Declared API surfaces are valid and, when a runtime exists, actually present."""
+    details, failures, blocked, verified, checked = [], 0, 0, 0, 0
+    native_details, native_failures, native_checked = _check_native_api_references(context)
+    details.extend(native_details)
+    failures += native_failures
+    checked += native_checked
+    api_dependencies = [entry for entry in context.dependencies.values()
+                        if isinstance((entry.get("check") or {}).get("api"), dict)]
+    for entry in sorted(api_dependencies, key=lambda item: item["id"]):
+        api = (entry.get("check") or {}).get("api") or {}
+        declared = [module for module in entry.get("modules") or () if isinstance(module, str)]
+        reference = _dep_ref(context, entry)
+        imports = api.get("imports")
+        attributes = api.get("attributes")
+        if not isinstance(imports, list) or not isinstance(attributes, list):
+            failures += 1
+            details.append(f"{reference}: {entry['id']}.check.api imports/attributes must be "
+                           f"lists")
+            continue
+        if not imports and not attributes:
+            failures += 1
+            details.append(f"{reference}: {entry['id']}.check.api declares no import or "
+                           f"attribute")
+            continue
+        imported_heads = set()
+        for statement in imports:
+            checked += 1
+            parsed = parse_import_statement(statement)
+            if parsed["error"]:
+                failures += 1
+                details.append(f"{reference}: {entry['id']}.check.api.imports "
+                               f"{statement!r}: {parsed['error']}")
+                continue
+            imported_heads.update(parsed["names"])
+            if parsed["module"] and not _declared_module_matches(parsed["module"], declared):
+                failures += 1
+                details.append(
+                    f"{reference}: {entry['id']}.check.api.imports {statement!r} imports "
+                    f"{parsed['module']!r}, which is not one of the declared modules "
+                    f"{declared}")
+        for expression in attributes:
+            checked += 1
+            text = str(expression)
+            if not ATTRIBUTE_EXPRESSION.fullmatch(text):
+                failures += 1
+                details.append(f"{reference}: {entry['id']}.check.api.attributes {text!r} is "
+                               f"not a dotted attribute expression")
+                continue
+            head = text.split(".", 1)[0]
+            if head not in imported_heads and not _declared_module_matches(head, declared):
+                failures += 1
+                details.append(
+                    f"{reference}: {entry['id']}.check.api.attributes {text!r}: {head!r} is "
+                    f"neither imported by check.api.imports nor a declared module")
+    if api_dependencies:
+        if not context.probes:
+            details.append("runtime API compatibility was not executed: --runtime / "
+                           "--runtime-all is required (BLOCKED, never PASS)")
+        for entry in sorted(api_dependencies, key=lambda item: item["id"]):
+            environment = dependency_environment(entry)
+            record = context.probes.get(environment) or {}
+            reference = _dep_ref(context, entry)
+            if record.get("status") != "PROBED":
+                blocked += 1
+                details.append(
+                    f"{reference}: {entry['id']} in {environment!r}: "
+                    f"{record.get('reason') or 'environment was not probed'}; API unverified "
+                    f"(BLOCKED)")
+                continue
+            result = (record.get("api") or {}).get(entry["id"]) or {}
+            if not result.get("executed"):
+                blocked += 1
+                details.append(
+                    f"{reference}: {entry['id']} in {environment!r}: API probe did not run "
+                    f"({result.get('reason') or 'importing is not requested'}); BLOCKED")
+                continue
+            verified += 1
+            for missing in result.get("missing") or ():
+                failures += 1
+                details.append(
+                    f"{reference}: {entry['id']} dependency_missing: "
+                    f"{missing.get('symbol')} ({missing.get('error')}) in {environment!r}")
+    summary = (f"{checked} declared API item(s), {verified} probe(s) executed, "
+               f"{blocked} blocked, {failures} problem(s)")
+    if failures:
+        return finding("DEP-006", FAIL, f"{failures} API problem(s); {summary}", details)
+    if blocked:
+        return finding("DEP-006", BLOCKED,
+                       f"API compatibility not executed for {blocked} declaration(s); {summary}",
+                       details)
+    if not api_dependencies and not native_checked:
+        return finding("DEP-006", SKIP, "no check.api/native_api_references declared")
+    return finding("DEP-006", PASS, summary)
+
+
+# -------------------------------------------------------------- DEP-008 candidates --
+def check_candidate_pins(context):
+    """The upgrade-candidate file must pin the same commit as the catalogue, for every source."""
+    path = context.candidates_path
+    details = []
+    try:
+        catalogue = source_catalog.build(context.manifest)
+    except source_catalog.SourceCatalogError as exc:
+        return finding("DEP-008", FAIL, "the manifest cannot be turned into a catalogue",
+                       [str(exc)])
+    sources = catalogue.get("sources") or {}
+    if not path.is_file():
+        return finding("DEP-008", FAIL, f"{path} does not exist",
+                       [f"{path}: expected one candidate row per pinned source; fix: python "
+                        f"scripts/audit_third_party.py --write-candidates"])
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    rows = data.get("candidates") if isinstance(data, dict) else None
+    if not isinstance(rows, dict):
+        return finding("DEP-008", FAIL, f"{path} has no candidates mapping",
+                       [f"{_reference(path, 'candidates')}: expected a mapping of source id to "
+                        f"row"])
+    failures = checked = 0
+    for source_id, source in sorted(sources.items()):
+        commit = str(source.get("commit") or "").strip()
+        if not commit:
+            continue                     # an unpinned source has no pin to compare
+        checked += 1
+        row = rows.get(source_id)
+        reference = _reference(path, f"  {source_id}:", base=context.package.parent)
+        if not isinstance(row, dict):
+            failures += 1
+            details.append(
+                f"{reference}: no candidate row for source {source_id!r} (sources.yaml pins "
+                f"{commit}); expected current_pin {commit}; fix: python "
+                f"scripts/audit_third_party.py --write-candidates")
+            continue
+        current = str(row.get("current_pin") or "").strip()
+        sources_reference = _reference(
+            source_catalog.catalogue_path(context.manifest, context.package),
+            f"  {source_id}:", base=context.package.parent)
+        if not FULL_SHA.fullmatch(current):
+            failures += 1
+            details.append(f"{reference}: {source_id}.current_pin {current!r} is not a full "
+                           f"40-hex commit")
+        elif current != commit:
+            failures += 1
+            details.append(
+                f"{reference}: {source_id}.current_pin {current} != the pin {commit} at "
+                f"{sources_reference}; expected {commit}; fix: regenerate the candidate file "
+                f"from the manifest")
+    known = set(sources)
+    for source_id in sorted(set(rows) - known):
+        failures += 1
+        details.append(f"{_reference(path, f'  {source_id}:', base=context.package.parent)}: "
+                       f"candidate row {source_id!r} names no source in sources.yaml")
+    summary = f"{checked} pinned source(s) compared with {path.name}"
+    if failures:
+        return finding("DEP-008", FAIL, f"{failures} missing/stale candidate row(s); {summary}",
+                       details)
+    return finding("DEP-008", PASS, summary)
+
+
+# --------------------------------------------------------------- DEP-009 conflicts --
+def module_collisions(context):
+    """``{module: [dependency entries]}`` for module names installed by more than one entry."""
+    by_module = {}
+    for entry in context.dependencies.values():
+        for module in entry.get("modules") or ():
+            by_module.setdefault(module, []).append(entry)
+    return {module: owners for module, owners in by_module.items() if len(owners) > 1}
+
+
+def check_environment_conflicts(context):
+    """A shadowed module needs both ``conflicts`` lists and reciprocal environments."""
+    details, failures, checked = [], 0, 0
+    for module, owners in sorted(module_collisions(context).items()):
+        checked += 1
+        environments = {dependency_environment(owner) for owner in owners}
+        if len(environments) < len(owners):
+            failures += 1
+            details.append(
+                f"module {module!r} is installed by "
+                f"{sorted(owner['id'] for owner in owners)} into "
+                f"{sorted(environments)}: same interpreter, different revisions; give each "
+                f"its own environment")
+        else:
+            for name in sorted(environments):
+                declared = set((context.environments.get(name) or {}).get("conflicts_with") or ())
+                missing = sorted(environments - {name} - declared)
+                if missing:
+                    failures += 1
+                    reference = _reference(ENVIRONMENT_DIR / f"{name}.yaml",
+                                           "conflicts_with", base=context.package.parent)
+                    details.append(
+                        f"{reference}: environment {name!r} (module {module!r}) does not "
+                        f"declare conflicts_with {missing}; they install the same module "
+                        f"name, so an interpreter holding both is ambiguous")
+        for owner in owners:
+            missing = sorted({other["id"] for other in owners if other["id"] != owner["id"]}
+                             - set(owner.get("conflicts") or ()))
+            if missing:
+                failures += 1
+                details.append(
+                    f"{_dep_ref(context, owner)}: {owner['id']}.conflicts does not name "
+                    f"{missing}, although they install the same module {module!r}")
+    summary = f"{checked} shared module name(s)"
+    if failures:
+        return finding("DEP-009", FAIL, f"{failures} conflict declaration(s) missing; {summary}",
+                       details)
+    return finding("DEP-009", PASS, summary)
+
+
+# ------------------------------------------------------------- DEP-011 submodules --
+def check_submodule_pins(context):
+    """Every ``submodules:`` entry is a full 40-hex commit that is in ``sources.yaml``."""
+    details, failures, checked = [], 0, 0
+    try:
+        catalogue = source_catalog.build(context.manifest)
+    except source_catalog.SourceCatalogError as exc:
+        return finding("DEP-011", FAIL, "the manifest cannot be turned into a catalogue",
+                       [str(exc)])
+    sources = catalogue.get("sources") or {}
+    for identifier, entry in sorted(context.dependencies.items()):
+        submodules = entry.get("submodules")
+        if submodules is None:
+            continue
+        reference = _dep_ref(context, entry)
+        if not isinstance(submodules, dict):
+            failures += 1
+            details.append(f"{reference}: {identifier}.submodules must be a mapping of path to "
+                           f"commit")
+            continue
+        source_id = entry.get("source_id") or identifier
+        source = sources.get(source_id) or {}
+        for path, commit in sorted(submodules.items()):
+            checked += 1
+            commit = str(commit or "").strip()
+            if not FULL_SHA.fullmatch(commit):
+                failures += 1
+                details.append(f"{reference}: {identifier}.submodules[{path!r}] = {commit!r} is "
+                               f"not a full 40-hex object id; a short SHA is not a pin")
+                continue
+            recorded = (source.get("submodules") or {}).get(path)
+            sources_reference = _reference(
+                source_catalog.catalogue_path(context.manifest, context.package),
+                f"  {source_id}:", base=context.package.parent)
+            if recorded is None:
+                failures += 1
+                details.append(
+                    f"{reference}: {identifier}.submodules[{path!r}] is missing from "
+                    f"{sources_reference} (source {source_id!r}); expected {commit}")
+            elif str(recorded) != commit:
+                failures += 1
+                details.append(
+                    f"{reference}: {identifier}.submodules[{path!r}] = {commit} != "
+                    f"{recorded} at {sources_reference}")
+    summary = f"{checked} submodule pin(s)"
+    if failures:
+        return finding("DEP-011", FAIL, f"{failures} submodule pin problem(s); {summary}",
+                       details)
+    return finding("DEP-011", PASS, summary)
+
+
+# ---------------------------------------------------------------- DEP-012 CANN/SOC --
+PLATFORM_STATUSES = ("documented", "undocumented", "validated", "verified", "rejected")
+#: Statuses that assert a run happened (or a vendor proved a negative): they need a citation.
+EVIDENCED_PLATFORM_STATUSES = ("validated", "verified", "rejected")
+COMPATIBILITY_STATUSES = ("documented", "probed", "validated", "verified", "rejected")
+EVIDENCED_COMPATIBILITY_STATUSES = ("probed", "validated", "verified", "rejected")
+
+
+def check_cann_compatibility(context):
+    """Manifest CANN ranges, the platform-support table and the container triples must agree."""
+    path = context.platform_support_path
+    details, failures, warnings = [], 0, 0
+    documented = undocumented = validated = 0
+    dependencies = context.dependencies
+    canonical_soc = set()
+    declared_cann = set()
+    for entry in dependencies.values():
+        canonical_soc.update(str(soc) for soc in entry.get("supported_soc") or ()
+                             if soc and soc != "*")
+        declared_cann.update(str(cann) for cann in entry.get("supported_cann") or ()
+                             if cann and cann != "*")
+    if path.is_file():
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        table = data.get("dependencies") if isinstance(data, dict) else None
+        if table is not None and not isinstance(table, dict):
+            failures += 1
+            details.append(f"{_reference(path, 'dependencies')}: dependencies must be a mapping")
+            table = {}
+        for identifier, row in sorted((table or {}).items()):
+            entry = dependencies.get(identifier)
+            if entry is None or not isinstance(row, dict):
+                continue             # reference data for a source modelled elsewhere
+            reference = _reference(path, f"  {identifier}:", base=context.package.parent)
+            manifest_cann = [str(cann) for cann in entry.get("supported_cann") or ()
+                             if cann and cann != "*"]
+            declared = [str(cann) for cann in row.get("declared_cann") or ()]
+            tested = [str(cann) for cann in row.get("repository_tested_cann") or ()]
+            evidence = row.get("repository_evidence")
+            if tested and not evidence:
+                failures += 1
+                details.append(
+                    f"{reference}: {identifier}.repository_tested_cann {tested} has no "
+                    f"repository_evidence citation; a tested claim with no run is FAIL, not a "
+                    f"silent promotion")
+            if declared and manifest_cann and not set(declared) & set(manifest_cann):
+                warnings += 1
+                details.append(
+                    f"{reference}: {identifier}.declared_cann {declared} does not intersect "
+                    f"the manifest supported_cann {manifest_cann}; one of them is stale")
+            manifest_soc = {str(soc) for soc in entry.get("supported_soc") or () if soc}
+            for soc, value in sorted(row.items()):
+                if not isinstance(value, dict) or "status" not in value:
+                    continue
+                status = str(value.get("status"))
+                soc_reference = _path_line(
+                    path, _section_line(path, f"  {identifier}:", f"    {soc}:"),
+                    base=context.package.parent)
+                if status not in PLATFORM_STATUSES:
+                    failures += 1
+                    details.append(f"{soc_reference}: unknown platform status {status!r}; choose "
+                                   f"from {list(PLATFORM_STATUSES)}")
+                    continue
+                if status in EVIDENCED_PLATFORM_STATUSES and not value.get("evidence"):
+                    failures += 1
+                    details.append(
+                        f"{soc_reference}: {identifier}@{soc} claims {status!r} without an "
+                        f"evidence citation; expected a run/report reference")
+                if status == "documented":
+                    documented += 1
+                    if manifest_soc and soc not in manifest_soc and "*" not in manifest_soc:
+                        warnings += 1
+                        details.append(
+                            f"{soc_reference}: {identifier} is documented for {soc}, but the "
+                            f"manifest supported_soc is {sorted(manifest_soc)}")
+                    if declared and manifest_cann and not set(declared) & set(manifest_cann):
+                        warnings += 1
+                        details.append(
+                            f"{soc_reference}: {identifier}@{soc} is documented for CANN "
+                            f"{declared} while the manifest declares {manifest_cann}; "
+                            f"documentation is not validation")
+                elif status == "undocumented":
+                    undocumented += 1
+                    warnings += 1
+                    details.append(
+                        f"{soc_reference}: {identifier}@{soc} is undocumented: prepare it and "
+                        f"classify it with a real run; WARNING, never promoted to supported")
+                elif status in ("validated", "verified"):
+                    validated += 1
+                    if status not in platform_support_statuses():
+                        warnings += 1
+                        details.append(
+                            f"{soc_reference}: status {status!r} is not in "
+                            f"common/platform_support.py's vocabulary ({list(platform_support_statuses())}); "
+                            f"the resolver would reject this table")
+    else:
+        details.append(f"{path}: no platform-support table; every platform verdict is "
+                       f"documentation-only")
+    rows = (context.manifest.get("compatibility") or {}).get("rows") or ()
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict):
+            failures += 1
+            continue
+        identifier = str(row.get("id") or "")
+        if not identifier:
+            failures += 1
+            details.append("compatibility.rows: a row has no id")
+            continue
+        if identifier in seen:
+            failures += 1
+            details.append(f"compatibility.rows: duplicate id {identifier!r}")
+        seen.add(identifier)
+        status = row.get("status")
+        if status not in COMPATIBILITY_STATUSES:
+            failures += 1
+            details.append(f"compatibility.rows[{identifier}]: unknown status {status!r}; "
+                           f"choose from {list(COMPATIBILITY_STATUSES)}")
+        elif status in EVIDENCED_COMPATIBILITY_STATUSES and not row.get("evidence"):
+            failures += 1
+            details.append(
+                f"compatibility.rows[{identifier}]: status {status!r} has no evidence "
+                f"citation; a tested triple must cite the run that tested it")
+        for soc in row.get("soc") or ():
+            soc = str(soc)
+            if canonical_soc and soc not in canonical_soc:
+                warnings += 1
+                details.append(
+                    f"compatibility.rows[{identifier}]: SoC {soc!r} is not declared by any "
+                    f"dependency (known: {sorted(canonical_soc)})")
+        cann = row.get("cann")
+        if cann and declared_cann and str(cann) not in declared_cann:
+            warnings += 1
+            details.append(
+                f"compatibility.rows[{identifier}]: CANN {cann!r} is not in any dependency's "
+                f"supported_cann {sorted(declared_cann)}")
+    summary = (f"{documented} documented, {undocumented} undocumented (unproven), "
+               f"{validated} validated; {len(rows)} container triple(s)")
+    if failures:
+        return finding("DEP-012", FAIL, f"{failures} unevidenced/unknown claim(s); {summary}",
+                       details)
+    if warnings:
+        return finding("DEP-012", WARNING, f"{warnings} documentation gap(s); {summary}",
+                       details)
+    return finding("DEP-012", PASS, summary)
+
+
+def platform_support_statuses():
+    """The status vocabulary ``common.platform_support`` actually accepts."""
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from common import platform_support
+
+    return tuple(platform_support.STATUSES)
+
+
+# ------------------------------------------------------------------ DEP-002 mapping --
+def check_operator_environment_mapping(context):
+    """Registry ``implementation.dependencies`` and ``map.yaml`` must name the same place."""
+    details, failures = [], 0
+    for operator_id, spec in sorted(context.operators.items()):
+        implementation = spec.get("implementation_environment")
+        assigned = context.assignments.get(operator_id)
+        if not implementation:
+            failures += 1
+            details.append(f"operators/registry.yaml: {operator_id} has no "
+                           f"implementation.dependencies.environment")
+            continue
+        if assigned and implementation != assigned:
+            failures += 1
+            details.append(
+                f"operators/registry.yaml: {operator_id}.implementation.dependencies."
+                f"environment {implementation!r} != environments/map.yaml {assigned!r}")
+        entry = context.environments.get(implementation)
+        if entry is None:
+            entry = operator_registry.declared_environment(implementation, context.environments)
+        if entry is None:
+            failures += 1
+            details.append(f"{operator_id}: registry environment {implementation!r} is not "
+                           f"declared in dependencies/environments/")
+        for identifier in spec.get("lock_reference") or ():
+            dependency = context.dependencies.get(identifier)
+            if dependency is None:
+                failures += 1
+                details.append(f"{operator_id}: lock_reference names {identifier!r}, which is "
+                               f"not a manifest dependency")
+            elif dependency_environment(dependency) not in \
+                    reachable_environments(operator_id, context):
+                failures += 1
+                details.append(
+                    f"{operator_id}: lock_reference names {identifier!r} in "
+                    f"{dependency_environment(dependency)!r}, which this operator's "
+                    f"environment cannot reach")
+    summary = f"{len(context.operators)} operator(s), {len(context.assignments)} assignment(s)"
+    if failures:
+        item = finding("DEP-002", FAIL,
+                       f"{failures} registry/environment disagreement(s); {summary}", details)
+    else:
+        item = finding("DEP-002", PASS, f"registry and map.yaml agree; {summary}")
+    return _merge("DEP-002", "operator environment mapping", [check_environments(context), item])
+
+
+# ------------------------------------------------------------------- DEP-003 pins --
+def check_checkout_pins(context):
+    """One directory per commit, and ``sources.yaml`` pins exactly the manifest's commits."""
+    parts = [check_checkouts(context, include_modules=False)]
+    details, failures = [], 0
+    try:
+        catalogue = source_catalog.build(context.manifest)
+    except source_catalog.SourceCatalogError as exc:
+        return _merge("DEP-003", "checkout pin", parts + [
+            finding("DEP-003", FAIL, "the manifest cannot be turned into a catalogue",
+                    [str(exc)])])
+    path = source_catalog.catalogue_path(context.manifest, context.package)
+    on_disk = {}
+    if path.is_file():
+        on_disk = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("sources") or {}
+    directories = {}
+    for source_id, source in sorted(catalogue.get("sources", {}).items()):
+        commit = str(source.get("commit") or "").strip()
+        reference = _reference(path, f"  {source_id}:", base=context.package.parent)
+        directory = source.get("directory")
+        if directory:
+            directories.setdefault(directory, []).append(source_id)
+        recorded = (on_disk.get(source_id) or {}).get("commit")
+        if commit and not recorded:
+            failures += 1
+            details.append(f"{reference}: source {source_id!r} is missing from {path.name}")
+        elif commit and str(recorded) != commit:
+            failures += 1
+            details.append(
+                f"{reference}: {source_id} commit {recorded!r} != the manifest pin {commit}; "
+                f"fix: python scripts/source_catalog.py --write")
+    for directory, owners in sorted(directories.items()):
+        if len(owners) > 1:
+            failures += 1
+            details.append(f"checkout directory {directory!r} is claimed by {sorted(owners)}; "
+                           f"one directory holds exactly one commit")
+    if failures:
+        parts.append(finding("DEP-003", FAIL, f"{failures} checkout/catalogue problem(s)",
+                             details))
+    else:
+        parts.append(finding("DEP-003", PASS,
+                             f"{len(catalogue.get('sources', {}))} source(s), one directory "
+                             f"each"))
+    return _merge("DEP-003", "checkout pin", parts)
+
+
+# ---------------------------------------------------------------- DEP-010 runtime --
+def _runtime_environment_rows(context):
+    """Per-environment runtime comparisons for DEP-010 and the report matrix."""
+    rows = []
+    for name, record in sorted(context.probes.items()):
+        row = {"environment": name, "status": record.get("status"),
+               "interpreter": record.get("executable") or record.get("interpreter"),
+               "reason": record.get("reason") or "", "checks": []}
+        if record.get("status") != "PROBED":
+            row["status"] = record.get("status") if record.get("status") in (SKIP, BLOCKED) \
+                else BLOCKED
+            row["reason"] = record.get("reason") or "environment was not probed"
+            rows.append(row)
+            continue
+        for identifier in record.get("dependencies") or ():
+            entry = context.dependencies.get(identifier)
+            if entry is None:
+                continue
+            declaration = version_declaration(entry)
+            distribution = declaration["distribution"] or \
+                (entry.get("check") or {}).get("module")
+            observed = (record.get("distributions") or {}).get(distribution)
+            table = {identifier: {"package_name": distribution,
+                                  "import_modules": list(entry.get("modules") or ())}}
+            result = distribution_table.check_distribution(
+                table, identifier, version=declaration["version"],
+                version_kind=declaration["kind"], prefix=declaration["prefix"],
+                contains_commit=declaration["contains_commit"], observed=observed,
+                commit=entry.get("commit"))
+            status = {distribution_table.PASS: PASS, distribution_table.FAIL: FAIL,
+                      distribution_table.WARNING: BLOCKED,
+                      distribution_table.SKIP: SKIP}[result["status"]]
+            if status == FAIL and not context.strict_runtime:
+                status = WARNING     # a host fact, not a repository fix
+            row["checks"].append({
+                "dependency": identifier, "distribution": distribution,
+                "observed": observed, "declared": declaration["version"],
+                "version_kind": declaration["kind"], "status": status,
+                "summary": result["reason"],
+            })
+        statuses = [check["status"] for check in row["checks"]]
+        if FAIL in statuses:
+            row["status"] = FAIL
+        elif WARNING in statuses:
+            row["status"] = WARNING
+        elif BLOCKED in statuses:
+            row["status"] = BLOCKED
+        elif statuses:
+            row["status"] = PASS
+        else:
+            row["status"] = SKIP
+        rows.append(row)
+    return rows
+
+
+def _probe_status_counts(names, context):
+    """``1 probed, 6 blocked, 1 skipped`` for a set of environment names."""
+    counts = {"PROBED": 0, BLOCKED: 0, SKIP: 0}
+    for name in names:
+        status = (context.probes.get(name) or {}).get("status") or BLOCKED
+        counts[status if status in counts else BLOCKED] += 1
+    return (f"{counts['PROBED']} probed, {counts[BLOCKED]} blocked, {counts[SKIP]} skipped")
+
+
+def check_runtime_stack(context):
+    """DEP-010: installed distributions per interpreter, against the declared pins."""
+    base = check_runtime(context)
+    environments = _runtime_environment_rows(context)
+    if not environments:
+        return _assigned("DEP-010", "runtime stack", base)
+    details = list(base.get("details") or ())
+    status = base["status"]
+    for row in environments:
+        if row["environment"] == "base" and context.runtime:
+            continue             # already compared in-process by check_runtime
+        if row["status"] in (FAIL, WARNING, BLOCKED):
+            details.append(f"{row['environment']}: {row['status']} "
+                           f"({row['reason'] or 'see the runtime matrix'})")
+        for check in row["checks"]:
+            if check["status"] in (FAIL, WARNING):
+                details.append(f"{row['environment']}/{check['dependency']}: "
+                               f"{check['summary']}")
+        status = max((status, row["status"]), key=lambda item: SEVERITY[item])
+    declared = [row["environment"] for row in environments
+                if not (context.probes.get(row["environment"]) or {}).get("implicit")]
+    implicit = [row["environment"] for row in environments
+                if (context.probes.get(row["environment"]) or {}).get("implicit")]
+    summary = f"{len(declared)} declared environment(s) [{_probe_status_counts(declared, context)}]"
+    if implicit:
+        summary += (f"; {len(implicit)} operator environment(s) "
+                    f"[{_probe_status_counts(implicit, context)}]")
+    summary += f"; dependency probes: {base['summary']}"
+    item = finding("DEP-010", status, summary, details)
+    item["observed"] = base.get("observed") or {}
+    item["environments"] = environments
+    return item
+
+
+# ------------------------------------------------------------- merged check ids --
+def check_manifest_alignment(context):
+    """DEP-001: the operator graph, the generated catalogue and every pin table."""
+    return _merge("DEP-001", "manifest/source alignment",
+                  [check_required_by(context), check_source_catalog(context),
+                   check_auxiliary_tables(context)])
+
+
+def check_readme_versions(context):
+    """DEP-007: documented commit ids, Megatron claims and install-path pins."""
+    return _merge("DEP-007", "README / install-path versions",
+                  [check_doc_commits(context), check_megatron_versions(context),
+                   check_install_paths(context)])
+
+
+#: The final check set: stable ids, human titles and the function that produces each one.
+DEP_CHECKS = (
+    ("DEP-001", "manifest/source alignment", check_manifest_alignment),
+    ("DEP-002", "operator environment mapping", check_operator_environment_mapping),
+    ("DEP-003", "checkout pin", check_checkout_pins),
+    ("DEP-004", "distribution declaration", check_distribution_declarations),
+    ("DEP-005", "module path (runtime)", check_module_path),
+    ("DEP-006", "API compatibility", check_api_compatibility),
+    ("DEP-007", "README / install-path versions", check_readme_versions),
+    ("DEP-008", "candidate current_pin", check_candidate_pins),
+    ("DEP-009", "environment conflicts", check_environment_conflicts),
+    ("DEP-010", "runtime stack", check_runtime_stack),
+    ("DEP-011", "submodule pins", check_submodule_pins),
+    ("DEP-012", "CANN compatibility", check_cann_compatibility),
+)
+
+
 def runnable_checks():
-    """The check functions in report order."""
-    return (
-        ("a. required_by <-> operator registry", check_required_by),
-        ("b. dependency environments", check_environments),
-        ("c. generated source catalogue", check_source_catalog),
-        ("d. one checkout, one pin", check_checkouts),
-        ("e. documentation commit pins", check_doc_commits),
-        ("f. Megatron revision claims", check_megatron_versions),
-        ("g. install paths", check_install_paths),
-        ("h. installed vs declared (runtime)", check_runtime),
-        ("i. auxiliary pin tables", check_auxiliary_tables),
-    )
+    """The checks in report order: ``(id, title, function)``."""
+    return DEP_CHECKS
 
 
 # --------------------------------------------------------------- a. required_by --
@@ -514,8 +1921,12 @@ def check_source_catalog(context):
 
 
 # --------------------------------------------------------------- d. checkouts --
-def check_checkouts(context):
-    """One directory per commit, and a colliding module never shares an environment."""
+def check_checkouts(context, include_modules=True):
+    """One directory per commit, and a colliding module never shares an environment.
+
+    ``include_modules=False`` keeps the checkout/directory half only: DEP-009 owns the
+    module-collision and ``conflicts`` half, and one finding should not be reported twice.
+    """
     details, failures = [], 0
     try:
         collisions = source_catalog.checkout_collisions(context.manifest)
@@ -534,26 +1945,27 @@ def check_checkouts(context):
                 details.append(f"{identifier}: source dependency without a checkout directory")
         for module in entry.get("modules") or ():
             by_module.setdefault(module, []).append(identifier)
-    for module, owners in sorted(by_module.items()):
-        if len(owners) < 2:
-            continue
-        environments = {context.dependencies[owner].get("environment") for owner in owners}
-        pins = {str(context.dependencies[owner].get("commit") or "") for owner in owners}
-        if len(environments) < len(owners):
-            failures += 1
-            details.append(f"module {module!r} is installed by {sorted(owners)} into "
-                           f"{sorted(filter(None, environments))}: same interpreter, "
-                           f"different revisions")
-        if len(pins) > 1 and len(environments) == 1:
-            failures += 1
-            details.append(f"module {module!r}: one environment, {len(pins)} commits")
-        for owner in owners:
-            missing = sorted(set(owners) - {owner}
-                             - set(context.dependencies[owner].get("conflicts") or ()))
-            if missing:
+    if include_modules:
+        for module, owners in sorted(by_module.items()):
+            if len(owners) < 2:
+                continue
+            environments = {context.dependencies[owner].get("environment") for owner in owners}
+            pins = {str(context.dependencies[owner].get("commit") or "") for owner in owners}
+            if len(environments) < len(owners):
                 failures += 1
-                details.append(f"{owner}: conflicts does not name {missing} although they "
-                               f"install the same module {module!r}")
+                details.append(f"module {module!r} is installed by {sorted(owners)} into "
+                               f"{sorted(filter(None, environments))}: same interpreter, "
+                               f"different revisions")
+            if len(pins) > 1 and len(environments) == 1:
+                failures += 1
+                details.append(f"module {module!r}: one environment, {len(pins)} commits")
+            for owner in owners:
+                missing = sorted(set(owners) - {owner}
+                                 - set(context.dependencies[owner].get("conflicts") or ()))
+                if missing:
+                    failures += 1
+                    details.append(f"{owner}: conflicts does not name {missing} although they "
+                                   f"install the same module {module!r}")
     summary = f"{len(by_module)} modules, " \
               f"{sum(1 for owners in by_module.values() if len(owners) > 1)} shared"
     if failures:
@@ -923,10 +2335,22 @@ def check_auxiliary_tables(context):
 # ------------------------------------------------------------------------ audit --
 def audit(context):
     """Run every check; return the machine-readable result."""
-    results = [function(context) for _name, function in runnable_checks()]
+    results = []
+    for check_id, title, function in runnable_checks():
+        item = dict(function(context))
+        item["check"] = check_id
+        item["title"] = title
+        results.append(item)
     counts = {status: sum(1 for item in results if item["status"] == status)
               for status in STATUSES}
-    verdict = (FAIL if counts[FAIL] else WARNING if counts[WARNING] else PASS)
+    if counts[FAIL]:
+        verdict = FAIL
+    elif counts[WARNING]:
+        verdict = WARNING
+    elif counts[BLOCKED]:
+        verdict = BLOCKED
+    else:
+        verdict = PASS
     return {
         "schema_version": 1,
         "verdict": verdict,
@@ -934,6 +2358,7 @@ def audit(context):
         "checks": results,
         "manifest": str(context.root / "dependencies" / "manifest.yaml"),
         "runtime": bool(context.runtime),
+        "runtime_all": bool(context.runtime_all),
     }
 
 
@@ -941,13 +2366,14 @@ def render_console(result):
     """One line per check, details indented, then the summary."""
     lines = []
     for item in result["checks"]:
-        lines.append(f"{item['status']:<7} {item['check']}: {item['summary']}")
-        if item["status"] in (FAIL, WARNING):
+        lines.append(f"{item['status']:<7} {item['check']} {item.get('title') or ''}: "
+                     f"{item['summary']}")
+        if item["status"] in (FAIL, WARNING, BLOCKED):
             lines.extend(f"        {line}" for line in item["details"])
     counts = result["counts"]
     lines.append(f"summary: {len(result['checks'])} checks, "
-                 f"{counts[PASS]} PASS, {counts[WARNING]} WARNING, "
-                 f"{counts[FAIL]} FAIL, {counts[SKIP]} SKIP -> {result['verdict']}")
+                 + ", ".join(f"{counts[status]} {status}" for status in STATUSES)
+                 + f" -> {result['verdict']}")
     return "\n".join(lines)
 
 
@@ -1034,21 +2460,27 @@ CANNOT_VERIFY = (
 
 
 def build_report(result, context):
-    """The audit report as data: dependency table, conflicts, fix log, cannot-verify."""
+    """The audit report as data: DEP table, dependency table, conflicts, runtime, not-verified."""
     dependencies = context.dependencies
-    runtime = {item["check"]: item for item in result["checks"]}
-    observed = (runtime.get("h. installed vs declared (runtime)") or {}).get("observed") or {}
+    by_id = {item["check"]: item for item in result["checks"]}
+    observed = (by_id.get("DEP-010") or {}).get("observed") or {}
     rows = []
     for identifier, entry in sorted(dependencies.items()):
         operators = sorted(token.split(":", 1)[1] for token in entry.get("required_by") or ()
                            if isinstance(token, str) and token.startswith("operator:"))
-        declared = declared_distribution_version(entry) or str(entry.get("version") or "")
+        declaration = version_declaration(entry)
+        declared = declaration["version"] or declared_distribution_version(entry) \
+            or str(entry.get("version") or "")
+        if declaration["kind"] == "git_suffix" and declaration["prefix"]:
+            declared = f"{declaration['prefix']}*{declaration['contains_commit'] or ''}"
         pin = entry.get("pin") or {}
         actual = _actual(identifier, entry, observed)
         rows.append({
             "dependency": identifier,
             "operators": operators,
             "declared_version": declared,
+            "declared_distribution": declaration["distribution"],
+            "version_kind": declaration["kind"],
             "release_tag": entry.get("release_tag"),
             "distribution_version": entry.get("distribution_version"),
             "actual_version": actual,
@@ -1064,9 +2496,19 @@ def build_report(result, context):
         "schema_version": 1,
         "verdict": result["verdict"],
         "counts": result["counts"],
+        "dep_table": [
+            {"id": item["check"],
+             "title": item.get("title") or "",
+             "status": item["status"],
+             "summary": item["summary"],
+             "details": len(item.get("details") or ())}
+            for item in result["checks"]
+        ],
         "checks": result["checks"],
         "dependencies": rows,
         "conflicts": _conflict_rows(result, context),
+        "runtime_matrix": runtime_matrix(context),
+        "not_verified": not_verified(context, result),
         "fix_log": list(FIX_LOG),
         "cannot_verify": [{"area": area, "why": why} for area, why in CANNOT_VERIFY],
         "environment_table": [
@@ -1117,37 +2559,54 @@ def _dependency_status(entry, actual, observed=None):
     return "declared"
 
 
+def _status_of(result, check_id):
+    for item in result["checks"]:
+        if item["check"] == check_id:
+            return item["status"]
+    return "NOT RUN"
+
+
 def _conflict_rows(result, context):
     """The version-conflict table: every cross-check that can disagree, before and after."""
-    by_check = {item["check"]: item for item in result["checks"]}
+    def status(check_id):
+        return _status_of(result, check_id)
+
     return [
         {"conflict": "README / docs vs manifest",
          "before": "dependencies/README.md quoted mega-moe 08873a6 and torch 2.6.0; the "
                    "Megatron operators' READMEs stated no pin at all",
-         "after": "every doc statement resolves to a manifest pin (checks e, f)",
-         "status": by_check["e. documentation commit pins"]["status"]},
+         "after": "every doc statement resolves to a manifest pin (DEP-007)",
+         "status": status("DEP-007")},
         {"conflict": "manifest vs generated catalogue",
          "before": "sources.yaml carried the single Megatron-LM checkout at 0.8.0",
          "after": "two sources: megatron-lm (685fb8bd, Megatron-LM-0.20.0) and "
-                  "megatron-lm-mindspeed (a845aa7e, Megatron-LM-r0.12.1)",
-         "status": by_check["c. generated source catalogue"]["status"]},
+                  "megatron-lm-mindspeed (a845aa7e, Megatron-LM-r0.12.1) (DEP-001)",
+         "status": status("DEP-001")},
         {"conflict": "environment vs manifest",
          "before": "megatron and mindspeed both lived in `base`; map.yaml gave the four "
                    "operators a per-operator venv with closure base",
          "after": "megatron -> megatron_core (2 operators), megatron-mindspeed + mindspeed "
-                  "-> mindspeed (2 operators); base installs no `megatron` module",
-         "status": by_check["b. dependency environments"]["status"]},
+                  "-> mindspeed (2 operators); base installs no `megatron` module (DEP-002)",
+         "status": status("DEP-002")},
         {"conflict": "install script / requirement files vs manifest",
          "before": "base.txt and dependencies/README.md pinned torch 2.6.0 in prose while the "
                    "manifest pinned ==2.10.0",
-         "after": "no install path quotes a version the manifest does not declare (check g)",
-         "status": by_check["g. install paths"]["status"]},
+         "after": "no install path quotes a version the manifest does not declare (DEP-007)",
+         "status": status("DEP-007")},
+        {"conflict": "module name used as distribution",
+         "before": "deep_ep was asked for as distribution `deep_ep`; the wheel is "
+                   "`ascend-deepep`, so `importlib.metadata.version` could only lie or raise.  "
+                   "The same module name is installed by the SGLang build in `deep_ep_sglang`.",
+         "after": "package.distribution/check.distribution name the real wheel for every "
+                  "python_module dependency, and the two `deep_ep` providers are reciprocal "
+                  "`conflicts` in two environments (DEP-004, DEP-009)",
+         "status": status("DEP-004") if status("DEP-004") == FAIL else status("DEP-009")},
         {"conflict": "actual vs declared",
          "before": "unknown: nothing compared the interpreter to the manifest",
-         "after": "check h compares installed distributions with the declared pins; on this "
-                  "CPU host torch is 2.7.1+cpu against a declared 2.10.0 (WARNING: host fact, "
-                  "the benchmark image is not this box)",
-         "status": by_check["h. installed vs declared (runtime)"]["status"]},
+         "after": "DEP-010 compares installed distributions with the declared pins per "
+                  "interpreter; on this CPU host torch is 2.7.1+cpu against a declared 2.10.0 "
+                  "(WARNING: host fact, the benchmark image is not this box)",
+         "status": status("DEP-010")},
         {"conflict": "upstream API incompatibility",
          "before": "one Megatron pin had to satisfy the MindSpeed adapter and the pure-Megatron "
                    "adapter: `megatron` imported whichever revision was installed last, so an API "
@@ -1159,36 +2618,82 @@ def _conflict_rows(result, context):
                    "(`dispatch_preprocess`/`token_dispatch`/`dispatch_postprocess`) that 0.12.1 "
                    "does not have, and 0.20.0's pyproject.toml declares requires-python >=3.12",
          "after": "the families are two dependencies, two environments and two checkouts; an "
-                  "API mismatch is now confined to one family and visible in its pin.  NOT "
-                  "executed here (no NPU) -- see the cannot-verify list",
-         "status": "NOT VERIFIED"},
+                  "API mismatch is now confined to one family and visible in its pin.  The "
+                  "declared API surface is checked statically always and executed only when a "
+                  "runtime exists (DEP-006); it is NOT executed here (no NPU) -- see the "
+                  "not-verified list",
+         "status": status("DEP-006")},
         {"conflict": "cross-operator (Megatron vs MindSpeed split)",
          "before": "allgather_megatron / alltoall_megatron required Megatron 0.8.0 because the "
                    "MindSpeed operators did",
          "after": "allgather_megatron / alltoall_megatron -> Megatron Core 0.20.0 "
                   "(megatron_core); allgather_overlap_mindspeed / "
                   "hierarchical_alltoallv_mindspeed -> Megatron Core 0.12.1 (mindspeed)",
-         "status": by_check["a. required_by <-> operator registry"]["status"]},
+         "status": status("DEP-002")},
     ]
+
+
+def runtime_matrix(context):
+    """One row per probed environment: interpreter, status and why it is not PROBED."""
+    rows = []
+    for name, record in sorted(context.probes.items()):
+        status = record.get("status") or BLOCKED
+        if status not in ("PROBED", BLOCKED, SKIP):
+            status = BLOCKED
+        rows.append({
+            "environment": name,
+            "interpreter": record.get("executable") or record.get("interpreter"),
+            "status": status,
+            "reason": record.get("reason") or "",
+            "implicit": bool(record.get("implicit")),
+            "dependencies": list(record.get("dependencies") or ()),
+        })
+    return rows
+
+
+def not_verified(context, result):
+    """Everything that did NOT run here, with the concrete reason (never a pass)."""
+    items = []
+    for row in runtime_matrix(context):
+        if row["status"] != "PROBED":
+            items.append({"area": f"environment {row['environment']}",
+                          "status": row["status"],
+                          "why": row["reason"] or "environment was not probed"})
+    for item in result["checks"]:
+        if item["status"] in (BLOCKED, SKIP):
+            why = item["summary"]
+            if item.get("details"):
+                why += " -- " + "; ".join(item["details"][:3])
+            items.append({"area": f"{item['check']} {item.get('title') or ''}".strip(),
+                          "status": item["status"], "why": why})
+    for area, why in CANNOT_VERIFY:
+        items.append({"area": area, "status": "NOT VERIFIED", "why": why})
+    return items
+
+
+def _cell(text):
+    """Escape a markdown table cell: a summary may contain ``|``."""
+    return str(text).replace("|", "\\|")
 
 
 def render_report(report):
     """The markdown audit report."""
     lines = ["# Dependency version audit", ""]
+    counts = report["counts"]
     lines += [f"- verdict: **{report['verdict']}**",
-              f"- checks: {report['counts'][PASS]} PASS, "
-              f"{report['counts'][WARNING]} WARNING, {report['counts'][FAIL]} FAIL, "
-              f"{report['counts'][SKIP]} SKIP",
+              "- checks: " + ", ".join(f"{counts[status]} {status}" for status in STATUSES),
               "- authority: `dependencies/manifest.yaml` (regenerate this file with "
-              "`python scripts/dependency_audit.py --check --write-report --runtime`)", ""]
-    lines += ["## Checks", "", "| check | status | summary |", "|---|---|---|"]
-    for item in report["checks"]:
-        lines.append(f"| {item['check']} | {item['status']} | {item['summary']} |")
+              "`python scripts/dependency_audit.py --check --write-report --runtime-all`)", ""]
+    lines += ["## Checks (DEP-001 .. DEP-012)", "",
+              "| id | title | status | summary | details |", "|---|---|---|---|---|"]
+    for item in report["dep_table"]:
+        lines.append(f"| {item['id']} | {_cell(item['title'])} | {item['status']} | "
+                     f"{_cell(item['summary'])} | {item['details']} |")
     details = [item for item in report["checks"] if item["details"]]
     if details:
         lines += ["", "### Open findings", ""]
         for item in details:
-            lines.append(f"**{item['check']}** ({item['status']})")
+            lines.append(f"**{item['check']}** ({item['status']}) {item.get('title') or ''}")
             lines += [f"- {line}" for line in item["details"]]
             lines.append("")
     lines += ["## A. Dependency table", "",
@@ -1209,7 +2714,8 @@ def render_report(report):
     lines += ["", "## B. Version-conflict table (before / after)", "",
               "| Conflict class | Before | After | Status |", "|---|---|---|---|"]
     for row in report["conflicts"]:
-        lines.append(f"| {row['conflict']} | {row['before']} | {row['after']} | {row['status']} |")
+        lines.append(f"| {_cell(row['conflict'])} | {_cell(row['before'])} | "
+                     f"{_cell(row['after'])} | {row['status']} |")
     lines += ["", "### The Megatron / MindSpeed split", "",
               "| environment | operators | members | checkout | pin |", "|---|---|---|---|---|"]
     for row in report["environment_table"]:
@@ -1224,9 +2730,27 @@ def render_report(report):
         operators = ", ".join(f"`{name}`" for name in row["operators"]) or "—"
         lines.append(f"| {row['before']} | {row['after']} | {row['reason']} | "
                      f"{row['verification']} | {operators} | `{row['commit']}` |")
-    lines += ["", "## D. Cannot verify on this host", "",
+    lines += ["", "## D. Cannot verify on this host (not verified here)", "",
               "Nothing below is marked as passing: it was **not runnable** here.", ""]
     lines += [f"- **{row['area']}** — {row['why']}" for row in report["cannot_verify"]]
+    lines += ["", "## E. Runtime matrix (per environment)", ""]
+    matrix = report.get("runtime_matrix") or []
+    if not matrix:
+        lines += ["No runtime probe ran (`--runtime` / `--runtime-all`): every runtime check "
+                  "is **BLOCKED**, not PASS.", ""]
+    else:
+        lines += ["| environment | interpreter | status | dependencies | reason |",
+                  "|---|---|---|---|---|"]
+        for row in matrix:
+            lines.append(f"| `{row['environment']}` | {_cell(row['interpreter'] or '—')} | "
+                         f"{row['status']} | "
+                         f"{_cell(', '.join(row['dependencies']) or '—')} | "
+                         f"{_cell(row['reason'] or 'probed')} |")
+        lines.append("")
+    lines += ["## F. Not verified here", "",
+              "Every BLOCKED/SKIPPED item that this report is **not** claiming as verified:", ""]
+    for row in report["not_verified"]:
+        lines.append(f"- **{row['area']}** ({row['status']}) — {row['why']}")
     lines.append("")
     return "\n".join(lines)
 
@@ -1260,7 +2784,12 @@ def main(argv=None):
     parser.add_argument("--check", action="store_true",
                         help="run the audit and exit non-zero on FAIL (the default)")
     parser.add_argument("--runtime", action="store_true",
-                        help="also compare the installed distributions with the declared pins")
+                        help="also compare the installed distributions with the declared pins "
+                             "in the current interpreter")
+    parser.add_argument("--runtime-all", action="store_true",
+                        help="probe every declared dependency environment with its own "
+                             "interpreter (an environment with no interpreter is BLOCKED, "
+                             "never PASS); implies --runtime")
     parser.add_argument("--strict-runtime", action="store_true",
                         help="promote an installed-vs-declared mismatch to FAIL "
                              "(a prepared image or CI); implies --runtime")
@@ -1271,6 +2800,14 @@ def main(argv=None):
     parser.add_argument("--manifest", type=Path, help="catalog path (default: dependencies/manifest.yaml)")
     parser.add_argument("--root", type=Path, default=ROOT,
                         help="tree to audit (default: the scripts root of this checkout)")
+    parser.add_argument("--env-root", type=Path, default=None,
+                        help="where the isolated environments live (default $EP_ENV_ROOT or "
+                             "third_party/packages/envs)")
+    parser.add_argument("--candidates", type=Path, default=None,
+                        help="upgrade-candidate file (default "
+                             "third_party/dependency_upgrade_candidates.yaml)")
+    parser.add_argument("--platform-support", type=Path, default=None,
+                        help="platform-support table (default dependencies/platform_support.yaml)")
     args = parser.parse_args(argv)
 
     if args.json and args.json.parent and not args.json.parent.exists():
@@ -1278,7 +2815,7 @@ def main(argv=None):
             args.json.parent.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
             parser.error(f"--json {args.json}: {exc}")   # exits 2
-    runtime = bool(args.runtime or args.strict_runtime)
+    runtime = bool(args.runtime or args.strict_runtime or args.runtime_all)
     try:
         manifest = yaml.safe_load(
             Path(args.manifest or args.root / "dependencies" / "manifest.yaml")
@@ -1286,7 +2823,13 @@ def main(argv=None):
     except (OSError, yaml.YAMLError) as exc:
         parser.error(f"cannot read the manifest: {exc}")   # exits 2
     context = load_context(manifest=manifest, root=args.root, runtime=runtime,
-                           strict_runtime=args.strict_runtime)
+                           strict_runtime=args.strict_runtime,
+                           runtime_all=args.runtime_all, candidates=args.candidates,
+                           platform_support=args.platform_support, env_root=args.env_root)
+    if args.runtime_all:
+        context.probes = probe_all_environments(context)
+    elif runtime:
+        context.probes = probe_current_interpreter(context)
     result = audit(context)
     print(render_console(result))
     report = build_report(result, context)
