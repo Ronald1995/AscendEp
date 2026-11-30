@@ -59,6 +59,9 @@ DEFAULT = {
                   "message_bytes": [4096], "outstanding": [1], "peer_counts": [],
                   "cores": [1], "quiet_modes": [0], "transport_mode": "write",
                   "dimension_policy": "all",
+                  # DeepEP's direct backend selects its resource runtime here (mte/udma);
+                  # operators/expanded_deepep.py reads it, so the schema has to know it.
+                  "deepep_transport": "mte",
                   # Every mechanism is enabled by default, which is the legacy
                   # "no filter" behaviour.  An explicit subset restricts the LINK
                   # cases; an explicit `[]` disables all transport mechanisms and
