@@ -29,8 +29,8 @@ class MegaMoELueELUBackend(AscendEPBackend):
         hidden = int(work.hidden_states.shape[1])
         intermediate = int(work.w_down.shape[-1])
         # l1: [E, 2*inter, h] (gate|up fused), l2: [E, h, inter]; quantize the K axis.
-        gate_up = torch.cat((work.w_gate, work.w_up), dim=1).detach().contiguous()
-        down = work.w_down.detach().contiguous()
+        gate_up = torch.cat((work.w_gate, work.w_up), dim=1).detach().contiguous().requires_grad_(False)
+        down = work.w_down.detach().contiguous().requires_grad_(False)
         gate_fp8, gate_scale = torch_npu.npu_dynamic_mx_quant(
             gate_up, axis=-1, dst_type=torch.float8_e4m3fn)
         down_fp8, down_scale = torch_npu.npu_dynamic_mx_quant(
@@ -40,6 +40,11 @@ class MegaMoELueELUBackend(AscendEPBackend):
             (down_fp8, down_scale.view(torch.float8_e8m0fnu)),
             "swiglu",
         )
+        # The kernel's MXFP8 mode is an inference path: every tensor it receives must
+        # have requires_grad=False ("MegaMoE Beta is inference-only").
+        for pair in (self.w1, self.w2):
+            for tensor in pair:
+                tensor.requires_grad_(False)
         self.buffer = SymmBuffer(
             self.context.dist.group.WORLD,
             num_experts=len(work.route.placement),
@@ -56,14 +61,15 @@ class MegaMoELueELUBackend(AscendEPBackend):
         from deep_ep_experimental.megamoe import fp8_fp4_mega_moe
 
         torch = self.context.torch
-        x = work.hidden_states.detach().to(torch.bfloat16).contiguous()
-        buffer = self.buffer
-        buffer.topk_idx.copy_(work.topk_ids.int())
-        buffer.topk_weights.copy_(work.topk_weights.to(torch.float32))
-        y = torch.empty_like(x)
-        # The kernel's MXFP8 mode accepts only its default math: no activation clamp.
-        fp8_fp4_mega_moe(y, self.w1, self.w2, buffer, x=x)
-        return y
+        with torch.no_grad():
+            x = work.hidden_states.detach().to(torch.bfloat16).contiguous().requires_grad_(False)
+            buffer = self.buffer
+            buffer.topk_idx.copy_(work.topk_ids.int())
+            buffer.topk_weights.copy_(work.topk_weights.to(torch.float32))
+            y = torch.empty_like(x).requires_grad_(False)
+            # The kernel's MXFP8 mode accepts only its default math: no clamp, no grads.
+            fp8_fp4_mega_moe(y, self.w1, self.w2, buffer, x=x)
+            return y
 
     def finalize(self):
         buffer = getattr(self, "buffer", None)
