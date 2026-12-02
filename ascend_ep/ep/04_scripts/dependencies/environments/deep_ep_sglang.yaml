@@ -35,6 +35,11 @@ runtime:
   # reported missing).
   env:
     ASCEND_CUSTOM_OPP_PATH: "{env_root}/deep_ep_sglang/lib/python3.12/site-packages/deep_ep/vendors/hwcomputing"
+    # FusedDeepMoe's tiling sizes the HCCL window from the global batch:
+    #   moeExpertNumPerRank * globalBatchSize * h * 2 bytes * doubleBuffer
+    # = 3 * 32768 * 7168 * 2 * 2 = 2688 MB for this benchmark's L3 case, and the
+    # 200 MB default makes tiling fail with "HCCL_BUFFSIZE is too SMALL".
+    HCCL_BUFFSIZE: "3072"
   lib_paths:
     - "{env_root}/deep_ep_sglang/lib/python3.12/site-packages/deep_ep/vendors/hwcomputing/op_api/lib"
     - "{env_root}/deep_ep_sglang/lib/python3.12/site-packages/deep_ep/vendors/hwcomputing/op_impl/ai_core/tbe/op_tiling"
