@@ -252,3 +252,49 @@ that needs build + run + benchmark evidence, not a documentation fix.
 
 Everything that is *not* installable here is listed with its reason in
 `dependencies/manifest.yaml` (`install_reason`, `manual_step`) and summarised by the doctor.
+
+## Operator-specific builds that are not in the catalogue
+
+A few operators need a build that exists only outside the pinned revisions above. They
+are not declared as catalogue entries because neither the pin nor the checkout they need
+is reachable from the default branch of the upstream repository; the recipe is written
+here so the environment can be rebuilt by hand and the operator still has run evidence.
+
+### `megamoe_fsdpturbo` (FSDPTurbo MegaMoE dispatcher + BF16 MegaMoE kernel)
+
+`fsdp_turbo.distributed.expert_parallel.dispatcher_mega_moe` only exists on the merge
+request that adds the MegaMoE dispatcher
+(<https://atomgit.com/Ascend/FSDPTurbo/pull/95>, `refs/merge-requests/95/head`,
+`e847d591d44a9bb11ba39987d928fa91fe734001`); `main` and `26.2.0` do not carry the file.
+The dispatcher also imports `ascend_deepep.MegaMoeBF16Train` / `ShmemInstance`, which the
+pinned `deep-ep` fork does not provide; the MegaMoE BF16 training build of
+<https://gitcode.com/fft__/ascend_deepep_hkq> (branch `ascend_megamoe_bf16`,
+`b8cff14854d12aef77b6ae54b5890123759b4d28`) provides both.
+
+```sh
+# 1. the merge-request FSDPTurbo, into the operator's own environment
+git clone https://atomgit.com/Ascend/FSDPTurbo /mnt/share/liurong/ep-cache/third_party/FSDPTurbo-megamoe
+git -C .../FSDPTurbo-megamoe fetch origin refs/merge-requests/95/head
+git -C .../FSDPTurbo-megamoe checkout e847d591d44a9bb11ba39987d928fa91fe734001
+"$EP_ENV_ROOT/operator_megamoe_fsdpturbo/bin/python" -m pip install --no-build-isolation --no-deps -e .
+
+# 2. the BF16 MegaMoE kernel build (submodules pinned by that branch)
+git clone https://gitcode.com/fft__/ascend_deepep_hkq .../ascend-megamoe
+git -C .../ascend-megamoe checkout b8cff14854d12aef77b6ae54b5890123759b4d28
+git -C .../ascend-megamoe submodule update --init 3rdparty/shmem 3rdparty/catlass
+( cd .../ascend-megamoe && MEGA_MOE_BF16_PYTHON="$EP_ENV_ROOT/operator_megamoe_fsdpturbo/bin/python" \
+    bash scripts/build.sh -soc_type Ascend950 )
+"$EP_ENV_ROOT/operator_megamoe_fsdpturbo/bin/python" -m pip install --no-build-isolation ...
+
+# 3. the dispatcher imports the package as `ascend_deepep`, the build installs it as
+#    `ascend_megamoe`; both are the same classes, so alias it in the environment
+printf '%s\n' 'from ascend_megamoe import MegaMoeBF16Train, ShmemInstance' \
+  > "$(site-packages)/ascend_deepep/__init__.py"
+```
+
+`torch_npu` has to be imported before `ascend_megamoe` (`libtorch_npu.so` is resolved from
+the already-loaded module), which every benchmark worker does. The controller gives the
+`megamoe*` backends a `DEEPEP_SHMEM_ENDPOINT`, so no manual rendezvous variable is needed.
+
+Evidence: `smoke-targeted-32` (operator `megamoe_fsdpturbo`, L3 MOE-001, 8 ranks,
+forward + backward) passes with the environment built this way.
