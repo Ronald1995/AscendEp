@@ -61,7 +61,8 @@ class MegaMoELueELUBackend(AscendEPBackend):
         buffer.topk_idx.copy_(work.topk_ids.int())
         buffer.topk_weights.copy_(work.topk_weights.to(torch.float32))
         y = torch.empty_like(x)
-        fp8_fp4_mega_moe(y, self.w1, self.w2, buffer, x=x, activation_clamp=work.limit)
+        # The kernel's MXFP8 mode accepts only its default math: no activation clamp.
+        fp8_fp4_mega_moe(y, self.w1, self.w2, buffer, x=x)
         return y
 
     def finalize(self):
