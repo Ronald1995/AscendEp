@@ -27,3 +27,14 @@ notes: >-
   (`1.0.0+<git-short-8>.cann<cann-version>`), so the runtime check validates the
   prefix and the commit suffix instead of a fixed version string.  This environment
   inherits torch / torch_npu / CANN from the container and never installs them.
+runtime:
+  # The DeepEP wheel does not ship sgl-kernel-npu's custom ops; installing the built
+  # custom_opp package next to it puts libcust_opapi.so in vendors/hwcomputing.  CANN
+  # reads ASCEND_CUSTOM_OPP_PATH when it initialises, so it has to be set before the
+  # process starts (deep_ep/__init__.py sets it too late and the tiling functions are
+  # reported missing).
+  env:
+    ASCEND_CUSTOM_OPP_PATH: "{env_root}/deep_ep_sglang/lib/python3.12/site-packages/deep_ep/vendors/hwcomputing"
+  lib_paths:
+    - "{env_root}/deep_ep_sglang/lib/python3.12/site-packages/deep_ep/vendors/hwcomputing/op_api/lib"
+    - "{env_root}/deep_ep_sglang/lib/python3.12/site-packages/deep_ep/vendors/hwcomputing/op_impl/ai_core/tbe/op_tiling"

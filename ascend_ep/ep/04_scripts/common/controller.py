@@ -168,7 +168,35 @@ def environment_for(task):
     python = explicit or resolved["interpreter"] or sys.executable
     if resolved["status"] in ("ready", "base"):
         env.setdefault("EP_OPERATOR_ENV", resolved["environment"])
+        _apply_runtime(env, resolved)
     return python, env
+
+
+def _apply_runtime(env, resolved):
+    """Overlay an environment's declared runtime variables onto the child process.
+
+    Some dependencies only work when the loader sees them at exec time: the SGLang
+    DeepEP custom ops (``libcust_opapi.so``) register their tiling functions through
+    ``ASCEND_CUSTOM_OPP_PATH``, which CANN reads once during initialisation -- setting
+    it inside the process (as ``deep_ep/__init__.py`` does) is too late.  An
+    environment YAML may therefore declare
+
+        runtime:
+          env:        {NAME: value}     # replaces NAME
+          lib_paths:  [path, ...]       # prepended to LD_LIBRARY_PATH
+
+    ``{env_root}`` expands to the environment root and ``$VARS`` are expanded.
+    """
+    runtime = resolved.get("runtime") or {}
+    root = str(operator_environments.env_root())
+    for name, value in (runtime.get("env") or {}).items():
+        env[name] = os.path.expandvars(str(value).replace("{env_root}", root))
+    lib_paths = [os.path.expandvars(str(path).replace("{env_root}", root))
+                 for path in (runtime.get("lib_paths") or [])]
+    if lib_paths:
+        existing = env.get("LD_LIBRARY_PATH")
+        joined = os.pathsep.join([*lib_paths, existing] if existing else lib_paths)
+        env["LD_LIBRARY_PATH"] = joined
 
 
 def launch_worker(task, manifest_path, attempt, profile, args):
