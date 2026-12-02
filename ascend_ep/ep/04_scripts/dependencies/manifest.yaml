@@ -1962,6 +1962,12 @@ dependencies:
   # make_deepep_package flow) and installed from there.
   - bash build.sh -a deepep
   - bash -c 'cd python/deep_ep && cp -f ../../output/lib/* deep_ep/ && "$EP_ENV_ROOT/deep_ep_sglang/bin/python" setup.py clean --all && "$EP_ENV_ROOT/deep_ep_sglang/bin/python" setup.py bdist_wheel && "$EP_ENV_ROOT/deep_ep_sglang/bin/python" -m pip install --no-deps --force-reinstall dist/deep_ep*.whl'
+  # aclnnDispatchLayout / aclnnFusedDeepMoe are sgl-kernel-npu's own custom ops, not CANN
+  # ones: they live in libcust_opapi.so, which the wheel does not ship.  Installing the
+  # built custom-op package next to deep_ep gives GetOpApiFuncAddr() a vendors tree to
+  # dlopen instead of falling back to libopapi.so (where the symbols do not exist).
+  # TMPDIR must not be /root: it has no free space.
+  - bash -c 'pkg=$("$EP_ENV_ROOT/deep_ep_sglang/bin/python" -c "import deep_ep, pathlib; print(pathlib.Path(deep_ep.__file__).parent)") && TMPDIR=/tmp bash csrc/deepep/ops/build_out/custom_opp_openEuler_aarch64.run --install-path="$pkg"'
   # deep_ep/__init__.py imports the top-level module `deep_ep_cpp`; its .so is shipped
   # inside the package, so link it into site-packages.
   - bash -c 'sp=$("$EP_ENV_ROOT/deep_ep_sglang/bin/python" -c "import site; print(site.getsitepackages()[0])") && ln -sf "$sp"/deep_ep/deep_ep_cpp*.so "$sp"/'
