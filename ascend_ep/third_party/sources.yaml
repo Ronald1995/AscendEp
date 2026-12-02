@@ -130,7 +130,9 @@ sources:
     environment: base
     install:
     - pip install --no-build-isolation .
-    build: []
+    build:
+    - sed -i 's/-std=c++20/-std=c++17/' csrc/jit/jit.hpp
+    - python3 -c 'import pathlib,re;h=pathlib.Path("include/deep_gemm/comm/mega_moe.hpp");t=h.read_text();t=re.sub(r"__asc_aicore::printf\((?:[^()]|\([^()]*\))*\);",";",t,flags=re.S);t=re.sub(r"__asc_simt_vf::printf\((?:[^()]|\([^()]*\))*\);",";",t,flags=re.S);t=re.sub(r"__trap\s*\(\s*\)\s*;",";",t);h.write_text(t)'
     operators:
     - megamoe_deepgemm_ascend
     license: MIT (DeepGEMM upstream); verify in the fork

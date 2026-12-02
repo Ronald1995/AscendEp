@@ -2733,7 +2733,8 @@ dependencies:
     # parser rejects the include needed to see them, and the calls only exist on
     # timeout paths.  Stripping them is what lets the MegaMoE kernel compile.
     - run: sed -i 's/-std=c++20/-std=c++17/' csrc/jit/jit.hpp
-    - run: python3 -c 'import pathlib,re;h=pathlib.Path("include/deep_gemm/comm/mega_moe.hpp");t=h.read_text();f=lambda t,n: re.sub(re.escape(n)+r"\((?:[^()]|\([^()]*\))*\);",";",t,flags=re.S);t=f(f(t,"__asc_aicore::printf"),"__asc_simt_vf::printf");t=re.sub(r"__trap\s*\(\s*\)\s*;",";",t);h.write_text(t)'
+    - run: |-
+        python3 -c 'import pathlib,re;h=pathlib.Path("include/deep_gemm/comm/mega_moe.hpp");t=h.read_text();t=re.sub(r"__asc_aicore::printf\((?:[^()]|\([^()]*\))*\);",";",t,flags=re.S);t=re.sub(r"__asc_simt_vf::printf\((?:[^()]|\([^()]*\))*\);",";",t,flags=re.S);t=re.sub(r"__trap\s*\(\s*\)\s*;",";",t);h.write_text(t)'
     - run: pip install --no-build-isolation .
     verify:
     - python -c "import deep_gemm; print(deep_gemm.__file__)"
@@ -2743,7 +2744,8 @@ dependencies:
   - git clone https://gitcode.com/Ronald1995/DeepGEMM-Ascend <source-cache>/DeepGEMM-Ascend
   - git -C <source-cache>/DeepGEMM-Ascend checkout 3a35326271b069b8b5bf1a754435acd6cc91575b
   - sed -i 's/-std=c++20/-std=c++17/' csrc/jit/jit.hpp
-  - python3 -c 'import pathlib,re;h=pathlib.Path("include/deep_gemm/comm/mega_moe.hpp");t=h.read_text();f=lambda t,n: re.sub(re.escape(n)+r"\((?:[^()]|\([^()]*\))*\);",";",t,flags=re.S);t=f(f(t,"__asc_aicore::printf"),"__asc_simt_vf::printf");t=re.sub(r"__trap\s*\(\s*\)\s*;",";",t);h.write_text(t)'
+  - |-
+    python3 -c 'import pathlib,re;h=pathlib.Path("include/deep_gemm/comm/mega_moe.hpp");t=h.read_text();t=re.sub(r"__asc_aicore::printf\((?:[^()]|\([^()]*\))*\);",";",t,flags=re.S);t=re.sub(r"__asc_simt_vf::printf\((?:[^()]|\([^()]*\))*\);",";",t,flags=re.S);t=re.sub(r"__trap\s*\(\s*\)\s*;",";",t);h.write_text(t)'
   - pip install --no-build-isolation .
 - category: C
   kind: python_import
