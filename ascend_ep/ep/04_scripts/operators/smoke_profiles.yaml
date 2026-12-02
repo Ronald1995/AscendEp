@@ -294,3 +294,10 @@ operators:
     family: sglang
     level: L3
     case: MOE-001
+    # The fused operator's own tiling rejects bs > 256
+    # ("batchSize(bs) must <= 256", fused_deep_moe_tiling.cpp:629), while the
+    # benchmark's default workload is 4096 tokens per rank.  The profile therefore
+    # asks for the largest batch the operator supports instead of a shape it cannot
+    # execute; the case still checks output/gradient correctness against the reference.
+    workload:
+      tokens_per_rank: 256
