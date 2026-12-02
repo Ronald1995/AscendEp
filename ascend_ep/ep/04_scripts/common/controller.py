@@ -138,7 +138,10 @@ def _deep_ep_endpoint(backend_id, env):
     """
     if "DEEPEP_SHMEM_ENDPOINT" in env:
         return env
-    if not backend_id.startswith(("deepep", "dispatch_ffn_combine_sglang", "fused_deep_moe_sglang")):
+    # megamoe_* build the same SHMEM runtime (the lueelu fork's SymmBuffer asks for the
+    # endpoint explicitly), so they need the rendezvous value too.
+    if not backend_id.startswith(("deepep", "megamoe", "dispatch_ffn_combine_sglang",
+                                 "fused_deep_moe_sglang")):
         return env
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
