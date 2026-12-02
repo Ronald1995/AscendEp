@@ -172,7 +172,14 @@ def cpu_oracle(ctx, work, step, use_router, training):
     return result
 
 
-def validate_moe(ctx, work, output, grads, step=0, use_router=False):
+def validate_moe(ctx, work, output, grads, step=0, use_router=False, threshold=None):
+    """Compare a MoE result with the reference within the case's numerical budget.
+
+    ``threshold`` lets a case pass the budget its operator's numeric format allows
+    (an MXFP8 kernel cannot match a BF16 reference at the BF16 level).  It stays
+    ``None`` for every other caller, which then gets the dtype-derived value that
+    has always been used here.
+    """
     shape = ctx.config["model"]
     elements = (sum(work.route.tokens) * shape["hidden_size"] +
                 3 * shape["hidden_size"] * shape["intermediate_size"] * shape["num_experts"])
@@ -189,7 +196,9 @@ def validate_moe(ctx, work, output, grads, step=0, use_router=False):
             expected.extend(operation_gradients(work, ref_output, use_router))
         scope = "target_shape_collective_reference"
     names = list(moe_check_names(use_router=use_router, backward=grads is not None))
-    threshold = 0.04 if shape["dtype"] == "bfloat16" else 0.012 if shape["dtype"] == "float16" else 2e-5
+    if threshold is None:
+        threshold = (0.04 if shape["dtype"] == "bfloat16"
+                     else 0.012 if shape["dtype"] == "float16" else 2e-5)
     actual = [output, *(grads if grads is not None else ())]
     errors = {}
     for name, got, want in zip(names, actual, expected):

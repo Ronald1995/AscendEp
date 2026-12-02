@@ -205,7 +205,7 @@ def moe_case(request, *, forward_only=None, router_gate=None):
             if hasattr(backend, "validate_forward") and not use_backward and not use_router:
                 checks.append(backend.validate_forward(value, output))
             else:
-                checks.append(validate_moe(ctx, value, output, grads, step, use_router))
+                checks.append(validate_moe(ctx, value, output, grads, step, use_router, threshold=threshold))
             if op == "recompute":
                 measured = call((step, None))
                 checks[-1]["recompute_gradient_relative_l2"] = [
