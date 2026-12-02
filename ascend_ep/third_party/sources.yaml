@@ -139,7 +139,11 @@ sources:
       the host''s GCC 12.3 does not provide it, so the build is done with gcc-toolset-14 (extracted under
       a chroot on a data disk, with /opt/openEuler pointing at it and its libstdc++ registered in /usr/local/lib64).
       Without that toolchain the wheel fails on deep_jit/cache/disk.hpp with "fatal error: format: No
-      such file or directory".'
+      such file or directory". The mega-moe kernels additionally need a CANN whose device headers declare
+      __asc_aicore::printf and __asc_simt_vf::printf: CANN 9.2.1 does not, so `aclnn`-style shims are
+      not enough and the kernel is rejected at compile time ("no member named ''printf'' in namespace
+      ''__asc_aicore''"); bisheng also parses libstdc++''s <utility> in C++20 mode, which fails on the
+      GCC 12 headers ("class member cannot be redeclared" in bits/stl_pair.h).'
     package:
       distribution: deep_gemm
       modules:
