@@ -231,6 +231,11 @@ operators:
     family: lueelu
     level: L3
     case: MOE-001
+    # The measured kernel is MXFP8 (the fork has no BF16 MegaMoE), so its output
+    # carries quantization error the BF16 budget does not describe; the profile
+    # declares the budget for that format instead of widening anyone else's.
+    validation:
+      correctness_threshold: 0.1
 
   # ------------------------------------------------------------------ MegaMoE
   megamoe_td:

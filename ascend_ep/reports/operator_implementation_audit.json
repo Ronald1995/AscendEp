@@ -2899,12 +2899,12 @@
           },
           {
             "file": "operators/megamoe_lueelu/backend.py",
-            "line": 64,
+            "line": 71,
             "call": "fp8_fp4_mega_moe"
           },
           {
             "file": "operators/megamoe_lueelu/backend.py",
-            "line": 75,
+            "line": 82,
             "call": "MegaMoELueELUBackend"
           },
           {

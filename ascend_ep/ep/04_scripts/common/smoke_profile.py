@@ -259,7 +259,7 @@ def _apply(base, entry, defaults, hardware=None):
     """
     changes = {}
     for key in ("model", "workload", "distributed", "topology", "benchmark",
-                "load_balance", "dedup", "profiling"):
+                "load_balance", "dedup", "profiling", "validation"):
         value = entry.get(key)
         if value:
             changes[key] = value

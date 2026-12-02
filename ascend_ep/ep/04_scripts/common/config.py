@@ -53,6 +53,10 @@ DEFAULT = {
     "model": {"hidden_size": 128, "intermediate_size": 64, "num_experts": 8,
               "top_k": 2, "dtype": "bfloat16", "swiglu_limit": 10.0},
     "workload": {"tokens_per_rank": 32, "routing": "balanced", "seed": 42},
+    # An operator may declare the numerical budget its *own* format permits
+    # (e.g. an MXFP8 kernel).  Unset means the dtype-derived threshold in
+    # benchmarks/cases/common.py, which stays the default for every other case.
+    "validation": {"correctness_threshold": None},
     "benchmark": {"warmup": 2, "iterations": 5, "levels": ["L0", "L1", "L2", "L3", "L4"],
                   "timing": "output_ready", "rank_reduction": "max",
                   "retries": 0, "task_timeout_seconds": 3600,
@@ -183,7 +187,7 @@ MATRIX_MODEL_OVERRIDES = frozenset({"num_experts"})
 TOP_LEVEL_FIELDS = frozenset({
     "schema_version", "device", "suite_id", "hardware", "distributed", "model",
     "workload", "benchmark", "topology", "profiling", "load_balance", "dedup",
-    "operators", "backends", "scaling",
+    "operators", "backends", "scaling", "validation",
 })
 
 

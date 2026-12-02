@@ -153,6 +153,11 @@ def moe_case(request, *, forward_only=None, router_gate=None):
     ctx, backend = request.ctx, request.backend
     op = request.operation
     threshold = threshold_for(request.work)
+    declared = (ctx.config.get("validation") or {}).get("correctness_threshold")
+    if declared is not None:
+        # A quantized operator (MXFP8 weights) cannot reproduce a BF16 reference
+        # within the BF16 budget; the case declares the error its format allows.
+        threshold = float(declared)
     use_router = request.level == "L4" if router_gate is None else router_gate
     use_backward = request.case.training if forward_only is None else not forward_only
 
