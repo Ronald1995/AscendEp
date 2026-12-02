@@ -2875,7 +2875,7 @@
       "status": "historical_verified",
       "evidence": {
         "adapter": "operators/megamoe_lueelu/backend.py",
-        "adapter_overrides_moe_forward": false,
+        "adapter_overrides_moe_forward": true,
         "moe_forward_overridden": true,
         "measured_files": [
           "operators/megamoe_lueelu/backend.py",
@@ -2894,7 +2894,17 @@
         "fused_calls": [
           {
             "file": "operators/megamoe_lueelu/backend.py",
-            "line": 19,
+            "line": 38,
+            "call": "transform_weights_for_mega_moe"
+          },
+          {
+            "file": "operators/megamoe_lueelu/backend.py",
+            "line": 64,
+            "call": "fp8_fp4_mega_moe"
+          },
+          {
+            "file": "operators/megamoe_lueelu/backend.py",
+            "line": 75,
             "call": "MegaMoELueELUBackend"
           },
           {

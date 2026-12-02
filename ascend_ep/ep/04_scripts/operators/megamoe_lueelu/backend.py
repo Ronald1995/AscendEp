@@ -1,17 +1,73 @@
-"""Native benchmark adapter for megamoe_lueelu."""
+"""Native benchmark adapter for megamoe_lueelu (FP8 MX MegaMoE path).
+
+The pinned fork's MegaMoE implements only the quantized SwiGLU paths
+(FP8xFP4 / FP8xFP8); its BF16 route is rejected at configuration time
+("Only SwiGLU with FP8xFP4/FP8xFP8 is implemented").  The adapter therefore
+quantizes the expert weights to MXFP8 (E4M3 values with one E8M0 scale per 32
+elements) in ``prepare``, which is outside the timed call, and runs the fused
+forward through ``fp8_fp4_mega_moe`` with a BF16 activation that the kernel
+quantizes internally.
+"""
+import torch
+
 from operators import compat
 from operators.ascendep import AscendEPBackend
 
 
 class MegaMoELueELUBackend(AscendEPBackend):
-    """The vendored ascendep forward on the lueelu MegaMoE path.
+    """The lueelu fork's fused MegaMoE operator, run in its MXFP8 mode."""
 
-    ``moe_forward`` is the only entry point; ``moe_backward``, ``router_weight_grad``
-    and ``expert_weight_grad`` are that forward's autograd graph.
-    """
+    CAPABILITIES = ("moe_forward",)
 
-    CAPABILITIES = ("moe_forward", "moe_backward", "router_weight_grad",
-                    "expert_weight_grad")
+    def prepare(self, work):
+        super().prepare(work)
+        import torch_npu
+        from deep_ep_experimental.megamoe import SymmBuffer, transform_weights_for_mega_moe
+
+        torch = self.context.torch
+        local = len(work.local_experts)
+        hidden = int(work.hidden_states.shape[1])
+        intermediate = int(work.w_down.shape[-1])
+        # l1: [E, 2*inter, h] (gate|up fused), l2: [E, h, inter]; quantize the K axis.
+        gate_up = torch.cat((work.w_gate, work.w_up), dim=1).detach().contiguous()
+        down = work.w_down.detach().contiguous()
+        gate_fp8, gate_scale = torch_npu.npu_dynamic_mx_quant(
+            gate_up, axis=-1, dst_type=torch.float8_e4m3fn)
+        down_fp8, down_scale = torch_npu.npu_dynamic_mx_quant(
+            down, axis=-1, dst_type=torch.float8_e4m3fn)
+        self.w1, self.w2 = transform_weights_for_mega_moe(
+            (gate_fp8, gate_scale.view(torch.float8_e8m0fnu)),
+            (down_fp8, down_scale.view(torch.float8_e8m0fnu)),
+            "swiglu",
+        )
+        self.buffer = SymmBuffer(
+            self.context.dist.group.WORLD,
+            num_experts=len(work.route.placement),
+            num_max_tokens_per_rank=len(work.hidden_states),
+            num_topk=int(work.topk_ids.shape[1]),
+            hidden=hidden,
+            intermediate_hidden=intermediate,
+            mma_type="fp8xfp8",
+            activation="swiglu",
+        )
+        self.tokens = local
+
+    def moe_forward(self, work):
+        from deep_ep_experimental.megamoe import fp8_fp4_mega_moe
+
+        torch = self.context.torch
+        x = work.hidden_states.detach().to(torch.bfloat16).contiguous()
+        buffer = self.buffer
+        buffer.topk_idx.copy_(work.topk_ids.int())
+        buffer.topk_weights.copy_(work.topk_weights.to(torch.float32))
+        y = torch.empty_like(x)
+        fp8_fp4_mega_moe(y, self.w1, self.w2, buffer, x=x, activation_clamp=work.limit)
+        return y
+
+    def finalize(self):
+        buffer = getattr(self, "buffer", None)
+        if buffer is not None:
+            buffer.destroy()
 
 
 def create(spec):

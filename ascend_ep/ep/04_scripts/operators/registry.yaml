@@ -1677,11 +1677,9 @@
       "commit": "24ff84d3ab8c01e1e2071802465173e624e1f89d",
       "api": "bf16_mega_moe",
       "capabilities": [
-        "moe_forward",
-        "moe_backward",
-        "router_weight_grad",
-        "expert_weight_grad"
+        "moe_forward"
       ],
+      "reason": "The pinned DeepEP fork implements MegaMoE only in its quantized modes (FP8xFP4/FP8xFP8; the BF16 path is rejected at configure time), so the adapter runs the MXFP8 kernel: weights are quantized to E4M3 with E8M0 per-32 scales in prepare, and the measured forward is fp8_fp4_mega_moe. The fused kernel exposes no parameter-gradient API, so the operator is forward-only.",
       "constraints": {
         "devices": [
           "npu"
@@ -1733,9 +1731,9 @@
         },
         "validation": {
           "forward": true,
-          "backward": true,
-          "router_weight_grad": true,
-          "expert_weight_grad": true
+          "backward": false,
+          "router_weight_grad": false,
+          "expert_weight_grad": false
         }
       }
     },

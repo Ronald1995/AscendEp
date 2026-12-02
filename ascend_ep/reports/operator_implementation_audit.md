@@ -334,11 +334,11 @@ The call sites below are the ones that decide what the timed block executes.
 
 ### `megamoe_lueelu`
 
-- Adapter: `operators/megamoe_lueelu/backend.py` (delegates to the vendored demo)
+- Adapter: `operators/megamoe_lueelu/backend.py` (overrides `moe_forward`)
 - Measured file(s): `operators/megamoe_lueelu/backend.py`, `operators/ascendep.py`
 - Shared helpers in scope: `operators/ascendep.py`
 - Per-expert Linear loop in the measured path: none
-- Native fused call sites: `MegaMoELueELUBackend`, `torch_npu.npu_moe_distribute_dispatch_v2`, `self.demo.DispatchLinear.apply`, `self.demo.DispatchLinear.apply`
+- Native fused call sites: `transform_weights_for_mega_moe`, `fp8_fp4_mega_moe`, `MegaMoELueELUBackend`, `torch_npu.npu_moe_distribute_dispatch_v2`
 - Verdict: PASS: measured path calls the native fused operator
 
 ### `megamoe_td`
