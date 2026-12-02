@@ -26,16 +26,15 @@ class CANNMegaMoEBackend(EPBackend):
 
     @staticmethod
     def _mxfp8(tensor):
-        """[E,N,K] -> (E4M3 [E,N,K], E8M0 scales [E,N,K/32])."""
+        """[E,N,K] -> (E4M3 [E,N,K], E8M0 scales [E,N,K/64,2])."""
         import torch_npu
 
         values, scales = torch_npu.npu_dynamic_mx_quant(
             tensor, axis=-1, dst_type=torch.float8_e4m3fn)
-        # npu_dynamic_mx_quant returns the E8M0 factors as [E,N,K/64,2]; the operator
-        # documents one factor per 32 consecutive elements, i.e. [E,N,K/32].
-        scales = scales.view(torch.float8_e8m0fnu).reshape(
-            values.shape[0], values.shape[1], values.shape[2] // 32).contiguous()
-        return values, scales
+        # The operator requires the scale tensor to carry one dimension more than the
+        # weight: npu_dynamic_mx_quant returns exactly that [E,N,K/64,2] E8M0 layout
+        # (one factor per 32 consecutive elements), so it is passed unchanged.
+        return values, scales.view(torch.float8_e8m0fnu).contiguous()
 
     def prepare(self, work):
         torch = self.context.torch
