@@ -194,6 +194,10 @@ operators:
     family: cann
     level: L3
     case: MOE-001
+    # The installed CANN extension only ships MXFP8 (A8W8-FP); the weights are
+    # quantized to E4M3 with E8M0 scales, so the case uses the FP8 budget.
+    validation:
+      correctness_threshold: 0.1
 
   # ------------------------------------------------------------------ DeepEP
   deepep_cann:

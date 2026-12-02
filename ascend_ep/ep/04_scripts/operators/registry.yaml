@@ -1622,7 +1622,7 @@
       "status": "integrated",
       "source": "https://gitcode.com/cann/ops-transformer",
       "commit": "68a67e130417593f37ea3cece1ebfb4be366b95f",
-      "api": "cann_ops_transformer.ops.mega_moe (A16W16)",
+      "api": "cann_ops_transformer.ops.mega_moe (A8W8-FP / MXFP8)",
       "capabilities": [
         "moe_forward"
       ],
@@ -1633,6 +1633,7 @@
         "dtypes": [
           "bfloat16"
         ],
+        "weight_format": "mxfp8-e4m3-e8m0-scale-32",
         "min_tokens": 1,
         "equal_tokens": true,
         "contiguous_placement": true,

@@ -2610,7 +2610,7 @@
         "fused_calls": [
           {
             "file": "operators/megamoe_cann/backend.py",
-            "line": 54,
+            "line": 80,
             "call": "CANNMegaMoEBackend"
           }
         ],
