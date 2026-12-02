@@ -193,11 +193,9 @@
       "commit": "24ff84d3ab8c01e1e2071802465173e624e1f89d",
       "api": "MoELayerOverlapAllGather.apply",
       "capabilities": [
-        "moe_forward",
-        "moe_backward",
-        "router_weight_grad",
-        "expert_weight_grad"
+        "moe_forward"
       ],
+      "reason": "MindSpeed's MoELayerOverlapAllGather.apply owns the expert computation and captures the router/expert weights in closures, so no parameter gradient can be attached to its autograd graph; the operator is measurable forward-only.",
       "constraints": {
         "devices": [
           "npu"
@@ -247,9 +245,9 @@
         },
         "validation": {
           "forward": true,
-          "backward": true,
-          "router_weight_grad": true,
-          "expert_weight_grad": true
+          "backward": false,
+          "router_weight_grad": false,
+          "expert_weight_grad": false
         }
       }
     },
