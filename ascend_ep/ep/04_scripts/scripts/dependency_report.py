@@ -27,13 +27,57 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from common.registry import ROOT, environments, registry      # noqa: E402
-from scripts import doctor, dependency_closure                 # noqa: E402
+from scripts import dependency_audit, doctor, dependency_closure  # noqa: E402
 
 #: Statuses a dependency check can report, in the order a reader cares about.
 ORDER = ("pass", "warn", "fail", "skip")
 
 
-def build(root=None, doctor_report=None, profile="all"):
+def _overlay_isolated_probes(root, entries, environments_, status, detail, env_root=None):
+    """Probe isolated-environment dependencies in their own interpreters.
+
+    ``doctor.run_doctor`` probes the invoking (``base``) interpreter, where packages that
+    belong to an isolated family venv (``deep_ep_lueelu``, ``deep_ep_sglang``,
+    ``megatron_core``, ``mindspeed``, ``moonep_npu``, ``moonep_dedup``, ``mc2_v3_legacy``)
+    are intentionally absent.  Probing each isolated venv directly reports real readiness
+    for those dependencies while still failing when the venv or module is missing.
+    """
+    isolated_names = {
+        name for name, env in environments_.items()
+        if env.get("isolated") and name != "base"
+    }
+    if not isolated_names:
+        return
+    context = dependency_audit.load_context(
+        root=root, runtime=True, runtime_all=True, env_root=env_root
+    )
+    probes = dependency_audit.probe_all_environments(context)
+    for dep_id, entry in entries.items():
+        env_name = entry.get("environment") or "base"
+        if env_name not in isolated_names:
+            continue
+        check = entry.get("check") or {}
+        if check.get("type") != "python_module" or not check.get("module"):
+            continue
+        module = check["module"]
+        record = probes.get(env_name) or {}
+        if record.get("status") != "PROBED":
+            status[dep_id] = "fail"
+            reason = record.get("reason") or f"environment {env_name!r} has no interpreter"
+            detail[dep_id] = f"{module} unavailable in {env_name} ({reason})"
+            continue
+        found = (record.get("modules") or {}).get(module) or {}
+        if found.get("found"):
+            origin = found.get("origin") or (found.get("locations") or [env_name])[0]
+            status[dep_id] = "pass"
+            detail[dep_id] = f"{module} resolved in {env_name} ({origin})"
+        else:
+            status[dep_id] = "fail"
+            err = found.get("error") or "not importable"
+            detail[dep_id] = f"{module} is not importable in {env_name} ({err})"
+
+
+def build(root=None, doctor_report=None, profile="all", env_root=None):
     """Assemble the per-operator dependency view."""
     root = Path(root or ROOT)
     data = doctor.load_manifest(root / "dependencies" / "manifest.yaml")
@@ -43,6 +87,8 @@ def build(root=None, doctor_report=None, profile="all"):
     detail = {check.id: check.detail for check in report.checks}
     operators = registry()
     environments_ = environments()
+    if doctor_report is None:
+        _overlay_isolated_probes(root, entries, environments_, status, detail, env_root=env_root)
     rows = []
     declared = defaultdict(set)
     for entry in data["dependencies"]:
