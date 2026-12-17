@@ -596,7 +596,8 @@ def test_dep005_and_dep006_end_to_end_through_a_registered_probe(monkeypatch, tm
 
 
 # ------------------------------------------------------------ the CLI contract --
-def test_runtime_all_reports_blocked_not_pass(tmp_path, capsys):
+def test_runtime_all_reports_blocked_not_pass(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("EP_ENV_ROOT", str(tmp_path / "empty-envs"))
     machine = tmp_path / "audit.json"
     code = audit.main(["--check", "--runtime-all", "--json", str(machine)])
     payload = json.loads(machine.read_text(encoding="utf-8"))

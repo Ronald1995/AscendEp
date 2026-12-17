@@ -103,7 +103,11 @@ def test_platform_library_alternatives_only_need_one_match(tmp_path):
     assert any(name.endswith("libhccl.so") for name in result.evidence["resolved"])
 
 
-def test_a_missing_platform_library_still_fails(tmp_path):
+def test_a_missing_platform_library_still_fails(tmp_path, monkeypatch):
+    monkeypatch.delenv("LD_LIBRARY_PATH", raising=False)
+    monkeypatch.delenv("ASCEND_HOME_PATH", raising=False)
+    monkeypatch.delenv("ASCEND_TOOLKIT_HOME", raising=False)
+    monkeypatch.setattr(doctor.ctypes.util, "find_library", lambda name: None)
     entry = {"id": "hccl", "category": "B", "required_by": ["l0_hardware"],
              "version": "*", "manual_step": "install CANN"}
     check = {"type": "shared_library", "names": ["libhccl.so", "libhccl.dll"],

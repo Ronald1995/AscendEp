@@ -188,7 +188,27 @@ def module_record(module):
         return record
     record["found"] = True
     record["origin"] = getattr(spec, "origin", None)
-    record["locations"] = [str(path) for path in (spec.submodule_search_locations or [])]
+    locations = []
+    for raw in (spec.submodule_search_locations or []):
+        text = str(raw)
+        resolved = []
+        if text.startswith("__editable__.") and text.endswith(".__path_hook__"):
+            for mod in list(sys.modules.values()):
+                if getattr(mod, "PATH_PLACEHOLDER", None) != text:
+                    continue
+                mapping = getattr(mod, "MAPPING", None) or {}
+                for key, value in mapping.items():
+                    if key == module or key.startswith(module + "."):
+                        resolved.append(str(value))
+                namespaces = getattr(mod, "NAMESPACES", None) or {}
+                for key, values in namespaces.items():
+                    if key == module or key.startswith(module + "."):
+                        resolved.extend(str(item) for item in (values or ()))
+        if resolved:
+            locations.extend(resolved)
+        else:
+            locations.append(text)
+    record["locations"] = sorted(set(locations))
     return record
 
 
