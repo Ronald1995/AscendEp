@@ -27,3 +27,10 @@ notes: >-
   `<source-cache>/Megatron-LM-0.20.0`, a different directory from the MindSpeed pairing
   (`Megatron-LM-r0.12.1`) for the same reason the environments are separate: an editable
   install follows the directory, not the pin.
+runtime:
+  # transfer_to_npu redirects torch.cuda.get_device_capability() to
+  # torch.npu.get_device_capability(), which returns None on Ascend 950 unless
+  # TORCH_NPU_DEVICE_CAPABILITY is set; Megatron Core 0.20.0 subscripts that tuple
+  # during import in megatron/core/ssm/ops/gdp/common.py.
+  env:
+    TORCH_NPU_DEVICE_CAPABILITY: "8.0"
