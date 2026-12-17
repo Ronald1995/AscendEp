@@ -108,6 +108,7 @@ def test_a_missing_platform_library_still_fails(tmp_path, monkeypatch):
     monkeypatch.delenv("ASCEND_HOME_PATH", raising=False)
     monkeypatch.delenv("ASCEND_TOOLKIT_HOME", raising=False)
     monkeypatch.setattr(doctor.ctypes.util, "find_library", lambda name: None)
+    monkeypatch.setattr(doctor, "_cann_installation", lambda: (None, None, None, None))
     entry = {"id": "hccl", "category": "B", "required_by": ["l0_hardware"],
              "version": "*", "manual_step": "install CANN"}
     check = {"type": "shared_library", "names": ["libhccl.so", "libhccl.dll"],

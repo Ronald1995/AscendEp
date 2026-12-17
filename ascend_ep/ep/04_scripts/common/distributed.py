@@ -33,6 +33,7 @@ class ExecutionContext:
     def gather(self, value):
         if self.size == 1:
             return [value]
+        self.synchronize()
         objects = [None] * self.size
         self.dist.all_gather_object(objects, value, group=self.metadata_group)
         return objects
@@ -89,14 +90,25 @@ def open_context(config):
             dist.init_process_group("hccl" if device_type == "npu" else "gloo",
                                     timeout=timedelta(seconds=d["timeout_seconds"]), **rendezvous)
         group = dist.group.WORLD if dist.is_initialized() else None
+        metadata_group = group
+        if device_type == "npu" and size > 1 and dist.is_initialized():
+            # Keep control-plane object gathers (hostnames, rank metrics) off HCCL to avoid
+            # intermittent HCCL all_gather_object buffer-truncation EOFError on Ascend 950;
+            # ep_group remains strictly HCCL for all benchmarked NPU communication.
+            try:
+                metadata_group = dist.new_group(
+                    backend="gloo", timeout=timedelta(seconds=d["timeout_seconds"])
+                )
+            except Exception:
+                metadata_group = group
         # A real host map beats an assumed one: the workers just reported where they are.
-        hosts = topology_module.gather_hosts(dist, size, group)
+        hosts = topology_module.gather_hosts(dist, size, metadata_group)
         discovered = topology_module.apply_discovered_topology(config, hosts)
         if discovered is not config:
             config.clear()
             config.update(discovered)
         yield ExecutionContext(config, torch, dist, device, rank, size, local_rank,
-                               group, None, group)
+                               group, None, metadata_group)
     finally:
         if dist.is_initialized():
             dist.destroy_process_group()
