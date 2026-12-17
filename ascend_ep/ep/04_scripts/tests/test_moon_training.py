@@ -87,6 +87,71 @@ def test_planner_training_adjoint_and_replica_gradients_on_cpu():
     assert result.timing_ns() == {}
 
 
+def test_planner_training_synchronizes_before_grad_reduce_when_multi_rank():
+    config = merge(DEFAULT, {
+        "device": "cpu", "model": {"num_experts": 2, "top_k": 2, "hidden_size": 8,
+                                    "intermediate_size": 8, "dtype": "float32"},
+        "workload": {"tokens_per_rank": 4},
+    })
+    events = []
+    ctx = SimpleNamespace(
+        rank=0, size=1, device=torch.device("cpu"), config=config, torch=torch,
+        synchronize=lambda: events.append("sync"),
+        barrier=lambda: events.append("barrier"),
+    )
+    workload = make_workload(ctx)
+    ctx.size = 2
+    home = (workload.w_gate, workload.w_up, workload.w_down)
+
+    class RecordingProjections:
+        weights = home
+        grad_pairs = ()
+        received = None
+
+        def grad_inputs(self):
+            slots = [torch.zeros_like(value) for value in home]
+            return tuple(value.detach().requires_grad_() for value in (*home, *slots))
+
+        def pack_gradients(self, gradients):
+            events.append("pack_gradients")
+            self.received = gradients
+
+        def home_gradients(self):
+            return self.received[:3]
+
+    class RecordingBuffer:
+        def dispatch(self, x, weights=None, *, plan):
+            indices = plan.permutation
+            return x[indices // 2], None if weights is None else weights.flatten()[indices], None, plan
+
+        def combine(self, plan, rows, route_weights_nvs=None):
+            indices = plan.permutation
+            value = rows.new_zeros(workload.hidden_states.shape).index_add(0, indices // 2, rows)
+            weights = (None if route_weights_nvs is None else
+                       route_weights_nvs[indices.argsort()].view_as(workload.topk_weights))
+            return value, weights, None
+
+        def prefetch_projections(self, plan, weights):
+            pass
+
+        def reduce_projection_grads(self, plan, grad_pairs):
+            events.append("reduce_projection_grads")
+
+    buffer = RecordingBuffer()
+    projections = RecordingProjections()
+
+    def dispatch(work):
+        tokens = len(work.hidden_states)
+        plan = SimpleNamespace(permutation=work.topk_ids.flatten().argsort(stable=True),
+                               experts_to_copy=torch.tensor([[-1, -1], [-1, -1]]))
+        rows, weights, _, _ = buffer.dispatch(work.hidden_states, work.topk_weights, plan=plan)
+        return rows, weights, torch.tensor([tokens, tokens, 2 * tokens, 2 * tokens]), plan
+
+    backend = SimpleNamespace(context=ctx, buffer=buffer, projections=projections, planned_dispatch=dispatch)
+    run_training_step(backend, workload)
+    assert events == ["pack_gradients", "sync", "barrier", "sync", "reduce_projection_grads"]
+
+
 def test_mindspeed_bridge_returns_native_leaf_gradients():
     from operators.hierarchical_alltoallv_mindspeed.native import OverlapLayer
 

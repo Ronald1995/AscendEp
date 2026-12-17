@@ -180,6 +180,13 @@ def run_training_step(backend, work, cached=None, collect_stages=False):
         )
         with stage("reduce_grad", events):
             projections.pack_gradients(gradients[2:])
+            if ctx.size > 1:
+                # MoonEP's GradReduce kernel pulls peer reduce_slots via UDMA/MTE without
+                # an entry barrier (its barrier runs only after remote reads, before zeroing).
+                # Flush local copies to HBM and wait for every rank before reducing.
+                ctx.synchronize()
+                ctx.barrier()
+                ctx.synchronize()
             buffer.reduce_projection_grads(route.plan, projections.grad_pairs)
         reduced = projections.home_gradients()
     return TrainingStep(result, (*gradients[:2], *reduced), events or {}, actual, route.plan.experts_to_copy)
