@@ -124,8 +124,8 @@ REPORT_JSON = "dependency_version_audit.json"
 #: Full object ids, and the short prefixes a document is allowed to quote.  The
 #: lookarounds keep a decimal such as ``0.000123456`` (a formatting example in
 #: ``docs/reporting.md``) from being read as a commit prefix.
-FULL_SHA = re.compile(r"(?<![\d.])[0-9a-f]{40}(?![\d.])")
-SHORT_SHA = re.compile(r"(?<![\d.])[0-9a-f]{7,39}(?![\d.])")
+FULL_SHA = re.compile(r"(?<![0-9a-fA-F.])[0-9a-f]{40}(?![0-9a-fA-F.])")
+SHORT_SHA = re.compile(r"(?<![0-9a-fA-F.])[0-9a-f]{7,39}(?![0-9a-fA-F.])")
 #: ``name==version`` as an install line writes it.  The version must start with a digit so
 #: a shell ``[ "$a" == "$b" ]`` comparison is not mistaken for a pin.
 PIP_PIN = re.compile(r"\b([A-Za-z0-9][A-Za-z0-9._-]*)==([0-9][0-9A-Za-z.+!_-]*)")
@@ -679,6 +679,9 @@ def checkout_directory(context, entry):
     directory = str(source.get("directory") or "").strip()
     if not directory or directory in ("in-repo", "."):
         return None
+    override = os.environ.get("EP_SOURCE_CACHE", "").strip()
+    if override:
+        return Path(override).expanduser() / directory
     try:
         root = source_catalog.source_root(context.manifest, context.package)
     except source_catalog.SourceCatalogError:  # pragma: no cover - defensive
@@ -750,7 +753,7 @@ def probe_dependencies(context, environment, dependencies):
     return {"schema_version": 1, "environment": environment, "dependencies": records}
 
 
-def probe_environment(interpreter, spec, environment=None, timeout=180):
+def probe_environment(interpreter, spec, environment=None, timeout=180, env=None):
     """Run :data:`PROBE_SCRIPT` in ``interpreter`` and return its record.
 
     ``status`` is ``PROBED`` only when the subprocess ran and printed JSON; every other
@@ -768,7 +771,8 @@ def probe_environment(interpreter, spec, environment=None, timeout=180):
     command = [str(interpreter), "-c", PROBE_SCRIPT]
     try:
         completed = subprocess.run(command, input=json.dumps(spec), capture_output=True,
-                                   text=True, errors="replace", timeout=timeout, check=False)
+                                   text=True, errors="replace", timeout=timeout, check=False,
+                                   env=env)
     except (OSError, subprocess.SubprocessError) as exc:
         record["reason"] = f"probe could not run: {type(exc).__name__}: {exc}"
         return record
@@ -837,7 +841,15 @@ def _probe_environment_record(context, name, entry, implicit=False, operator_id=
                             else "environment has no interpreter")
         return record
     spec = probe_dependencies(context, name, deps)
-    probed = probe_environment(record["interpreter"], spec, name)
+    probe_env = None
+    if record["isolated"] and record["root"]:
+        site_dirs = operator_environments.venv_site_packages(record["root"])
+        if site_dirs:
+            probe_env = dict(os.environ)
+            existing = [p for p in (probe_env.get("PYTHONPATH") or "").split(os.pathsep)
+                        if p and p not in site_dirs]
+            probe_env["PYTHONPATH"] = os.pathsep.join([*site_dirs, *existing])
+    probed = probe_environment(record["interpreter"], spec, name, env=probe_env)
     for key in ("status", "reason", "python", "prefix", "site_packages", "modules",
                 "distributions", "api", "errors", "executable"):
         if key in probed:
@@ -995,6 +1007,12 @@ def check_module_path(context):
         checkout = checkout_directory(context, entry)
         if checkout:
             roots.append(str(checkout))
+        if not isolated and entry.get("category") == "B":
+            ascend_home = os.environ.get("ASCEND_HOME_PATH", "").strip()
+            if ascend_home:
+                cann_site = Path(ascend_home) / "python" / "site-packages"
+                if cann_site.is_dir():
+                    roots.append(str(cann_site))
         for module in entry.get("modules") or ():
             found = (record.get("modules") or {}).get(module) or {}
             if not found.get("found"):

@@ -171,6 +171,16 @@ def environment_for(task):
     python = explicit or resolved["interpreter"] or sys.executable
     if resolved["status"] in ("ready", "base"):
         env.setdefault("EP_OPERATOR_ENV", resolved["environment"])
+        if resolved.get("isolated") and resolved.get("path"):
+            site_dirs = operator_environments.venv_site_packages(resolved["path"])
+            if site_dirs:
+                # Place the isolated venv's own site-packages ahead of inherited PYTHONPATH
+                # entries (such as CANN's python/site-packages), right after ROOT, so a host
+                # PYTHONPATH entry can never silently shadow an isolated environment's pin.
+                rest = env["PYTHONPATH"].split(os.pathsep)
+                head = [rest[0]] if rest else [str(ROOT)]
+                tail = [p for p in rest[1:] if p and p not in site_dirs]
+                env["PYTHONPATH"] = os.pathsep.join([*head, *site_dirs, *tail])
         _apply_runtime(env, resolved)
     return python, env
 

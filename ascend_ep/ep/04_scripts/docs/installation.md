@@ -265,22 +265,22 @@ here so the environment can be rebuilt by hand and the operator still has run ev
 `fsdp_turbo.distributed.expert_parallel.dispatcher_mega_moe` only exists on the merge
 request that adds the MegaMoE dispatcher
 (<https://atomgit.com/Ascend/FSDPTurbo/pull/95>, `refs/merge-requests/95/head`,
-`e847d591d44a9bb11ba39987d928fa91fe734001`); `main` and `26.2.0` do not carry the file.
+`e847d591d44a9bb11ba39987d928fa91fe734001`, not the pin); `main` and `26.2.0` do not carry the file.
 The dispatcher also imports `ascend_deepep.MegaMoeBF16Train` / `ShmemInstance`, which the
 pinned `deep-ep` fork does not provide; the MegaMoE BF16 training build of
 <https://gitcode.com/fft__/ascend_deepep_hkq> (branch `ascend_megamoe_bf16`,
-`b8cff14854d12aef77b6ae54b5890123759b4d28`) provides both.
+`b8cff14854d12aef77b6ae54b5890123759b4d28`, not the pin) provides both.
 
 ```sh
 # 1. the merge-request FSDPTurbo, into the operator's own environment
 git clone https://atomgit.com/Ascend/FSDPTurbo /mnt/share/liurong/ep-cache/third_party/FSDPTurbo-megamoe
 git -C .../FSDPTurbo-megamoe fetch origin refs/merge-requests/95/head
-git -C .../FSDPTurbo-megamoe checkout e847d591d44a9bb11ba39987d928fa91fe734001
+git -C .../FSDPTurbo-megamoe checkout e847d591d44a9bb11ba39987d928fa91fe734001  # not the pin
 "$EP_ENV_ROOT/operator_megamoe_fsdpturbo/bin/python" -m pip install --no-build-isolation --no-deps -e .
 
 # 2. the BF16 MegaMoE kernel build (submodules pinned by that branch)
 git clone https://gitcode.com/fft__/ascend_deepep_hkq .../ascend-megamoe
-git -C .../ascend-megamoe checkout b8cff14854d12aef77b6ae54b5890123759b4d28
+git -C .../ascend-megamoe checkout b8cff14854d12aef77b6ae54b5890123759b4d28  # not the pin
 git -C .../ascend-megamoe submodule update --init 3rdparty/shmem 3rdparty/catlass
 ( cd .../ascend-megamoe && MEGA_MOE_BF16_PYTHON="$EP_ENV_ROOT/operator_megamoe_fsdpturbo/bin/python" \
     bash scripts/build.sh -soc_type Ascend950 )

@@ -55,6 +55,29 @@ def venv_python(path):
     return None
 
 
+def venv_site_packages(path):
+    """Existing ``site-packages`` directories inside ``path``, in deterministic order."""
+    if not path:
+        return []
+    root = Path(path)
+    candidates = []
+    for lib_dir in (root / "lib", root / "lib64"):
+        if lib_dir.is_dir():
+            for match in sorted(lib_dir.glob("python*/site-packages")):
+                if match.is_dir():
+                    candidates.append(str(match))
+    win_site = root / "Lib" / "site-packages"
+    if win_site.is_dir():
+        candidates.append(str(win_site))
+    seen, ordered = set(), []
+    for item in candidates:
+        resolved = str(Path(item).resolve())
+        if resolved not in seen:
+            seen.add(resolved)
+            ordered.append(item)
+    return ordered
+
+
 def resolve(operator_id, root=None):
     """Everything the caller needs to know about where ``operator_id`` runs.
 

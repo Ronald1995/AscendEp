@@ -43,3 +43,24 @@ def test_no_runtime_block_leaves_the_environment_alone(monkeypatch):
     monkeypatch.setenv("LD_LIBRARY_PATH", "/existing")
     _, env = controller.environment_for(_task())
     assert env["LD_LIBRARY_PATH"] == "/existing"
+
+
+def test_isolated_venv_site_packages_precede_inherited_pythonpath(tmp_path, monkeypatch):
+    venv = tmp_path / "mc2_v3_legacy"
+    site = venv / "lib" / "python3.12" / "site-packages"
+    site.mkdir(parents=True)
+    resolved = {
+        "status": "ready",
+        "environment": "mc2_v3_legacy",
+        "isolated": True,
+        "path": str(venv),
+        "interpreter": str(venv / "bin" / "python"),
+        "runtime": {},
+    }
+    monkeypatch.setattr(controller.operator_environments, "resolve", lambda backend: resolved)
+    monkeypatch.setenv("PYTHONPATH", "/usr/local/Ascend/cann-9.2.1/python/site-packages")
+    _, env = controller.environment_for(_task(backend_id="mc2_dispatch_cann_v3"))
+    entries = env["PYTHONPATH"].split(os.pathsep)
+    assert entries[0] == str(controller.ROOT)
+    assert entries[1] == str(site)
+    assert "/usr/local/Ascend/cann-9.2.1/python/site-packages" in entries[2:]
