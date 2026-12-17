@@ -12,6 +12,7 @@ import torch
 
 from operators import compat
 from operators.ascendep import AscendEPBackend
+from operators.mxfp import validate_mxfp8_moe_forward
 
 
 class MegaMoELueELUBackend(AscendEPBackend):
@@ -35,9 +36,13 @@ class MegaMoELueELUBackend(AscendEPBackend):
             gate_up, axis=-1, dst_type=torch.float8_e4m3fn)
         down_fp8, down_scale = torch_npu.npu_dynamic_mx_quant(
             down, axis=-1, dst_type=torch.float8_e4m3fn)
-        self.w1, self.w2 = transform_weights_for_mega_moe(
+        self.quantized_weights = (
             (gate_fp8, gate_scale.view(torch.float8_e8m0fnu)),
             (down_fp8, down_scale.view(torch.float8_e8m0fnu)),
+        )
+        self.w1, self.w2 = transform_weights_for_mega_moe(
+            self.quantized_weights[0],
+            self.quantized_weights[1],
             "swiglu",
         )
         # The kernel's MXFP8 mode is an inference path: every tensor it receives must
@@ -70,6 +75,13 @@ class MegaMoELueELUBackend(AscendEPBackend):
             # The kernel's MXFP8 mode accepts only its default math: no clamp, no grads.
             fp8_fp4_mega_moe(y, self.w1, self.w2, buffer, x=x)
             return y
+
+    def validate_forward(self, work, output):
+        return validate_mxfp8_moe_forward(
+            self.context, work, output,
+            self.quantized_weights[0], self.quantized_weights[1],
+            clamp=False, scope="lueelu_megamoe_mxfp8_unfused_fp32_reference",
+        )
 
     def finalize(self):
         buffer = getattr(self, "buffer", None)

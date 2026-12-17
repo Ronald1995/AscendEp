@@ -265,3 +265,19 @@ def test_a_run_without_results_still_reports(task_for, manifest_for, run_report)
         assert section in run.text, section
     assert "no pair of backends" in run.text.lower() or "Why No Backend Can Be Ranked" in run.text
     assert "missing" in run.text
+
+
+def test_environment_view_finds_npu_models_past_unexecuted_rows(
+        task_for, record_for, manifest_for, run_report):
+    tasks = [task_for("COMM-001", index=0, device="npu"),
+             task_for("COMM-001", index=1, device="npu", backend_id="allgather_hccl")]
+    manifest = manifest_for(tasks, run_id="npu-second-row",
+                            environment={**manifest_for(tasks)["environment"], "npu_models": None})
+    unsupported = record_for(manifest, tasks[0], "unsupported")
+    unsupported["environment"] = {**unsupported["environment"], "npu_models": None}
+    passed = record_for(manifest, tasks[1], "passed", p50=1.2)
+    passed["environment"] = {**passed["environment"], "npu_models": ["Ascend950DT_9582"]}
+    run = run_report(tasks, [unsupported, passed], run_id="npu-second-row",
+                     environment=manifest["environment"])
+    assert "Ascend950DT_9582" in run.text
+    assert "the run did not touch an NPU" not in run.text

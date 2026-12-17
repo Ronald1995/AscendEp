@@ -1637,6 +1637,19 @@
         "min_tokens": 1,
         "equal_tokens": true,
         "contiguous_placement": true,
+        "numeric_contract": {
+          "activation_dtype": "mxfp8_e4m3",
+          "weight_dtype": "mxfp8_e4m3",
+          "accumulation_dtype": null,
+          "output_dtype": "bfloat16",
+          "quantization": "blockwise",
+          "block_size": 32,
+          "scale_format": "e8m0",
+          "shared_expert": false,
+          "reference": "mxfp8_dequantized_reference",
+          "path_class": "mxfp8",
+          "evidence": "operators/megamoe_cann/backend.py: dispatch_quant_mode=4 uses npu_dynamic_mx_quant(axis=-1, dst_type=float8_e4m3fn) with float8_e8m0fnu per-32 scales for weights and internal MXFP8 activation quantization"
+        },
         "unadapted": {
           "dynamic_shapes": "Symmetric window resize and reuse are pending"
         }
@@ -1645,7 +1658,7 @@
         "type": "native_fused",
         "communication": {
           "implementation": "fused_native",
-          "api": "cann_ops_transformer.ops.mega_moe (A16W16)",
+          "api": "cann_ops_transformer.ops.mega_moe (A8W8-FP / MXFP8)",
           "source_repository": "https://gitcode.com/cann/ops-transformer",
           "source_commit": "68a67e130417593f37ea3cece1ebfb4be366b95f"
         },
@@ -1701,6 +1714,19 @@
         "routing": [
           "balanced"
         ],
+        "numeric_contract": {
+          "activation_dtype": "mxfp8_e4m3",
+          "weight_dtype": "mxfp8_e4m3",
+          "accumulation_dtype": null,
+          "output_dtype": "bfloat16",
+          "quantization": "blockwise",
+          "block_size": 32,
+          "scale_format": "e8m0",
+          "shared_expert": false,
+          "reference": "mxfp8_dequantized_reference",
+          "path_class": "mxfp8",
+          "evidence": "operators/megamoe_lueelu/backend.py: mma_type=fp8xfp8 quantizes weights with npu_dynamic_mx_quant(axis=-1, dst_type=float8_e4m3fn) and float8_e8m0fnu per-32 scales, and fp8_fp4_mega_moe quantizes BF16 activations to MXFP8 internally"
+        },
         "unadapted": {
           "dynamic_shapes": "Native resized workspace lifecycle is pending"
         }

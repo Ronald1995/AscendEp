@@ -9,6 +9,7 @@ with ``dispatch_quant_mode=4`` and runs the single fused kernel.
 import torch
 
 from common.backend import BenchmarkUnavailable, EPBackend
+from operators.mxfp import validate_mxfp8_moe_forward
 
 
 class CANNMegaMoEBackend(EPBackend):
@@ -69,6 +70,14 @@ class CANNMegaMoEBackend(EPBackend):
             sym_buffer=self.buffer, activation="swiglu", activation_clamp=work.limit,
         )
         return output
+
+    def validate_forward(self, work, output):
+        return validate_mxfp8_moe_forward(
+            self.context, work, output,
+            (self.l1_weights[0], self.l1_weights_sf[0]),
+            (self.l2_weights[0], self.l2_weights_sf[0]),
+            clamp=True, scope="cann_megamoe_mxfp8_unfused_fp32_reference",
+        )
 
     def finalize(self):
         if getattr(self, "buffer", None) is not None:

@@ -141,8 +141,11 @@ def environment_view(manifest, rows, raw_capabilities=None):
     """Everything section 1 shows, with the source of each value kept."""
     environment = manifest.get("environment") or {}
     packages = environment.get("packages") or {}
-    npu_row = next((row for row in rows
-                    if ((row.get("config") or {}).get("device") == "npu")), None)
+    npu_row = next(
+        (row for row in rows if (row.get("environment") or {}).get("npu_models")),
+        next((row for row in rows
+              if ((row.get("config") or {}).get("device") == "npu")), None),
+    )
     row_environment = (npu_row or {}).get("environment") or {}
     topology = (manifest.get("matrix") or {}).get("topology") or {}
     mapping = None

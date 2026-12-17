@@ -21,6 +21,8 @@ from schemas import result
 #: the declaration must carry.
 QUANTIZED = {
     "alltoallv_quant_gmm_cann": "mxfp8",
+    "megamoe_cann": "mxfp8",
+    "megamoe_lueelu": "mxfp8",
     "megamoe_deepgemm_ascend": "mxfp8_mxfp4",
     "dispatch_ffn_combine_sglang": "w8a8",
     "fused_deep_moe_sglang": "mxfp8",
