@@ -799,6 +799,7 @@
         "top_k": 6,
         "swiglu_limit": 10,
         "min_tokens": 1,
+        "max_tokens": 512,
         "equal_tokens": true,
         "contiguous_placement": true,
         "unadapted": {
@@ -2292,6 +2293,7 @@
           8
         ],
         "min_tokens": 1,
+        "max_tokens": 256,
         "equal_tokens": true,
         "contiguous_placement": true,
         "hardware": [
