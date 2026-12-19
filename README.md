@@ -15,11 +15,23 @@ This repository is the standalone home of the benchmark that used to live under
 3. **What is *not* verified?** — every unsupported, unimplemented, blocked or unverified
    point keeps its status and its reason, in the manifest and in the report.
 
+## Latest Results & Interactive Dashboard
+
+- **Interactive Web Dashboard (GitHub Pages):** [https://ronald1995.github.io/AscendEp/](https://ronald1995.github.io/AscendEp/)
+- **Latest Curated Reports (Markdown / CSV / JSON):** [ascend_ep/reports/latest/README.md](ascend_ep/reports/latest/README.md)
+- **Current Verified Snapshot:** 8× `Ascend950DT_9582` · CANN `9.2.1` · `npu_only` · **32 / 32** runnable EP8 operators passed NPU Smoke (`5/5` levels L0–L4, `15/15` execution paths, `0 COVERAGE_GAP`) and **5** formal EP8 benchmark suites (`184` passed tasks covering all `32` runnable operators).
+- **Auto-Deployment:** `.github/workflows/pages.yml` deploys `docs/` to GitHub Pages on pushes to `main` (or enable GitHub Pages from `main` / `/docs` in repository settings). Refresh both the report archive and dashboard data after a new run via `python scripts/build_dashboard.py`.
+
 ## Repository layout
 
 ```text
 AscendEp/
 ├── README.md                      this file
+├── .github/workflows/pages.yml    GitHub Pages auto-deployment workflow for docs/
+├── docs/                          static interactive benchmark dashboard (GitHub Pages root)
+│   ├── index.html                 zero-dependency interactive frontend (charts, tables, filters)
+│   ├── assets/                    dashboard stylesheet and client logic
+│   └── data/latest.{json,js}      generated benchmark & smoke dataset
 ├── .agents/skills/ascend-ep-benchmark/SKILL.md    the Agent Skill (see §6)
 └── ascend_ep/
     ├── ep.md                      EP overview and operator index
@@ -31,7 +43,8 @@ AscendEp/
     │   ├── 05_results/            raw results, workflow state, archived reports
     │   └── 06_analysis/           bandwidth, overlap, load-balance and scaling analyses
     ├── packages/                  native artifacts and the offline wheelhouse
-    ├── reports/                   delivered reports
+    ├── reports/
+    │   └── latest/                curated latest NPU smoke & EP8 benchmark reports
     └── third_party/               pinned third-party checkouts (the offline payload)
 ```
 

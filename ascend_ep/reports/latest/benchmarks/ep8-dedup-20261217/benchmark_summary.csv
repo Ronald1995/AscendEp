@@ -1,0 +1,504 @@
+task_id,backend_id,case_id,benchmark_level,device,status,p50_ms,p95_ms,p99_ms,tokens_per_second,payload_GBps,error_reason
+COMM-001-60bd57ee8c97babc,allgather_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-79f271f64a9f4888,allgather_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-bd61c39645c7090c,allgather_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-2513a27dc9362172,allgather_hccl,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-7f531d15718651dc,allgather_hccl,COMM-001,L1,npu,passed,3.03902,3.13069195,3.449545339999999,10782423.281189332,1082.0377411139118,
+COMM-001-b1b87154a63efdd9,allgather_hccl,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-094c57293c04c407,allgather_megatron,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-291f0423dcde19c0,allgather_megatron,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-675854c4292d9808,allgather_megatron,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-bd4e8f23f5abbd9d,allgather_overlap_mindspeed,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-e9cfab523f68a356,allgather_overlap_mindspeed,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-e9f5edc2452cf050,allgather_overlap_mindspeed,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-85921dfe34c5b77b,alltoall_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-ec72968c36610944,alltoall_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-f9de27596eeaa0b8,alltoall_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-648fe7476e93d138,alltoall_hccl,COMM-001,L1,npu,passed,5.122838,5.3421024500000005,5.824676289999998,6396454.465278816,511.2458180407032,
+COMM-001-89af7b16b27c77d8,alltoall_hccl,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-d91ff73f426923b3,alltoall_hccl,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-02362357d0295b48,alltoall_megatron,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-3ba1caf00e413df4,alltoall_megatron,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-ae744517f61a40a8,alltoall_megatron,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-08585bb80b1c183d,alltoallv_gmm_cann,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-99e29466a73bb193,alltoallv_gmm_cann,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-fe20084d2901478f,alltoallv_gmm_cann,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-1bfbc72f98881f19,alltoallv_quant_gmm_cann,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-2a2a1912760e035d,alltoallv_quant_gmm_cann,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-e959085aab5b1185,alltoallv_quant_gmm_cann,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-9de6fccd74a1ca21,chunkmoe_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-b9fe79a31f8fee35,chunkmoe_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-c7674d872c72ff94,chunkmoe_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-0dc50a79d6d5f744,deepep_ascend,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-7f55b412b756a5b0,deepep_ascend,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-a4715bb33a2d9786,deepep_ascend,COMM-001,L1,npu,passed,19.84153,23.20113225,27.44432057,1651485.5457215246,,
+COMM-001-07bf61c7951eff9a,deepep_cann,COMM-001,L1,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+COMM-001-b0be8da5e05b4f0a,deepep_cann,COMM-001,L1,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+COMM-001-bd3dbdccf815b3f3,deepep_cann,COMM-001,L1,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+COMM-001-84ae567095e4cb6b,deepep_direct_lueelu,COMM-001,L1,npu,passed,3.228463,3.529186749999999,3.9558667599999993,10149721.39993551,,
+COMM-001-91fb1a43f82742bb,deepep_direct_lueelu,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-a2b75b02276cdf37,deepep_direct_lueelu,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-418a4e6566beff2a,deepep_lueelu,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-e204e94f75f72e6b,deepep_lueelu,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-f976d6a5ce0511d9,deepep_lueelu,COMM-001,L1,npu,passed,19.723816,21.19859345,24.44241960999999,1661341.801201147,,
+COMM-001-0847bcdae19d163a,deepep_sglang,COMM-001,L1,npu,not_implemented,,,,,,Native dispatch exists. Standalone layout validation is pending.
+COMM-001-66ad9a24f99c44f1,deepep_sglang,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-7a615a63529df54a,deepep_sglang,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-65545ce6c73cbf53,domino_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-9ecf895b008939ab,domino_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-da5aaffeabf093ad,domino_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-2e8e201d0dbbc94b,ep_gmm_fused_lueelu,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-611a12a8f8684965,ep_gmm_fused_lueelu,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-df5b0d0e36d0f6d7,ep_gmm_fused_lueelu,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-5790f9f64b83203f,fused_deep_moe_sglang,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-5d4087b48f44277f,fused_deep_moe_sglang,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-c8fab4eecd0b7b7f,fused_deep_moe_sglang,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-41f267139fd97d27,fused_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-6d0fe7d53de658bb,fused_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-e5ee5349651f6f7d,fused_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-656c5b87d1d837df,mc2_combine_add_rmsnorm_cann,COMM-001,L1,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+COMM-001-8507236fded983c8,mc2_combine_add_rmsnorm_cann,COMM-001,L1,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+COMM-001-c5f1cbe4cb5c2ddb,mc2_combine_add_rmsnorm_cann,COMM-001,L1,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+COMM-001-44169626c0fb467d,mc2_dispatch_cann,COMM-001,L1,npu,unsupported,,,,,,a single 950DT V2 invocation supports at most 512 tokens per rank
+COMM-001-7e88ee5f5abc5b4f,mc2_dispatch_cann,COMM-001,L1,npu,unsupported,,,,,,a single 950DT V2 invocation supports at most 512 tokens per rank
+COMM-001-da66b07f1e965b0d,mc2_dispatch_cann,COMM-001,L1,npu,unsupported,,,,,,a single 950DT V2 invocation supports at most 512 tokens per rank
+COMM-001-17fdf715bc3028a9,mc2_dispatch_cann_v1,COMM-001,L1,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+COMM-001-217603658271ee88,mc2_dispatch_cann_v1,COMM-001,L1,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+COMM-001-a6f8248431f8d747,mc2_dispatch_cann_v1,COMM-001,L1,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+COMM-001-47923467fd0944fe,mc2_dispatch_cann_v3,COMM-001,L1,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+COMM-001-52ba6b38873fedb8,mc2_dispatch_cann_v3,COMM-001,L1,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+COMM-001-8983cc8d9bbc3259,mc2_dispatch_cann_v3,COMM-001,L1,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+COMM-001-07e060123bc2db03,mc2_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-1d102bd10a197cdf,mc2_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-7683a34e2c4f993b,mc2_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-8328a37a1b6a7bb3,megamoe_cann,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-8758cd07600b7f5c,megamoe_cann,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-de81fcdf70496485,megamoe_cann,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-307680eba771dd15,megamoe_deepgemm_ascend,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-80a87b4a42caed96,megamoe_deepgemm_ascend,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-e433a169cefa7610,megamoe_deepgemm_ascend,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-503b0b67dc67f680,megamoe_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-78209126f1570a4d,megamoe_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-c8248265075f9b25,megamoe_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-cd03c215ef12352c,megamoe_lueelu,COMM-001,L1,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+COMM-001-fe4f372a04f18527,megamoe_lueelu,COMM-001,L1,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+COMM-001-ff7650f16f161851,megamoe_lueelu,COMM-001,L1,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+COMM-001-2dc8aa9e6c398778,megamoe_td,COMM-001,L1,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+COMM-001-c6c48c2a8d6662bb,megamoe_td,COMM-001,L1,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+COMM-001-ee27213950bacdc8,megamoe_td,COMM-001,L1,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+COMM-001-15e058f94b3d1206,moonep,COMM-001,L1,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+COMM-001-885798a4ce0c5c27,moonep,COMM-001,L1,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+COMM-001-89f6aef7ca34eeeb,moonep,COMM-001,L1,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+COMM-001-1f239a0f66531af1,moonep_dynamic_planner,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-998ff4b230ad16a4,moonep_dynamic_planner,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-b4804631ac817b7c,moonep_dynamic_planner,COMM-001,L1,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+COMM-001-1cce7f42c8e41695,moonep_server_dedup,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-7d8c8681cd3326de,moonep_server_dedup,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-f430f197fe8dd6d2,moonep_server_dedup,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-010-784b367b486abf16,allgather_fsdpturbo,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-83d65229a1b443a5,allgather_fsdpturbo,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-8bda33b280451655,allgather_fsdpturbo,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-352d69b01644b4a0,allgather_hccl,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-48cbe5cd5fb3c8f5,allgather_hccl,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-8f62dd74b64121cf,allgather_hccl,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-17eba3e69a680a6a,allgather_megatron,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-5cdd73cbbb34c216,allgather_megatron,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-8bcf407f1705fd56,allgather_megatron,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-63b9479711790e99,allgather_overlap_mindspeed,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-96cbe2e34b35bace,allgather_overlap_mindspeed,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-e1ca763ecb05acc9,allgather_overlap_mindspeed,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-b7ae57e634d6d609,alltoall_fsdpturbo,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-c42e191aa90c2279,alltoall_fsdpturbo,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-fa8e282a78fdb97c,alltoall_fsdpturbo,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-0de571baf0a25e00,alltoall_hccl,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-8c7ad2dbcb2a7248,alltoall_hccl,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-bae42f68fabcba70,alltoall_hccl,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-5b22aebb5493735b,alltoall_megatron,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-ad7783f36d157cf7,alltoall_megatron,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-c87aeaed24158e49,alltoall_megatron,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-5c0e781fd7891232,alltoallv_gmm_cann,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-7b037dd65622e94b,alltoallv_gmm_cann,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-9d77ce50792cbc9b,alltoallv_gmm_cann,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-05303d1c6ae222e2,alltoallv_quant_gmm_cann,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-10827ec171fce3c0,alltoallv_quant_gmm_cann,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-39496e30023a76ec,alltoallv_quant_gmm_cann,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-49471e72675f1cc9,chunkmoe_fsdpturbo,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-63219c4186d790ae,chunkmoe_fsdpturbo,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-b258f0d4e71a55e3,chunkmoe_fsdpturbo,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-355372b621bf3349,deepep_ascend,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-507bcd7c8eb2c926,deepep_ascend,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-6c93e50630a7b251,deepep_ascend,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-210f05b2efa0da37,deepep_cann,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-b23710c3edb218e8,deepep_cann,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-b4ccf8a2d9de9091,deepep_cann,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-60e8e5746c8afd4b,deepep_direct_lueelu,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-ef7c21f156a27731,deepep_direct_lueelu,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-f20b23b98eaac3ed,deepep_direct_lueelu,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-5c75198f86c15b12,deepep_lueelu,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-7ab5c4a1bf7e0df9,deepep_lueelu,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-82a33f1bbdaf0b73,deepep_lueelu,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-07d9d260f5aceffb,deepep_sglang,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-13366a55ff907077,deepep_sglang,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-2cfafc89cdf1985a,deepep_sglang,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-5862616ad10d696d,domino_fsdpturbo,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-9235fb048de11d96,domino_fsdpturbo,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-e2af20cafdd34859,domino_fsdpturbo,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-692f273c882dd76a,ep_gmm_fused_lueelu,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-8dcb2b3ad4e14a71,ep_gmm_fused_lueelu,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-afddf3a427437d68,ep_gmm_fused_lueelu,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-2298d8d39dfd5ad1,fused_deep_moe_sglang,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-a7161f851168c0c9,fused_deep_moe_sglang,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-eb50969a1088e883,fused_deep_moe_sglang,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-423de0f98f659c33,fused_fsdpturbo,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-78d7d66d25114b6d,fused_fsdpturbo,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-bc114a6718e65e19,fused_fsdpturbo,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-11dbeb15da3439d5,mc2_combine_add_rmsnorm_cann,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-bb74c8b11229c336,mc2_combine_add_rmsnorm_cann,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-db80ce937daebed6,mc2_combine_add_rmsnorm_cann,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-11e923a1fadd28a7,mc2_dispatch_cann,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-4c7180a0d0b4b3fa,mc2_dispatch_cann,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-a94ade5d3a8a4143,mc2_dispatch_cann,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-35a0b40593965a59,mc2_dispatch_cann_v1,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-6b413b435c9261d7,mc2_dispatch_cann_v1,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-ffd5afe1c71fda96,mc2_dispatch_cann_v1,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-0498d7fe3f5b3761,mc2_dispatch_cann_v3,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-38d23893a606db56,mc2_dispatch_cann_v3,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-84a51b08f47cc506,mc2_dispatch_cann_v3,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-3ebad3d38f7a0bd8,mc2_fsdpturbo,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-4c8c0d54ddf5a4a7,mc2_fsdpturbo,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-ca2ad7d11ca422e7,mc2_fsdpturbo,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-25cf47093a30b604,megamoe_cann,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-8f034f81626266b3,megamoe_cann,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-f954c23d4256988a,megamoe_cann,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-480ff818c1820ae8,megamoe_deepgemm_ascend,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-9fd8745447e4414d,megamoe_deepgemm_ascend,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-c4fabbb6f7733088,megamoe_deepgemm_ascend,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-10cf1a983e91ea9c,megamoe_fsdpturbo,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-bf30ab165e55efeb,megamoe_fsdpturbo,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-bfcba53a5e080126,megamoe_fsdpturbo,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-a489f2d93b425dc6,megamoe_lueelu,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-c502fa4fc12afd6f,megamoe_lueelu,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-fa440c0bce360e52,megamoe_lueelu,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-4f4624e498a8a06b,megamoe_td,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-4fef15d694dc24f5,megamoe_td,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-99c2968d4e3bc903,megamoe_td,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-0d2feb7cc0e64aac,moonep,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-36d0ccf250c4af33,moonep,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-84afe699464f99f8,moonep,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-13a377659baef905,moonep_dynamic_planner,COMM-010,L1,npu,unsupported,,,,,,no server dedup path
+COMM-010-781588a7642d3be5,moonep_dynamic_planner,COMM-010,L1,npu,unsupported,,,,,,no rank dedup path
+COMM-010-a3b050a722c18b6c,moonep_dynamic_planner,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-30da603511f6b4bb,moonep_server_dedup,COMM-010,L1,npu,not_applicable,,,,,,deduplicated dispatch has no dedup path; the None control for this suite is COMM-001 with dedup.mode=none
+COMM-010-861b2ba17153e8c5,moonep_server_dedup,COMM-010,L1,npu,passed,4.8230365,5.006938,5.468615249999999,6794060.1320350785,,
+COMM-010-d06ccb36a8285ee2,moonep_server_dedup,COMM-010,L1,npu,passed,3.8369795,4.05667095,4.499429519999999,8540050.839468911,,
+MOE-001-11aeeb953ebc2aad,allgather_fsdpturbo,MOE-001,L3,npu,passed,16.8501285,16.96388245,17.994471299999997,1944673.596999572,,
+MOE-001-c643957cb8baa985,allgather_fsdpturbo,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-daa8afea46e18b4a,allgather_fsdpturbo,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-2c8d77e9accb46a3,allgather_hccl,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-83cf437a79749b7f,allgather_hccl,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-e9243ba5131801ce,allgather_hccl,MOE-001,L3,npu,passed,29.396009,29.5082135,29.908217349999997,1114709.14299965,,
+MOE-001-11d52f06b6152844,allgather_megatron,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-980621c8c2ab8b0f,allgather_megatron,MOE-001,L3,npu,passed,12.871441,13.012846,14.056836759999998,2545791.1045080344,,
+MOE-001-aba14f44d4eb3706,allgather_megatron,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-5c7dab54958bed42,allgather_overlap_mindspeed,MOE-001,L3,npu,passed,13.139977,13.755390199999999,16.007352489999995,2493763.8779733023,,
+MOE-001-880467dfe394105e,allgather_overlap_mindspeed,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-8842ee7b9c77afc3,allgather_overlap_mindspeed,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-3e8150e68af5b587,alltoall_fsdpturbo,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-4eb52ff2dda8d007,alltoall_fsdpturbo,MOE-001,L3,npu,passed,19.066595,19.154152449999998,19.22344509,1718607.8584036636,,
+MOE-001-b3f68353e23cc7a1,alltoall_fsdpturbo,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-8e0a83be55772f8b,alltoall_hccl,MOE-001,L3,npu,passed,18.9839055,19.527478849999998,19.924981439999996,1726093.7165958819,,
+MOE-001-c6186ef77435c0b3,alltoall_hccl,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-d44ba06a5dade767,alltoall_hccl,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-002b8cdf98f56c94,alltoall_megatron,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-46d2f0c884b9caf6,alltoall_megatron,MOE-001,L3,npu,passed,18.124537,18.5920698,19.449488669999997,1807935.8385816973,,
+MOE-001-d40ead4ae86386ea,alltoall_megatron,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-918cea0bce6ec3de,alltoallv_gmm_cann,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-c1b1dffc4c0bb9a0,alltoallv_gmm_cann,MOE-001,L3,npu,passed,14.112895,14.2308725,15.034145109999999,2321848.210448671,,
+MOE-001-c9637cccd64debff,alltoallv_gmm_cann,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-0070b8b83dc32046,alltoallv_quant_gmm_cann,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-974dc6158252f1de,alltoallv_quant_gmm_cann,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-d1f28b1e728a3bb2,alltoallv_quant_gmm_cann,MOE-001,L3,npu,unsupported,,,,,,operation requires moe_forward
+MOE-001-27f60a4a8d44c0c3,chunkmoe_fsdpturbo,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-751710be5ae49796,chunkmoe_fsdpturbo,MOE-001,L3,npu,passed,13.964102,14.1435694,15.343635229999997,2346588.4164982466,,
+MOE-001-c6f880a7eb55275c,chunkmoe_fsdpturbo,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-704b1cc2fefc49c7,deepep_ascend,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-9861e4e095b21392,deepep_ascend,MOE-001,L3,npu,passed,31.6631895,33.46710045,33.958743,1034892.5840209496,,
+MOE-001-c32426378574f5ed,deepep_ascend,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-0581a042f1cf307b,deepep_cann,MOE-001,L3,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+MOE-001-659003191862bd3b,deepep_cann,MOE-001,L3,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+MOE-001-d111d6dbccbf23af,deepep_cann,MOE-001,L3,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+MOE-001-187d8293f0d804fa,deepep_direct_lueelu,MOE-001,L3,npu,passed,15.4313125,15.8977579,16.44545116,2123474.591030413,,
+MOE-001-63103be2e7cec14e,deepep_direct_lueelu,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-eed3b5a1f3a588af,deepep_direct_lueelu,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-33de3dc3d4d45010,deepep_lueelu,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-412a12f425f17ac1,deepep_lueelu,MOE-001,L3,npu,passed,31.692704,33.889784799999994,35.51644303,1033928.8184435131,,
+MOE-001-ea1471de6ef410b1,deepep_lueelu,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-61130be5140b1f91,deepep_sglang,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-70ec707356b34b06,deepep_sglang,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-a6ff65391eca6950,deepep_sglang,MOE-001,L3,npu,passed,18.1116475,18.367946449999998,18.654087899999997,1809222.490665192,,
+MOE-001-b10ef301e3640532,domino_fsdpturbo,MOE-001,L3,npu,passed,13.925192,15.463233049999996,17.982016249999997,2353145.292359344,,
+MOE-001-b5be917d99724015,domino_fsdpturbo,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-f27191400d30cae5,domino_fsdpturbo,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-43008da43530a97d,ep_gmm_fused_lueelu,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-9eb19beb181ff479,ep_gmm_fused_lueelu,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-e91b9c38e29cc372,ep_gmm_fused_lueelu,MOE-001,L3,npu,passed,15.058264,15.1144255,15.15958799,2176080.8550042687,,
+MOE-001-0b01bd66e831121d,fused_deep_moe_sglang,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-5d825c7d7c540c47,fused_deep_moe_sglang,MOE-001,L3,npu,runtime_failed,,,,,,"call aclnnFusedDeepMoe failed, detail:[PID: 143225] 2026-12-17-15:45:28.172.337 Execution_Error(EZ1008): Failed to execute operator FusedDeepMoe_0. Reason: Failed to execute tiling function.
+        Solution: 1.If the tiling function does not exist, check whether the tiling function is registered successfully. 2.If the tiling function fails to be executed, check the implementation logic of the tiling function.
+TraceBack (most recent call last):
+        batchSize(bs) must <= 256.[FUNC:CheckData][FILE:fused_deep_moe_tiling.cpp][LINE:629]
+        CheckData failed.[FUNC:FusedDeepMoeTilingFuncImpl][FILE:fused_deep_moe_tiling.cpp][LINE:968]
+        Failed to execute operator FusedDeepMoe_0. Reason: Failed to execute tiling function.
+        Check NnopbaseExecutorDoTiling(executor) failed
+        Check NnopbaseExecutorTilingAndUpdateBinInfo(executor) failed
+        Check NnopbaseExecutorMatchCache(executor) failed
+        Check NnopbaseRunForWorkspace(*executor, workspaceSize) failed
+"
+MOE-001-bbe995d64a78aad7,fused_deep_moe_sglang,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-42e5820504b01f0e,fused_fsdpturbo,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-4ad1f6c7717f00a9,fused_fsdpturbo,MOE-001,L3,npu,passed,17.104373,17.48991435,17.98763719,1915767.3888426078,,
+MOE-001-a631f43a1bf2d901,fused_fsdpturbo,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-3c9ad00605bfb043,mc2_combine_add_rmsnorm_cann,MOE-001,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-001-9d15ac0ca4f5d1a4,mc2_combine_add_rmsnorm_cann,MOE-001,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-001-b078f8aed2ebbb7f,mc2_combine_add_rmsnorm_cann,MOE-001,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-001-2c93dacbcfb91935,mc2_dispatch_cann,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-32bf44352b631d38,mc2_dispatch_cann,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-37815d005978d20b,mc2_dispatch_cann,MOE-001,L3,npu,runtime_failed,,,,,,"npu_moe_distribute_dispatch_v2:../third_party/op-plugin/op_plugin/ops/opapi/MoeDistributeDispatchV2KernelOpApi.cpp:280 NPU function error: call aclnnMoeDistributeDispatchV4 failed, error code is 561002
+[ERROR] 2026-12-17-15:46:29 (PID:144458, Device:0, RankID:0) ERR00100 PTA call acl api failed.
+[PID: 144458] 2026-12-17-15:46:29.568.844 Execution_Error(EZ1008): Failed to execute operator MoeDistributeDispatchV3_16. Reason: Failed to execute tiling function.
+        Solution: 1.If the tiling function does not exist, check whether the tiling function is registered successfully. 2.If the tiling function fails to be executed, check the implementation logic of the tiling function.
+TraceBack (most recent call last):
+        Get WinSize failed.[FUNC:CheckAndCalWinSize][FILE:moe_distribute_dispatch_v2_tiling.cpp][LINE:1611]
+        Tiling check window size failed.[FUNC:CheckSizeAndSetRelevantCfg][FILE:moe_distribute_dispatch_v2_tiling.cpp][LINE:1948]
+        Check UB/window size or set workspace/hcomm cfg failed.[FUNC:MoeDistributeDispatchA3TilingFuncImplPublic][FILE:moe_distribute_dispatch_v2_tiling.cpp][LINE:2071]
+        Failed to execute operator MoeDistributeDispatchV3_16. Reason: Failed to execute tiling function.
+        Check NnopbaseExecutorDoTiling(executor) failed
+        Check NnopbaseExecutorTilingAndUpdateBinInfo(executor) failed
+        Check NnopbaseExecutorMatchCache(executor) failed
+        Check NnopbaseRunForWorkspace(*executor, workspaceSize) failed
+"
+MOE-001-cc2b848d3c641913,mc2_dispatch_cann_v1,MOE-001,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-001-e8d6170db28d0445,mc2_dispatch_cann_v1,MOE-001,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-001-eeb1969b7d5bb931,mc2_dispatch_cann_v1,MOE-001,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-001-4b094d56c53141c2,mc2_dispatch_cann_v3,MOE-001,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-001-626bc035c460bb73,mc2_dispatch_cann_v3,MOE-001,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-001-aa97f2c36670d3f7,mc2_dispatch_cann_v3,MOE-001,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-001-c54adf0b4f67ec38,mc2_fsdpturbo,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-cad0ba2549b5edba,mc2_fsdpturbo,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-edd4fa4663e4f757,mc2_fsdpturbo,MOE-001,L3,npu,passed,13.593057,13.742841449999998,14.16968707,2410642.4331186134,,
+MOE-001-46800ab00eb4689e,megamoe_cann,MOE-001,L3,npu,correctness_failed,,,,,,output: relative L2 0.0778804 exceeds 0.04
+MOE-001-78ed0d0c65e183dc,megamoe_cann,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-8a3a4ee582482545,megamoe_cann,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-56ae9efe26c6c735,megamoe_deepgemm_ascend,MOE-001,L3,npu,passed,5.669458,6.087191450000001,6.481830919999999,5779741.202774586,,
+MOE-001-ab8bc5b24463fe01,megamoe_deepgemm_ascend,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-f25c9c094fb54b74,megamoe_deepgemm_ascend,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-b7d0a0d928678a6f,megamoe_fsdpturbo,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-b98b4b41fa5d4ec6,megamoe_fsdpturbo,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-e7710bc5761c817b,megamoe_fsdpturbo,MOE-001,L3,npu,passed,10.9853955,11.129106949999999,11.70505349,2982869.392367348,,
+MOE-001-31dd19153d0387a4,megamoe_lueelu,MOE-001,L3,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+MOE-001-c9e3ea6f5503cc4f,megamoe_lueelu,MOE-001,L3,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+MOE-001-e96cfa42e6a9db33,megamoe_lueelu,MOE-001,L3,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+MOE-001-44cc2144718e17d1,megamoe_td,MOE-001,L3,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+MOE-001-aa1678b82d80ea1c,megamoe_td,MOE-001,L3,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+MOE-001-eb6efea911581e17,megamoe_td,MOE-001,L3,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+MOE-001-08a30013d61ab323,moonep,MOE-001,L3,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+MOE-001-1d51f352840a3935,moonep,MOE-001,L3,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+MOE-001-289a185604078943,moonep,MOE-001,L3,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+MOE-001-27fdb05a4c04ee84,moonep_dynamic_planner,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-78dd5dd049449bad,moonep_dynamic_planner,MOE-001,L3,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+MOE-001-e7e72e005c3989df,moonep_dynamic_planner,MOE-001,L3,npu,unsupported,,,,,,operation requires moe_forward
+MOE-001-76ac584bfc4d43d7,moonep_server_dedup,MOE-001,L3,npu,unsupported,,,,,,operation requires moe_forward
+MOE-001-8020f0a15e75b791,moonep_server_dedup,MOE-001,L3,npu,unsupported,,,,,,operation requires moe_forward
+MOE-001-d202cc6f7ecfef54,moonep_server_dedup,MOE-001,L3,npu,unsupported,,,,,,operation requires moe_forward
+LAYER-005-8986af8f3fca4150,allgather_fsdpturbo,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-c7392a87fbb5bdfc,allgather_fsdpturbo,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-f0b2a145b2625d66,allgather_fsdpturbo,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-1766685797fdfbbc,allgather_hccl,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-599a426600df57d2,allgather_hccl,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-f41e19affc5c6457,allgather_hccl,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-0380678c2a3c17d7,allgather_megatron,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-bc080c7f50529937,allgather_megatron,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-fe1b917e1bb9eb7d,allgather_megatron,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-24374618f80f8ddc,allgather_overlap_mindspeed,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-a7fc6884e5aa64e7,allgather_overlap_mindspeed,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-ad712e4b3e4e46f0,allgather_overlap_mindspeed,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-36f6ee475783c5d6,alltoall_fsdpturbo,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-af3706de0f991bb6,alltoall_fsdpturbo,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-da14cde58e927562,alltoall_fsdpturbo,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-777405f20be2bf80,alltoall_hccl,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-8bfba8ad2ac1e1d1,alltoall_hccl,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-8c398ebbebc6e7b7,alltoall_hccl,LAYER-005,L4,npu,passed,37.8071455,38.0115375,38.400685519999996,866714.4680362077,,
+LAYER-005-685ca37384db0014,alltoall_megatron,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-af588147b262244d,alltoall_megatron,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-b5b5e63bbee664da,alltoall_megatron,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-3ddd960e5a115607,alltoallv_gmm_cann,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-61f7d51fe8594c46,alltoallv_gmm_cann,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-fc7ba94f2ddc8af1,alltoallv_gmm_cann,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-1edebc3481a9321c,alltoallv_quant_gmm_cann,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-a461848ddaa3ab88,alltoallv_quant_gmm_cann,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-d9f3ebc1b33cd88b,alltoallv_quant_gmm_cann,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-49ce035a560ce4cc,chunkmoe_fsdpturbo,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-76e844d26ad86777,chunkmoe_fsdpturbo,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-d9988f3da63950b5,chunkmoe_fsdpturbo,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-60d0a8f464e35b43,deepep_ascend,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-a38efe7fd5456b07,deepep_ascend,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-b795b8cf9583139c,deepep_ascend,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-1cfa1829622114a2,deepep_cann,LAYER-005,L4,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+LAYER-005-4b0343da43bae3ca,deepep_cann,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-9703230d9b2c66af,deepep_cann,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-f6be8931b2fb5207,deepep_direct_lueelu,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-faa96c86d986e968,deepep_direct_lueelu,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-fdcc39ae6dc10b69,deepep_direct_lueelu,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-0f2237a6aad4ae60,deepep_lueelu,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-1c44c3d83f6ec0fa,deepep_lueelu,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-f354fc0d83290a81,deepep_lueelu,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-0e4ee61e1b5663e2,deepep_sglang,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-779261db43803a93,deepep_sglang,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-fcfbd5e0d42dd064,deepep_sglang,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-62396f175ac37681,domino_fsdpturbo,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-7d5ff0617fdb149e,domino_fsdpturbo,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-a15872704b71d02f,domino_fsdpturbo,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-4c0c3bb0394ec8b0,ep_gmm_fused_lueelu,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-b31d5b63f742b8b2,ep_gmm_fused_lueelu,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-e81d8b53b264db6a,ep_gmm_fused_lueelu,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-1d010b484bef8ab5,fused_deep_moe_sglang,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-27ccbacaad9cf814,fused_deep_moe_sglang,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-cc6514adc2c07e1c,fused_deep_moe_sglang,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-4def469102e7b109,fused_fsdpturbo,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-9d5cfa741060904f,fused_fsdpturbo,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-e76280ffbd470b42,fused_fsdpturbo,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-c73f722bb852e33b,mc2_combine_add_rmsnorm_cann,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-caf52312763b3c0c,mc2_combine_add_rmsnorm_cann,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-ed7068bdd32a0ec2,mc2_combine_add_rmsnorm_cann,LAYER-005,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+LAYER-005-0e296e07dc43cd97,mc2_dispatch_cann,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-12d3ad28737b313f,mc2_dispatch_cann,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-400fab9faed50bd1,mc2_dispatch_cann,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-10297cf916e7ef09,mc2_dispatch_cann_v1,LAYER-005,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+LAYER-005-62dd932c05d787c0,mc2_dispatch_cann_v1,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-df3d00fa6b6330b7,mc2_dispatch_cann_v1,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-0ba74312456f0cd0,mc2_dispatch_cann_v3,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-752c860216f4d97d,mc2_dispatch_cann_v3,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-b335b6d5ba4cdae1,mc2_dispatch_cann_v3,LAYER-005,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+LAYER-005-456b91dc95a311ef,mc2_fsdpturbo,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-5a3efe339c29b887,mc2_fsdpturbo,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-a018a7ac69fbf6e3,mc2_fsdpturbo,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-0ef14c649fea41bc,megamoe_cann,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-4f20ad927130837c,megamoe_cann,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-e2f6a4267a7174f8,megamoe_cann,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-3f976a32f96847bf,megamoe_deepgemm_ascend,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-90b7e2294d3f6c50,megamoe_deepgemm_ascend,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-9baf8ab125afceb0,megamoe_deepgemm_ascend,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-8f515959b2125fa6,megamoe_fsdpturbo,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-9217a6c9ee4b9576,megamoe_fsdpturbo,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-f09a7a0a94df02bc,megamoe_fsdpturbo,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-1b7bafd8aa7c9509,megamoe_lueelu,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-607fa8e38c4e300c,megamoe_lueelu,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-97fd2338a5824e0e,megamoe_lueelu,LAYER-005,L4,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+LAYER-005-143276bf7a90b7af,megamoe_td,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-41e409ed497d6c1e,megamoe_td,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-6bd2a20a876b7ad7,megamoe_td,LAYER-005,L4,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+LAYER-005-02226391f65ef9f3,moonep,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-21d74b87f782705e,moonep,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-ee17af8b94fc161d,moonep,LAYER-005,L4,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+LAYER-005-122ddb83552f0692,moonep_dynamic_planner,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-9535672e1b548613,moonep_dynamic_planner,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-b5ed27d4a5a2a6de,moonep_dynamic_planner,LAYER-005,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-005-59dbdb16f0931e73,moonep_server_dedup,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=server
+LAYER-005-b5b483e559e41765,moonep_server_dedup,LAYER-005,L4,npu,not_applicable,,,,,,this case measures rank dedup; the plan selects dedup.mode=none
+LAYER-005-c029b4b7639bce0a,moonep_server_dedup,LAYER-005,L4,npu,passed,57.199504,57.988736450000005,58.37266439,572872.1004294023,,
+LAYER-006-93b855f123e8a744,allgather_fsdpturbo,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-b85fd729644bbb6d,allgather_fsdpturbo,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-c6ac0e225c3d27c5,allgather_fsdpturbo,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-2dcf38d076490bed,allgather_hccl,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-4eef050112a21b13,allgather_hccl,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-fdd2a41d70f59edf,allgather_hccl,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-4b156725ad0c9f7c,allgather_megatron,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-bef60358199e0f2e,allgather_megatron,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-cae1d1f1c551b146,allgather_megatron,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-2fe7b61220da6206,allgather_overlap_mindspeed,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-4080fe7a08fffdcd,allgather_overlap_mindspeed,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-bf65b9bdff728cb4,allgather_overlap_mindspeed,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-45a731b3f195e4f1,alltoall_fsdpturbo,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-8d4c77d8a4b64bf5,alltoall_fsdpturbo,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-d3f2bb6b075b1f31,alltoall_fsdpturbo,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-2be6ff3008233dcf,alltoall_hccl,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-b3b4550c8202f0eb,alltoall_hccl,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-e8908447a06d7e0c,alltoall_hccl,LAYER-006,L4,npu,passed,37.9358785,38.447580450000004,39.86938385999999,863773.3274056115,,
+LAYER-006-16116bec2f7340e1,alltoall_megatron,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-81ddb7191198004a,alltoall_megatron,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-b60a401665271399,alltoall_megatron,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-0126bc5c3ddf8e6d,alltoallv_gmm_cann,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-a518e58ae6b6f83d,alltoallv_gmm_cann,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-aa51d053a63025cf,alltoallv_gmm_cann,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-4c9ea2d0c78b44c0,alltoallv_quant_gmm_cann,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-783260687432e719,alltoallv_quant_gmm_cann,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-8258527372575459,alltoallv_quant_gmm_cann,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-2c2c57ffb2c50428,chunkmoe_fsdpturbo,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-5d0b27f9feacb977,chunkmoe_fsdpturbo,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-853e7a9741cbd2e2,chunkmoe_fsdpturbo,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-0300cf80d0118cee,deepep_ascend,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-1ca8634072ecf351,deepep_ascend,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-93d6d4dc91055613,deepep_ascend,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-5527c0c1f7f48b77,deepep_cann,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-b2b6c93acc1978f8,deepep_cann,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-fdee1c880e4ebc5b,deepep_cann,LAYER-006,L4,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+LAYER-006-035ce03ed4c7b2ff,deepep_direct_lueelu,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-1a3ed9e79a0eadb0,deepep_direct_lueelu,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-d248655c800ff830,deepep_direct_lueelu,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-961593690810f5f9,deepep_lueelu,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-cc8be20192b04e84,deepep_lueelu,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-d9e70fd2c82bf8e2,deepep_lueelu,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-452e453b02007d23,deepep_sglang,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-7465e26898150a31,deepep_sglang,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-deac6eeef1dd0821,deepep_sglang,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-29f0a18f207efe8d,domino_fsdpturbo,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-2cd5baff9965012f,domino_fsdpturbo,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-cfce8c41f4d52400,domino_fsdpturbo,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-b487c32abbe21409,ep_gmm_fused_lueelu,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-d0c4aa692278347c,ep_gmm_fused_lueelu,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-ee52cc1d03903195,ep_gmm_fused_lueelu,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-516d80708704ad3f,fused_deep_moe_sglang,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-b5cc92d22a74825d,fused_deep_moe_sglang,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-fc782dc40ab2d781,fused_deep_moe_sglang,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-059aaa431ba7bb78,fused_fsdpturbo,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-68b4f85da1e219c3,fused_fsdpturbo,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-c618be547a2fc78c,fused_fsdpturbo,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-8bc3892a552aaac7,mc2_combine_add_rmsnorm_cann,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-8ccc635c92c9177a,mc2_combine_add_rmsnorm_cann,LAYER-006,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+LAYER-006-dc611ab82607df00,mc2_combine_add_rmsnorm_cann,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-09c98520d0c8c7fa,mc2_dispatch_cann,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-c43a6738508c4149,mc2_dispatch_cann,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-f636b098a400663e,mc2_dispatch_cann,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-1cc8befed6ec643f,mc2_dispatch_cann_v1,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-2ec0ccad808ef164,mc2_dispatch_cann_v1,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-ec011181cd5f0c87,mc2_dispatch_cann_v1,LAYER-006,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+LAYER-006-14e85e3ff2502426,mc2_dispatch_cann_v3,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-41a8a828ef93983d,mc2_dispatch_cann_v3,LAYER-006,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+LAYER-006-fedac906cdc3b52f,mc2_dispatch_cann_v3,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-6ea74696c8e38f53,mc2_fsdpturbo,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-a1514330dc492477,mc2_fsdpturbo,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-a4bfb496d2c60885,mc2_fsdpturbo,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-3ae86d94f2c86351,megamoe_cann,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-56d3b89b9d48b6c0,megamoe_cann,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-c3a7ec4ed07976d6,megamoe_cann,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-0ca459e2ae05cc4a,megamoe_deepgemm_ascend,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-8f2fd15b8db3cb1d,megamoe_deepgemm_ascend,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-f399cc000f342b0c,megamoe_deepgemm_ascend,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-0d9e982f8b8743c9,megamoe_fsdpturbo,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-4289e3c8311b6bd2,megamoe_fsdpturbo,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-bab2c8fa90038b71,megamoe_fsdpturbo,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-9d525429589dd95e,megamoe_lueelu,LAYER-006,L4,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+LAYER-006-c49d4c078844ce20,megamoe_lueelu,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-e9fc57b8dcb2ad11,megamoe_lueelu,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-56a0b54de4ba7345,megamoe_td,LAYER-006,L4,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+LAYER-006-5e1ed16a915f6422,megamoe_td,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-5ffef0923700b364,megamoe_td,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-47534dc0e830f475,moonep,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-9c83d789d30169cf,moonep,LAYER-006,L4,npu,unsupported,,,,,,adapter requires routing from ['balanced']
+LAYER-006-e2958685403f25e4,moonep,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-9b1533ee31e2a278,moonep_dynamic_planner,LAYER-006,L4,npu,unsupported,,,,,,requested dedup mode has no adapter implementation
+LAYER-006-d814e73007ec94b0,moonep_dynamic_planner,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-f079d17d9671bf48,moonep_dynamic_planner,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank
+LAYER-006-5283fb4340a2770c,moonep_server_dedup,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=none
+LAYER-006-7c8dea2820aa2957,moonep_server_dedup,LAYER-006,L4,npu,passed,54.522663,54.761301,54.81439409,600997.7905884751,,
+LAYER-006-f0a628f4d33cabb9,moonep_server_dedup,LAYER-006,L4,npu,not_applicable,,,,,,this case measures server dedup; the plan selects dedup.mode=rank

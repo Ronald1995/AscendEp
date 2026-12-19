@@ -1,0 +1,641 @@
+task_id,backend_id,case_id,benchmark_level,device,status,p50_ms,p95_ms,p99_ms,tokens_per_second,payload_GBps,error_reason
+FUSE-001-93810d4ea2ef395a,allgather_fsdpturbo,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-aaf7e4cc539be7d1,allgather_hccl,FUSE-001,L2,npu,passed,8.7035135,8.8504405,8.94612209,3764916.31799043,,
+FUSE-001-aaa36f0dff8920f3,allgather_megatron,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-07c72e5edec73575,allgather_overlap_mindspeed,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-7062590c621a8ef9,alltoall_fsdpturbo,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-b7e2fbc989170a57,alltoall_hccl,FUSE-001,L2,npu,passed,8.352328,8.41554355,8.4399704,3923217.5747887297,,
+FUSE-001-2dba79afe933e74e,alltoall_megatron,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-280f3b40e1d4d353,alltoallv_gmm_cann,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-1216bbc88f366cf7,alltoallv_quant_gmm_cann,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-3bfc15081e185fff,chunkmoe_fsdpturbo,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-a2cf4cc2e4c2dbbf,deepep_ascend,FUSE-001,L2,npu,passed,24.8323275,28.080787349999998,30.208951429999995,1319570.2255457125,,
+FUSE-001-d14e478335984f1d,deepep_cann,FUSE-001,L2,npu,not_implemented,,,,,,Native dispatch exists. Standalone layout validation is pending.
+FUSE-001-275c38a348695c32,deepep_direct_lueelu,FUSE-001,L2,npu,passed,7.639192,7.77046295,8.249072189999998,4289458.885180526,,
+FUSE-001-fdbd6da35ba39f31,deepep_lueelu,FUSE-001,L2,npu,passed,25.75138,28.459984049999996,31.48998738,1272475.494517187,,
+FUSE-001-1cd0e67f6c3df9f1,deepep_sglang,FUSE-001,L2,npu,not_implemented,,,,,,Native dispatch exists. Standalone layout validation is pending.
+FUSE-001-b146fecc53617f2f,domino_fsdpturbo,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-3cd92626a35c68e5,ep_gmm_fused_lueelu,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-5ea825e411883995,fused_deep_moe_sglang,FUSE-001,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-001-a331b3f879370d06,fused_fsdpturbo,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-4ea2c93b49121f12,mc2_combine_add_rmsnorm_cann,FUSE-001,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-001-88b2d2496c5170dc,mc2_dispatch_cann,FUSE-001,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-001-83537f3b7873097d,mc2_dispatch_cann_v1,FUSE-001,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-001-dea1d2526f7ff7cf,mc2_dispatch_cann_v3,FUSE-001,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-001-f0029c9f9cdb8564,mc2_fsdpturbo,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-2f9415d84f0cf095,megamoe_cann,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-3aa97962af20d6fc,megamoe_deepgemm_ascend,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-db8811758f8a5257,megamoe_fsdpturbo,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-f2a4f1408d836b7e,megamoe_lueelu,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-7e5674af3444480b,megamoe_td,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-58c67b51ac92f6cc,moonep,FUSE-001,L2,npu,not_implemented,,,,,,Native dispatch exists. Standalone layout validation is pending.
+FUSE-001-027db788084d8605,moonep_dynamic_planner,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-001-247ba5ed45c45b99,moonep_server_dedup,FUSE-001,L2,npu,unsupported,,,,,,operation requires dispatch
+FUSE-002-e2681e2390d376f9,allgather_fsdpturbo,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-6ab64931ecefde6d,allgather_hccl,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-fb586991c07bb174,allgather_megatron,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-a2e8c8f3a6b65800,allgather_overlap_mindspeed,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-9bda3ed3c47d7528,alltoall_fsdpturbo,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-1c6d8626d96e57e2,alltoall_hccl,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-b810f82e2ae6b77d,alltoall_megatron,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-f71b62ec07f47691,alltoallv_gmm_cann,FUSE-002,L2,npu,passed,7.137633,7.4305815,8.645535329999998,4590877.676114757,,
+FUSE-002-1392c3fd87dd5c29,alltoallv_quant_gmm_cann,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-0e6fd5a1dc40edd5,chunkmoe_fsdpturbo,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-90ecf9a0615452f8,deepep_ascend,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-6d018fa44f72d076,deepep_cann,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-b2117b184fcc981e,deepep_direct_lueelu,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-154ccb1746de6cb7,deepep_lueelu,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-ed4a2bd6f2feb210,deepep_sglang,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-5219b8469a40f432,domino_fsdpturbo,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-b918505d5b671634,ep_gmm_fused_lueelu,FUSE-002,L2,npu,passed,8.18188,9.345899749999996,11.06191643,4004947.5181743074,,
+FUSE-002-0fabd3805b2ace36,fused_deep_moe_sglang,FUSE-002,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-002-18fef74cd049ce56,fused_fsdpturbo,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-ff3ede615caf8898,mc2_combine_add_rmsnorm_cann,FUSE-002,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-002-425022db2da51e0f,mc2_dispatch_cann,FUSE-002,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-002-6ffb1e5eae41cca9,mc2_dispatch_cann_v1,FUSE-002,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-002-1eefaa3209b98ba6,mc2_dispatch_cann_v3,FUSE-002,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-002-1ee255b3d21f28a1,mc2_fsdpturbo,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-b9102fb18572ee45,megamoe_cann,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-33f39dce8cbbe89d,megamoe_deepgemm_ascend,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-157d3d176a06fa6a,megamoe_fsdpturbo,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-bcf2cf3bf1f3c6a8,megamoe_lueelu,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-f0f95aab35c658b7,megamoe_td,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-8a2aa5b9ba9878bc,moonep,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-4d8b7fced5e268b7,moonep_dynamic_planner,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-002-f8c3aeafc06ebb43,moonep_server_dedup,FUSE-002,L2,npu,unsupported,,,,,,operation requires dispatch_gmm
+FUSE-003-ce91221439fa00e3,allgather_fsdpturbo,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-d243af2d3ce4b690,allgather_hccl,FUSE-003,L2,npu,passed,19.754072,20.0208949,20.9676445,1658797.234311994,,
+FUSE-003-65d7009c9703f0a3,allgather_megatron,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-ae362fbda4b4a214,allgather_overlap_mindspeed,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-73d2237baa0d4624,alltoall_fsdpturbo,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-a89ec3bb437edaa6,alltoall_hccl,FUSE-003,L2,npu,passed,4.988146,5.01741845,5.10556069,6569174.198189066,,
+FUSE-003-79959fb292b25003,alltoall_megatron,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-1743414600373bca,alltoallv_gmm_cann,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-bde009367e61abab,alltoallv_quant_gmm_cann,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-e9de0665c9d52a01,chunkmoe_fsdpturbo,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-0d42ff6b60fa268a,deepep_ascend,FUSE-003,L2,npu,passed,4.133382,4.194710049999999,4.798209459999998,7927648.593814944,,
+FUSE-003-6daa90d61c23bc96,deepep_cann,FUSE-003,L2,npu,not_implemented,,,,,,Native combine exists. Standalone layout validation is pending.; Native dispatch exists. Standalone layout validation is pending.
+FUSE-003-ea60b1f596fbc7fe,deepep_direct_lueelu,FUSE-003,L2,npu,passed,4.242725,4.2876629500000005,4.3734986,7723338.184775115,,
+FUSE-003-77714747712a8743,deepep_lueelu,FUSE-003,L2,npu,passed,4.165702,4.31191245,5.00273768,7866141.169003448,,
+FUSE-003-79ef12f334dcf24e,deepep_sglang,FUSE-003,L2,npu,not_implemented,,,,,,Native combine exists. Standalone layout validation is pending.; Native dispatch exists. Standalone layout validation is pending.
+FUSE-003-ebc73cdebc90c9dc,domino_fsdpturbo,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-46bb93d6b1d3aa21,ep_gmm_fused_lueelu,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-bbce827d0663bd9e,fused_deep_moe_sglang,FUSE-003,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-003-0b534e85ebf9d32f,fused_fsdpturbo,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-fa5e3f541de4f38d,mc2_combine_add_rmsnorm_cann,FUSE-003,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-003-9a834679aa1a7c3d,mc2_dispatch_cann,FUSE-003,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-003-115543bc2a6f8b24,mc2_dispatch_cann_v1,FUSE-003,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-003-80567caab4fb7de1,mc2_dispatch_cann_v3,FUSE-003,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-003-6ea5f6a90f5578b0,mc2_fsdpturbo,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-a1ef3c99dd87d61e,megamoe_cann,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-ae70463ece093890,megamoe_deepgemm_ascend,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-116172d4a6252c13,megamoe_fsdpturbo,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-2ad79c87eee94904,megamoe_lueelu,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-b4a27a939135d207,megamoe_td,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-c58689be552e3ab1,moonep,FUSE-003,L2,npu,not_implemented,,,,,,Native combine exists. Standalone layout validation is pending.; Native dispatch exists. Standalone layout validation is pending.
+FUSE-003-7611701b2b624733,moonep_dynamic_planner,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-003-e38a74083a915ded,moonep_server_dedup,FUSE-003,L2,npu,unsupported,,,,,,"operation requires combine, dispatch"
+FUSE-004-8c786f6137a5ec20,allgather_fsdpturbo,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-36c689a933b6dd4f,allgather_hccl,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-9aadba4ed9dbb74a,allgather_megatron,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-252df0ba4cf2ce83,allgather_overlap_mindspeed,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-5bcdf68bbcb3f8b1,alltoall_fsdpturbo,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-42ac95e201a0d695,alltoall_hccl,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-b288a7b411c4cd68,alltoall_megatron,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-4b7552c19d3b5d5b,alltoallv_gmm_cann,FUSE-004,L2,npu,passed,4.4916925,4.5920445,4.781569949999999,7295245.611759932,,
+FUSE-004-e0b2858052ab0a26,alltoallv_quant_gmm_cann,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-97da54f33218d4eb,chunkmoe_fsdpturbo,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-8645330c765e84f7,deepep_ascend,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-702b24f827525d13,deepep_cann,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-78031b668add8a2a,deepep_direct_lueelu,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-66d428b2de044e4c,deepep_lueelu,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-c14df5e80acdab0a,deepep_sglang,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-b0a4b908d391252a,domino_fsdpturbo,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-0151364fd84c2f3e,ep_gmm_fused_lueelu,FUSE-004,L2,npu,passed,4.583256,4.6725095,5.561980379999997,7149502.449786789,,
+FUSE-004-e56f19ff183a5c0a,fused_deep_moe_sglang,FUSE-004,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-004-7b1fb120ad0711a0,fused_fsdpturbo,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-990806754df44fe9,mc2_combine_add_rmsnorm_cann,FUSE-004,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-004-220a5e1553b51088,mc2_dispatch_cann,FUSE-004,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-004-25a6ee3176a63710,mc2_dispatch_cann_v1,FUSE-004,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-004-cc734df6bf76a6bb,mc2_dispatch_cann_v3,FUSE-004,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-004-9ddaf362db6396c4,mc2_fsdpturbo,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-b75917d94c5db5ba,megamoe_cann,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-85d7f5cdfaf3858b,megamoe_deepgemm_ascend,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-930b6a5a21a63fbb,megamoe_fsdpturbo,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-0833986035be1338,megamoe_lueelu,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-18cc6647d1afa603,megamoe_td,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-0a7bd0a50fb12996,moonep,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-20ef8eaee57ef799,moonep_dynamic_planner,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-004-33d09a2d791c46c0,moonep_server_dedup,FUSE-004,L2,npu,unsupported,,,,,,operation requires gmm_combine
+FUSE-005-5086e42ea3b41635,allgather_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-691a4fb094d8cbd8,allgather_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-b1f632ae49c65efe,allgather_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-009a377990e5d336,allgather_hccl,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-363e330dfda9014e,allgather_hccl,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-7c7a78f802b7a6ae,allgather_hccl,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-2ee57ca0dae99185,allgather_megatron,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-36e2654c44647375,allgather_megatron,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-ee3b5f517f053b39,allgather_megatron,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-980dc8bbc734141f,allgather_overlap_mindspeed,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-a28bfc0ff6790fb8,allgather_overlap_mindspeed,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-fa6f160437854cea,allgather_overlap_mindspeed,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-2f83db8e4cd9c32c,alltoall_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-9b5628365ff39014,alltoall_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-add7f0c2685df798,alltoall_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-0084e1c405127eaf,alltoall_hccl,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-12db49a7ffd0a77c,alltoall_hccl,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-82adcd03a2484387,alltoall_hccl,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-199f23d12e10f6e6,alltoall_megatron,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-964a3a3f5889a0eb,alltoall_megatron,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-a38920e905f9c2ea,alltoall_megatron,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-a63d07c2e181681d,alltoallv_gmm_cann,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-ab7f739b8faad937,alltoallv_gmm_cann,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-f594035926ac5dd0,alltoallv_gmm_cann,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-1122934de28bee98,alltoallv_quant_gmm_cann,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-34a966bc90c74152,alltoallv_quant_gmm_cann,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-d74440310b83aefb,alltoallv_quant_gmm_cann,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-1745ba448b55b6a3,chunkmoe_fsdpturbo,FUSE-005,L2,npu,passed,11.220277,11.7042615,12.216035049999999,2920427.009065819,,
+FUSE-005-50f5b2a366522337,chunkmoe_fsdpturbo,FUSE-005,L2,npu,passed,12.337852,15.206526899999997,17.187195939999995,2655891.8035327382,,
+FUSE-005-d0e66aa4a61be4bd,chunkmoe_fsdpturbo,FUSE-005,L2,npu,passed,11.544902,13.017511099999998,13.338697779999999,2838309.064901547,,
+FUSE-005-249cc2607361cc39,deepep_ascend,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-6f657f333dee99c8,deepep_ascend,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-ca7e8f7944b9a7a1,deepep_ascend,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-1717138144d73c12,deepep_cann,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-73f7b078665ca668,deepep_cann,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-f16999d4e10a9265,deepep_cann,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-1b5f271bf34659ff,deepep_direct_lueelu,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-883845ec9631ed1f,deepep_direct_lueelu,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-bb83ba57ef49c859,deepep_direct_lueelu,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-789ecfdd3047d576,deepep_lueelu,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-e74ea8e38fd69a56,deepep_lueelu,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-f8e09df133b6d8c9,deepep_lueelu,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-41c08939cf4a6f08,deepep_sglang,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-d09617ffa0b77b92,deepep_sglang,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-d5212a436b4d8dde,deepep_sglang,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-252b2d2ae782c5d5,domino_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-972d5a7741c0e10f,domino_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-f58c49c9e5a136c7,domino_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-aa56c0b6f3d40e79,ep_gmm_fused_lueelu,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-bdf11cb81fd6d814,ep_gmm_fused_lueelu,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-ebec3ecb9fba2eda,ep_gmm_fused_lueelu,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-20a21e99ccad61d9,fused_deep_moe_sglang,FUSE-005,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-005-3a2762206d8c4925,fused_deep_moe_sglang,FUSE-005,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-005-ed9161eb028da106,fused_deep_moe_sglang,FUSE-005,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-005-043c9e60d1531b8b,fused_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-6e58be676dff5c2a,fused_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-f4cfaa09186f160e,fused_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-537332b686b3897b,mc2_combine_add_rmsnorm_cann,FUSE-005,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-005-7ad2f9399b18dee3,mc2_combine_add_rmsnorm_cann,FUSE-005,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-005-c8a207230f936111,mc2_combine_add_rmsnorm_cann,FUSE-005,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-005-2aecea520d15a093,mc2_dispatch_cann,FUSE-005,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-005-49928b098788df8d,mc2_dispatch_cann,FUSE-005,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-005-dd614fc239495764,mc2_dispatch_cann,FUSE-005,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-005-a4ebf3b67b07d6db,mc2_dispatch_cann_v1,FUSE-005,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-005-c31034122f1e5f57,mc2_dispatch_cann_v1,FUSE-005,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-005-cb0ab7731fd0c9da,mc2_dispatch_cann_v1,FUSE-005,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-005-14d71c02caf74ea8,mc2_dispatch_cann_v3,FUSE-005,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-005-2113b5170caad9cc,mc2_dispatch_cann_v3,FUSE-005,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-005-505ec3e544f5f27f,mc2_dispatch_cann_v3,FUSE-005,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-005-21d57654c37c428c,mc2_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-e25a604627f51bc3,mc2_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-e6d568eefb87dfe2,mc2_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-17e524a6d715e81a,megamoe_cann,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-93448b801a421a33,megamoe_cann,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-e563f4eaba32cbc7,megamoe_cann,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-16ef51a79e128ede,megamoe_deepgemm_ascend,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-1b30e725964a51b0,megamoe_deepgemm_ascend,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-1ca552af764f92cc,megamoe_deepgemm_ascend,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-1d5fd746806334af,megamoe_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-4f66a2cc5325af90,megamoe_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-b71c60016c9ea059,megamoe_fsdpturbo,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-6769f9dd3d6929b1,megamoe_lueelu,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-9127d57030b714cc,megamoe_lueelu,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-c2fe837db0789fb2,megamoe_lueelu,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-a4d9c9de3d7be5b7,megamoe_td,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-c601f07356960ec0,megamoe_td,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-ccb08bd91e8e8fc1,megamoe_td,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-710384688ba44d62,moonep,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-b292581381645693,moonep,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-bc1e9c3e1afa0c29,moonep,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-169c2d99535b266d,moonep_dynamic_planner,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-1ddc772f7f77a35b,moonep_dynamic_planner,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-2aa98f8844992f94,moonep_dynamic_planner,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-4ab2247679f81ce8,moonep_server_dedup,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-61a19e1c5f3760fb,moonep_server_dedup,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-005-e2c9f1a4dd2bb6e4,moonep_server_dedup,FUSE-005,L2,npu,unsupported,,,,,,operation requires chunk_pipeline
+FUSE-006-5558ca96166306da,allgather_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-78d1e53a6ab843f1,allgather_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-8450c2c427cb6e08,allgather_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-4586c1a918be3b46,allgather_hccl,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-6b488ce653391354,allgather_hccl,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-bf2965789ad33c02,allgather_hccl,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-0a8c0de82cd04b47,allgather_megatron,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-c55614988a859c16,allgather_megatron,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-ed86609efeddcfaf,allgather_megatron,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-22ea580c4d77237a,allgather_overlap_mindspeed,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-4000eaa7b45f0779,allgather_overlap_mindspeed,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-c72baebd73bcc576,allgather_overlap_mindspeed,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-2d7fb692dc77a60f,alltoall_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-3daccbfb3c38924f,alltoall_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-f4337845886764b6,alltoall_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-3cfb449f454e1c38,alltoall_hccl,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-ea753fa224c20220,alltoall_hccl,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-f0f59330788a62cf,alltoall_hccl,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-04b6ebc2e6aa1098,alltoall_megatron,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-420baf4343eec937,alltoall_megatron,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-b733ee9780638df6,alltoall_megatron,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-17528e9ef88549f5,alltoallv_gmm_cann,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-bb71b7f449ad8dc7,alltoallv_gmm_cann,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-f14f51f6e6d504c5,alltoallv_gmm_cann,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-2dedd353ff02b886,alltoallv_quant_gmm_cann,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-f2c9cc006594bc87,alltoallv_quant_gmm_cann,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-f9fcdeb61e798206,alltoallv_quant_gmm_cann,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-2212338f82c20bc2,chunkmoe_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-880cb083be41ed1e,chunkmoe_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-d225da6e71b0c638,chunkmoe_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-62553609aaa64dc4,deepep_ascend,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-be9e80661213ed95,deepep_ascend,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-f3407d4d4179d33e,deepep_ascend,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-5bd402a7fb190222,deepep_cann,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-bc1bc401e72c74cd,deepep_cann,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-d2a07578d07da271,deepep_cann,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-3a872fdb49531412,deepep_direct_lueelu,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-8c982ec2d27f2bf0,deepep_direct_lueelu,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-ba8703fa27ec6244,deepep_direct_lueelu,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-14d08f4d83e10aae,deepep_lueelu,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-2c0d71145162e0df,deepep_lueelu,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-494deea7197398f5,deepep_lueelu,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-33bf7f8600e4a523,deepep_sglang,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-7d1e6a1a446318d9,deepep_sglang,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-92f828416ea5f216,deepep_sglang,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-057183498f08f44b,domino_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-88e8695587976b78,domino_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-fd9e2e5402258a2a,domino_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-0c072dac28d80555,ep_gmm_fused_lueelu,FUSE-006,L2,npu,passed,7.569898,7.678812,7.872078779999999,4328724.112266771,,
+FUSE-006-314bf54823dc14fa,ep_gmm_fused_lueelu,FUSE-006,L2,npu,passed,6.82421,6.96302,7.00080869,4801727.965581364,,
+FUSE-006-4f014233bba49016,ep_gmm_fused_lueelu,FUSE-006,L2,npu,passed,7.668844,7.732931,7.832550769999999,4272873.460458969,,
+FUSE-006-93570f139a1bf49b,fused_deep_moe_sglang,FUSE-006,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-006-c003d5026d89d753,fused_deep_moe_sglang,FUSE-006,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-006-e60583fa83e7a55f,fused_deep_moe_sglang,FUSE-006,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-006-a56f0b3d760e9db8,fused_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-bd56416c66b9b0c7,fused_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-f2798611d0415d15,fused_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-764d34cea5557248,mc2_combine_add_rmsnorm_cann,FUSE-006,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-006-81d237262dc51b74,mc2_combine_add_rmsnorm_cann,FUSE-006,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-006-d34afa538f1c4851,mc2_combine_add_rmsnorm_cann,FUSE-006,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-006-2f0e2add170ba5c6,mc2_dispatch_cann,FUSE-006,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-006-342c0831471f3e84,mc2_dispatch_cann,FUSE-006,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-006-613df35abc413dcf,mc2_dispatch_cann,FUSE-006,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-006-332ca71b0c083940,mc2_dispatch_cann_v1,FUSE-006,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-006-899a31703d5faa93,mc2_dispatch_cann_v1,FUSE-006,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-006-b4c085202bf21c1f,mc2_dispatch_cann_v1,FUSE-006,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-006-027ff0a9a79d7dc2,mc2_dispatch_cann_v3,FUSE-006,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-006-1c3e76c473ebb720,mc2_dispatch_cann_v3,FUSE-006,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-006-800e35efd379b742,mc2_dispatch_cann_v3,FUSE-006,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-006-4c29696202bdd5c6,mc2_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-5d2bf08043366f19,mc2_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-8b4dd4a2691da838,mc2_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-2053712b14e25a3b,megamoe_cann,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-5a13782b59811026,megamoe_cann,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-c626baea7f3bfcde,megamoe_cann,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-91e0a5fe505e68a7,megamoe_deepgemm_ascend,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-b49da3d313c7d086,megamoe_deepgemm_ascend,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-d2b4d6ac7a1ddfe5,megamoe_deepgemm_ascend,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-336219dc091e803c,megamoe_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-336f2a9d003e1b3f,megamoe_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-c48d65b8f3d729c7,megamoe_fsdpturbo,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-2bfce167e3662e80,megamoe_lueelu,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-64155d5e8c9c52e2,megamoe_lueelu,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-f67e2e2536433c9a,megamoe_lueelu,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-1f6c00824bc7696c,megamoe_td,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-2beae88a8d8dd42e,megamoe_td,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-a799051f9f9d4e63,megamoe_td,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-ad5190c54da3d6cb,moonep,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-ca17023ddb58665c,moonep,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-fbeecc7c7d07604a,moonep,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-01b1f916cc32efe1,moonep_dynamic_planner,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-5fab19487df4e4eb,moonep_dynamic_planner,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-637442ef41d4038d,moonep_dynamic_planner,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-0cd00bcc2d3b310a,moonep_server_dedup,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-1a9c72c9ab550c9d,moonep_server_dedup,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-006-caa8b9e006181f4c,moonep_server_dedup,FUSE-006,L2,npu,unsupported,,,,,,operation requires tile_schedule
+FUSE-007-045b29b760de66b6,allgather_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-091ac81df6e8e03e,allgather_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-77027fafcf3b558d,allgather_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-8fd867297e2624a4,allgather_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-52c27fbf770020f6,allgather_hccl,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-69c856832b4c084b,allgather_hccl,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-9daf034e0079bc0d,allgather_hccl,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-dfe9aa603a3cc78f,allgather_hccl,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-4fc3f86ecc4dd83b,allgather_megatron,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-7f21462b1a4ae757,allgather_megatron,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-c73fdd3ae50a75e4,allgather_megatron,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-da2182483de706e1,allgather_megatron,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-1e081738e530d460,allgather_overlap_mindspeed,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-4871e9bf66b66ad1,allgather_overlap_mindspeed,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-5fa0ea77db485324,allgather_overlap_mindspeed,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-7614059289d1fb51,allgather_overlap_mindspeed,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-4ab8e7066d73e519,alltoall_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-645115389d5abc59,alltoall_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-67fecd4414f96684,alltoall_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-d032d59dfe1a7253,alltoall_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-0d8ff0116e5d6f2a,alltoall_hccl,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-1aeb153ce07d0424,alltoall_hccl,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-7eac72336a2391b6,alltoall_hccl,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-8ca17c50d3d86e7c,alltoall_hccl,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-2a754352d01eb3c0,alltoall_megatron,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-b76a053fb19fe0bc,alltoall_megatron,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-db14f2dba5966459,alltoall_megatron,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-fbd9b4d71a6e0de0,alltoall_megatron,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-1bfb83bb0691cd8e,alltoallv_gmm_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-24954bb7ed654fc3,alltoallv_gmm_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-a02557c96356fd4c,alltoallv_gmm_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-aab248c3d98c41e2,alltoallv_gmm_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-0804d07eb1935396,alltoallv_quant_gmm_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-687ead4f05ee0aaf,alltoallv_quant_gmm_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-8eeeaeb033a1fe7a,alltoallv_quant_gmm_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-9a0084ba3077e880,alltoallv_quant_gmm_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-209ff60796f6afde,chunkmoe_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-39b9bfe893447eef,chunkmoe_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-3e80a6846fe96805,chunkmoe_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-a5d83fc502fb2fd0,chunkmoe_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-40d34da59ee97bf8,deepep_ascend,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-53dac681c4a0dfd9,deepep_ascend,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-91a6db74e990ed0d,deepep_ascend,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-95f271b72010ebce,deepep_ascend,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-9ab14d0b3c610e37,deepep_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-a2a9e151a197b621,deepep_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-ac6bc80be1e6ccb4,deepep_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-d7631d8cdcbbb8fa,deepep_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-5bc6ba587ed15d32,deepep_direct_lueelu,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-5c86a4da285b532e,deepep_direct_lueelu,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-5d3d8d1ed165edb7,deepep_direct_lueelu,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-95b6d95125d3c1e5,deepep_direct_lueelu,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-417215531772efb0,deepep_lueelu,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-9f91689f32bac545,deepep_lueelu,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-c171ce36139eb1ba,deepep_lueelu,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-eae1dd38f7d14986,deepep_lueelu,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-1bd19efbde9a4010,deepep_sglang,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-5862f365c2907217,deepep_sglang,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-735373b960ea4458,deepep_sglang,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-f1dd32eff60ea33c,deepep_sglang,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-16101d606ecc31f6,domino_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-31f21da5e28ffbc2,domino_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-9e611ef6023881e9,domino_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-bca8d46cf4114323,domino_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-5e772255be3a6a75,ep_gmm_fused_lueelu,FUSE-007,L2,npu,passed,7.6843235,8.154491549999998,9.230628019999997,4264266.073649814,,
+FUSE-007-857df5e9f8191775,ep_gmm_fused_lueelu,FUSE-007,L2,npu,passed,7.54163,7.6021165,8.123897699999999,4344949.301410968,,
+FUSE-007-e4dbd0d45191c0a7,ep_gmm_fused_lueelu,FUSE-007,L2,npu,passed,7.5924195,7.739168,8.378920179999998,4315883.757476783,,
+FUSE-007-fe6a9a50e6481672,ep_gmm_fused_lueelu,FUSE-007,L2,npu,passed,7.598035,7.6499685,7.70826701,4312694.005752803,,
+FUSE-007-05eeb4d89bbf0989,fused_deep_moe_sglang,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-007-148a3c2d77bf175e,fused_deep_moe_sglang,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-007-376cef289f067d47,fused_deep_moe_sglang,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-007-4d4a85cdbdc8f0d7,fused_deep_moe_sglang,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-007-059875dd15ceb34d,fused_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-49ffe928bf510704,fused_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-9a290abc5960c84f,fused_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-c8324feb85d0f3f4,fused_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-1bb63ab48f4f5994,mc2_combine_add_rmsnorm_cann,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-48db7d61d8190181,mc2_combine_add_rmsnorm_cann,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-c518ef8abff2c97c,mc2_combine_add_rmsnorm_cann,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-d710c28e3c12830f,mc2_combine_add_rmsnorm_cann,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-13a70c2b18e3bf9e,mc2_dispatch_cann,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-32dd56814ec3b88c,mc2_dispatch_cann,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-3367a0bea2714b2a,mc2_dispatch_cann,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-fdd2f71a2c656c00,mc2_dispatch_cann,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-16cf583d813e3f78,mc2_dispatch_cann_v1,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-78a8a5089b218167,mc2_dispatch_cann_v1,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-8ca4aa72826fb9c9,mc2_dispatch_cann_v1,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-e322d73c731b2b1f,mc2_dispatch_cann_v1,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-ac824408d3fd9a70,mc2_dispatch_cann_v3,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-c42c733d8a5e1346,mc2_dispatch_cann_v3,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-ef70deeb298b2316,mc2_dispatch_cann_v3,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-f6f1e63a54e68e8d,mc2_dispatch_cann_v3,FUSE-007,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-007-26f72990d9766c1d,mc2_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-327d3a8de974813d,mc2_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-656380de4fda5e6a,mc2_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-a0c306e5f19e7002,mc2_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-86be66ecaeb00aa5,megamoe_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-bc24177c5ee07e54,megamoe_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-e91989b905c976d2,megamoe_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-f10f22166957610d,megamoe_cann,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-04a3877cb16fe1cf,megamoe_deepgemm_ascend,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-059a2f5752dc881b,megamoe_deepgemm_ascend,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-3b0502ac149ca758,megamoe_deepgemm_ascend,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-78fa91452c1edef1,megamoe_deepgemm_ascend,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-0f4663172485db98,megamoe_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-5957d2331464921e,megamoe_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-8608f72ff1b2ef35,megamoe_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-a69bb1c120ab2ed1,megamoe_fsdpturbo,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-0b6159a77ce026fe,megamoe_lueelu,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-66c08bc50a927bf8,megamoe_lueelu,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-a84d39ae1bb631d3,megamoe_lueelu,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-b83ef1b60b5e9b14,megamoe_lueelu,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-00edc4f44865aba4,megamoe_td,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-32f230ee5ccef667,megamoe_td,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-669c93a34b57e9bf,megamoe_td,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-c6fe502a928aeb6b,megamoe_td,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-044d0363e5a303c9,moonep,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-2736036cc7d50fb0,moonep,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-6c831cc415f95940,moonep,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-a2f596c57e9f755e,moonep,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-9e96ac73d351abff,moonep_dynamic_planner,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-a867a3d00ddd885d,moonep_dynamic_planner,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-b391139a1558d397,moonep_dynamic_planner,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-caddad0579c355b0,moonep_dynamic_planner,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-a3ac7665bf10cfdb,moonep_server_dedup,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-bcbcdab13c4b3627,moonep_server_dedup,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-c9f579e31daf6356,moonep_server_dedup,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-007-f6eff2ed2e8ddfe3,moonep_server_dedup,FUSE-007,L2,npu,unsupported,,,,,,operation requires comm_resources
+FUSE-008-495ef8627feb3e47,allgather_fsdpturbo,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-4f2479337cf08b1c,allgather_hccl,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-e970a24127cc6221,allgather_megatron,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-d1645d447a66d8cb,allgather_overlap_mindspeed,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-82da364293da5bd5,alltoall_fsdpturbo,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-31c18629e0204044,alltoall_hccl,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-27f54e38310c3f24,alltoall_megatron,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-e047e9d489512012,alltoallv_gmm_cann,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-5f201d3b381ae2ae,alltoallv_quant_gmm_cann,FUSE-008,L2,npu,passed,3.9465605,4.035591,4.898726399999997,8302926.054218604,,
+FUSE-008-150eaa1f467c953a,chunkmoe_fsdpturbo,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-0086aef41c9dfc5d,deepep_ascend,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-108bdc762bb758b5,deepep_cann,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-f9d0a9d01e7bbbc7,deepep_direct_lueelu,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-70f5f0a942c6ae76,deepep_lueelu,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-cf0ffc11933d9917,deepep_sglang,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-51293f15a4b1217a,domino_fsdpturbo,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-fd7ac04c9ae9142c,ep_gmm_fused_lueelu,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-3bf9144adc053282,fused_deep_moe_sglang,FUSE-008,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-008-399e4e1ffda0fb08,fused_fsdpturbo,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-dae9d8231439c1a1,mc2_combine_add_rmsnorm_cann,FUSE-008,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-008-dad062a15c7095fb,mc2_dispatch_cann,FUSE-008,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-008-cf6d9daed331dee5,mc2_dispatch_cann_v1,FUSE-008,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-008-37c917f29e8c8fae,mc2_dispatch_cann_v3,FUSE-008,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-008-7b867da8f45d60b0,mc2_fsdpturbo,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-89b4174e45a21bdc,megamoe_cann,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-7fc43d1659248a44,megamoe_deepgemm_ascend,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-b8e9ce38fcbb7613,megamoe_fsdpturbo,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-ace0b83db5c0fe18,megamoe_lueelu,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-583308621909a963,megamoe_td,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-865aed940aca30dd,moonep,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-84a32f850f5526ff,moonep_dynamic_planner,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-008-1b67b99ed24ff30e,moonep_server_dedup,FUSE-008,L2,npu,unsupported,,,,,,operation requires quantized_fusion
+FUSE-009-9d276ab4970100fc,allgather_fsdpturbo,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-0646fb315e092526,allgather_hccl,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-396f00cc4df3892e,allgather_megatron,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-8dc1104806f94816,allgather_overlap_mindspeed,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-dd1c262b0e9fb7c8,alltoall_fsdpturbo,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-a3ef7e36945de711,alltoall_hccl,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-8a3f85b5de8664f3,alltoall_megatron,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-e34a06bf1625ad6b,alltoallv_gmm_cann,FUSE-009,L2,npu,passed,32.1795815,32.3753315,32.62634525,1018285.4615433704,,
+FUSE-009-2015ad215a1d0432,alltoallv_quant_gmm_cann,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-0445bc80c2fa5d71,chunkmoe_fsdpturbo,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-2bcb3d65369ebb7e,deepep_ascend,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-df75d82a59d78376,deepep_cann,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-ea3a559ce0bacaf4,deepep_direct_lueelu,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-93d8660bca2d60df,deepep_lueelu,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-33d2f82a2190232c,deepep_sglang,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-384afa45ed7d656b,domino_fsdpturbo,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-8b7a78a581170e23,ep_gmm_fused_lueelu,FUSE-009,L2,npu,passed,33.194794,33.61566235,34.491312869999994,987142.7429252912,,
+FUSE-009-c9d27f93073b2211,fused_deep_moe_sglang,FUSE-009,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+FUSE-009-74d66c2d207fafee,fused_fsdpturbo,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-fcf116f4cdb01f49,mc2_combine_add_rmsnorm_cann,FUSE-009,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-009-a072869fa472ff2c,mc2_dispatch_cann,FUSE-009,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-009-b9428febb807cd93,mc2_dispatch_cann_v1,FUSE-009,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-009-2fb30824eb307bbc,mc2_dispatch_cann_v3,FUSE-009,L2,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+FUSE-009-0cde5f8120026d27,mc2_fsdpturbo,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-d2a7f6278a9c8271,megamoe_cann,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-7063e3f5a74bb48e,megamoe_deepgemm_ascend,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-419cbb33ee8411f9,megamoe_fsdpturbo,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-2dcfd680fba36bd2,megamoe_lueelu,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-c7e00a85b163124f,megamoe_td,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-b2c9bcd24d0dc5d4,moonep,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-366311f284fa8245,moonep_dynamic_planner,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+FUSE-009-091bd712c5044697,moonep_server_dedup,FUSE-009,L2,npu,unsupported,,,,,,operation requires fused_backward
+MOE-001-a27612adf86b32f6,allgather_fsdpturbo,MOE-001,L3,npu,passed,16.693746,17.172108899999998,18.346510579999997,1962890.7735867072,,
+MOE-001-11da166e8c995e8a,allgather_hccl,MOE-001,L3,npu,passed,28.961522,29.12222105,29.167586989999997,1131432.2500039882,,
+MOE-001-d4dff0510c9e0765,allgather_megatron,MOE-001,L3,npu,passed,12.855519,13.54711985,14.062319419999998,2548944.153868856,,
+MOE-001-afeb5ee0e5fd7b90,allgather_overlap_mindspeed,MOE-001,L3,npu,passed,13.085766,13.577605649999999,14.3629556,2504094.907397855,,
+MOE-001-aaca5d39b089eba4,alltoall_fsdpturbo,MOE-001,L3,npu,passed,13.7690875,14.107176299999999,16.927686539999996,2379823.644813064,,
+MOE-001-31e6c1f08200afda,alltoall_hccl,MOE-001,L3,npu,passed,13.914986,14.6526109,17.462033439999992,2354871.2158244355,,
+MOE-001-ad1d4887fdc2cc1b,alltoall_megatron,MOE-001,L3,npu,passed,12.910713,13.57751195,13.86750054,2538047.279030988,,
+MOE-001-325bd85db2b9ff9d,alltoallv_gmm_cann,MOE-001,L3,npu,passed,11.3763875,12.045951899999997,13.57757349,2880351.9570689728,,
+MOE-001-77e433400ecfae11,alltoallv_quant_gmm_cann,MOE-001,L3,npu,unsupported,,,,,,operation requires moe_forward
+MOE-001-5845bb8c0a683191,chunkmoe_fsdpturbo,MOE-001,L3,npu,passed,11.246069,11.798341049999998,12.90865455,2913729.232854609,,
+MOE-001-ef0ffd08fb284847,deepep_ascend,MOE-001,L3,npu,passed,31.681803,34.196171799999995,35.54012715,1034284.5702310567,,
+MOE-001-16bacc6ee0a66c39,deepep_cann,MOE-001,L3,npu,passed,11.057012,11.46760445,13.064401969999999,2963549.284381712,,
+MOE-001-392a5570766e85f5,deepep_direct_lueelu,MOE-001,L3,npu,passed,12.7168505,13.94481205,15.08865485,2576738.635088932,,
+MOE-001-2278f5b04f094d4f,deepep_lueelu,MOE-001,L3,npu,passed,31.2139135,33.50114745,34.277581659999996,1049788.2618916081,,
+MOE-001-39282166a07e6c03,deepep_sglang,MOE-001,L3,npu,passed,12.900873,13.3517304,14.070091369999998,2539983.146876959,,
+MOE-001-91dc4545c82df4fd,domino_fsdpturbo,MOE-001,L3,npu,passed,11.048231,11.172287,11.179102199999999,2965904.6774094426,,
+MOE-001-114d7d17c2ac5621,ep_gmm_fused_lueelu,MOE-001,L3,npu,passed,12.3038155,12.38554345,13.016222359999997,2663238.89528415,,
+MOE-001-e0d6001c6bd6c7f5,fused_deep_moe_sglang,MOE-001,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+MOE-001-226aeafeb833862b,fused_fsdpturbo,MOE-001,L3,npu,passed,12.0291795,12.29215235,12.726448869999999,2724042.816054079,,
+MOE-001-49ecfd251e571ab7,mc2_combine_add_rmsnorm_cann,MOE-001,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-001-2e42881637bf37ee,mc2_dispatch_cann,MOE-001,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-001-fa5e3e8a07b76a62,mc2_dispatch_cann_v1,MOE-001,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-001-1b4a04cc955625cd,mc2_dispatch_cann_v3,MOE-001,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-001-39a7d28cdc6f934b,mc2_fsdpturbo,MOE-001,L3,npu,passed,10.8044195,10.87338795,10.916491800000001,3032832.9994961782,,
+MOE-001-c093d7a1f7a52c45,megamoe_cann,MOE-001,L3,npu,passed,6.489539,6.69977245,6.794335599999999,5049357.126908398,,
+MOE-001-a4babba7ef2a5f5c,megamoe_deepgemm_ascend,MOE-001,L3,npu,passed,4.1979725,4.286323,4.554331359999999,7805672.857552069,,
+MOE-001-0b5776af27c6af3d,megamoe_fsdpturbo,MOE-001,L3,npu,passed,9.041497,9.21489495,9.557250139999999,3624178.6067063897,,
+MOE-001-d6fa867a2b1fc6d5,megamoe_lueelu,MOE-001,L3,npu,passed,6.916673,7.2539354,7.775601149999999,4737537.830688251,,
+MOE-001-94ba2c69a8c4d241,megamoe_td,MOE-001,L3,npu,passed,13.92895,14.05768245,14.18283609,2352510.4189475877,,
+MOE-001-161740c7f955a246,moonep,MOE-001,L3,npu,passed,31.205444,31.519382,32.083837169999995,1050073.185947939,,
+MOE-001-a33adfafabafedd9,moonep_dynamic_planner,MOE-001,L3,npu,unsupported,,,,,,operation requires moe_forward
+MOE-001-125398a9c095433d,moonep_server_dedup,MOE-001,L3,npu,unsupported,,,,,,operation requires moe_forward
+MOE-002-2a88810b1b19a370,allgather_fsdpturbo,MOE-002,L3,npu,passed,24.223255,24.39715805,25.511104179999997,1352749.66143072,,
+MOE-002-5a6439b0e489c192,allgather_hccl,MOE-002,L3,npu,passed,29.346771,29.63965555,30.19179019,1116579.401529388,,
+MOE-002-4981449438b1f2cd,allgather_megatron,MOE-002,L3,npu,passed,22.0651725,22.661333499999998,24.19103971,1485055.238068046,,
+MOE-002-bc7ca5f1318c0fb3,allgather_overlap_mindspeed,MOE-002,L3,npu,unsupported,,,,,,operation requires moe_backward
+MOE-002-ef12fad0bee8336e,alltoall_fsdpturbo,MOE-002,L3,npu,passed,23.562124,23.59732155,23.85316814,1390706.5424152762,,
+MOE-002-634edfc3d23dcbd6,alltoall_hccl,MOE-002,L3,npu,passed,23.242198,23.3212965,23.582581039999997,1409849.4471133926,,
+MOE-002-92e0399edf2ee30a,alltoall_megatron,MOE-002,L3,npu,passed,21.81807,22.7887299,23.14837699,1501874.363772781,,
+MOE-002-60d997d8b345c8a1,alltoallv_gmm_cann,MOE-002,L3,npu,passed,21.013041,21.14834145,21.70028334,1559412.5571829416,,
+MOE-002-712c9279c51c95c3,alltoallv_quant_gmm_cann,MOE-002,L3,npu,unsupported,,,,,,operation requires moe_backward
+MOE-002-f77100dc78dca647,chunkmoe_fsdpturbo,MOE-002,L3,npu,passed,23.141009,23.282329949999998,23.71299482,1416014.3146740058,,
+MOE-002-356c63a03d3f48bb,deepep_ascend,MOE-002,L3,npu,passed,38.4604915,41.104786450000006,41.2986562,851991.1920522387,,
+MOE-002-3d70010c28189371,deepep_cann,MOE-002,L3,npu,passed,20.3394645,20.480725449999998,20.5534079,1611055.1976429862,,
+MOE-002-597b0f83ce285d30,deepep_direct_lueelu,MOE-002,L3,npu,passed,21.157914,21.22761095,22.696092779999994,1548734.90836573,,
+MOE-002-24a5790af010cc4f,deepep_lueelu,MOE-002,L3,npu,passed,38.513716,41.828045450000005,43.587377839999995,850813.7724233101,,
+MOE-002-12163c91e9ffe086,deepep_sglang,MOE-002,L3,npu,passed,21.4493205,21.856844,23.482103469999995,1527694.082430257,,
+MOE-002-c4a893f010cb6de9,domino_fsdpturbo,MOE-002,L3,npu,passed,23.1275445,23.25385845,23.620691559999997,1416838.696386467,,
+MOE-002-8f64193d4f4c2393,ep_gmm_fused_lueelu,MOE-002,L3,npu,passed,21.157164,21.277419,21.561225359999998,1548789.8094470506,,
+MOE-002-fe2e2f02783ee79a,fused_deep_moe_sglang,MOE-002,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+MOE-002-b69e9766ad3b4af8,fused_fsdpturbo,MOE-002,L3,npu,passed,20.1688515,20.236972050000002,20.293625,1624683.487802962,,
+MOE-002-a980a3e158e22258,mc2_combine_add_rmsnorm_cann,MOE-002,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-002-ad7f99ff033eceec,mc2_dispatch_cann,MOE-002,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-002-36e06c4fb883f366,mc2_dispatch_cann_v1,MOE-002,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-002-80181810897066ff,mc2_dispatch_cann_v3,MOE-002,L3,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+MOE-002-9489deebce13c7ea,mc2_fsdpturbo,MOE-002,L3,npu,passed,19.334852,19.711472399999998,19.8354865,1694763.4251350875,,
+MOE-002-c009f1ba0ceb29cc,megamoe_cann,MOE-002,L3,npu,unsupported,,,,,,operation requires moe_backward
+MOE-002-199b2e29f29db5d2,megamoe_deepgemm_ascend,MOE-002,L3,npu,unsupported,,,,,,operation requires moe_backward
+MOE-002-cbb3cb5694f271f2,megamoe_fsdpturbo,MOE-002,L3,npu,passed,17.2913075,17.737594,18.08724364,1895056.2298426537,,
+MOE-002-240d025d3a244d7e,megamoe_lueelu,MOE-002,L3,npu,unsupported,,,,,,operation requires moe_backward
+MOE-002-d0321061ca1efee9,megamoe_td,MOE-002,L3,npu,passed,30.086642,33.15592945,33.98247034,1089121.2119983346,,
+MOE-002-945c0e6b30a1587d,moonep,MOE-002,L3,npu,passed,22.527772,22.7848719,24.792005879999994,1454560.1757688245,,
+MOE-002-ca10fdf06a0fc51c,moonep_dynamic_planner,MOE-002,L3,npu,unsupported,,,,,,operation requires moe_backward
+MOE-002-3a2162f15f264062,moonep_server_dedup,MOE-002,L3,npu,unsupported,,,,,,operation requires moe_backward
+LAYER-001-36bb95d331723809,allgather_fsdpturbo,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-c920ba85762aed95,allgather_hccl,LAYER-001,L4,npu,passed,29.517344,30.06240365,32.11078472,1110126.981614606,,
+LAYER-001-0cd53196b09b8436,allgather_megatron,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-81101b75d88f37da,allgather_overlap_mindspeed,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-934454cdb24c0015,alltoall_fsdpturbo,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-efd8d3f8b53375c2,alltoall_hccl,LAYER-001,L4,npu,passed,14.489688,15.2457975,17.81206718,2261470.3643032205,,
+LAYER-001-73fc38139b8dcea2,alltoall_megatron,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-e6df1cec5b2a5844,alltoallv_gmm_cann,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-ad84d664f3988272,alltoallv_quant_gmm_cann,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-2b747c0ac5d8c006,chunkmoe_fsdpturbo,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-b93fbc2dcaa7961e,deepep_ascend,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-b8b8f9cbb90f6945,deepep_cann,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-feb461bea1825967,deepep_direct_lueelu,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-69ebbac64a21192e,deepep_lueelu,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-7d207aadd866a6ae,deepep_sglang,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-7d9cf1f049d9287a,domino_fsdpturbo,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-f98121318fb963c2,ep_gmm_fused_lueelu,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-29acf918c79230df,fused_deep_moe_sglang,LAYER-001,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+LAYER-001-05c47c0a941ebdd3,fused_fsdpturbo,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-582cf49946d57356,mc2_combine_add_rmsnorm_cann,LAYER-001,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+LAYER-001-0137afa51d67b363,mc2_dispatch_cann,LAYER-001,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+LAYER-001-4ea27f30fc4a9af9,mc2_dispatch_cann_v1,LAYER-001,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+LAYER-001-052032e0f3d9c7da,mc2_dispatch_cann_v3,LAYER-001,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+LAYER-001-bc09cb45013f614e,mc2_fsdpturbo,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-a54c8299b5de3259,megamoe_cann,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-37e32c5f98b02d0a,megamoe_deepgemm_ascend,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-b2aa34cbdc742e1c,megamoe_fsdpturbo,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-6be922cd74b54299,megamoe_lueelu,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-7939e93fc77d8511,megamoe_td,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-e3dbd7b47c43db43,moonep,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-ab14b9da61114804,moonep_dynamic_planner,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-073dfa0f573f15f1,moonep_server_dedup,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-0af8f6a4d4705a8b,allgather_fsdpturbo,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-2acd0cf1aebad83d,allgather_hccl,LAYER-002,L4,npu,passed,59.3900635,60.396519399999995,60.73462565,551742.1277045781,,
+LAYER-002-0d1b7e9d36f8123b,allgather_megatron,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-60383d10e5ab6f10,allgather_overlap_mindspeed,LAYER-002,L4,npu,unsupported,,,,,,"operation requires moe_backward, router_layer"
+LAYER-002-7a91aad77b5facb6,alltoall_fsdpturbo,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-eeeffb7dd0d84fe4,alltoall_hccl,LAYER-002,L4,npu,passed,37.857629,38.33814175,38.71182407,865558.6962405912,,
+LAYER-002-1ddeae493e76934c,alltoall_megatron,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-a9625d18133840a6,alltoallv_gmm_cann,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-adf1f0fd5bf29457,alltoallv_quant_gmm_cann,LAYER-002,L4,npu,unsupported,,,,,,"operation requires moe_backward, router_layer"
+LAYER-002-7008ae25763f84a7,chunkmoe_fsdpturbo,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-8fc86b968a6cbbca,deepep_ascend,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-3912b187697e89ff,deepep_cann,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-060231ea6c2cbcb1,deepep_direct_lueelu,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-0881b341dc5bb055,deepep_lueelu,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-8128241b6680718c,deepep_sglang,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-34fd70d80fdf356e,domino_fsdpturbo,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-825761740537663a,ep_gmm_fused_lueelu,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-1741b6cdf820c357,fused_deep_moe_sglang,LAYER-002,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 256
+LAYER-002-bfef70ebc05259bc,fused_fsdpturbo,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-0fd6c7b6ef2d5dfc,mc2_combine_add_rmsnorm_cann,LAYER-002,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+LAYER-002-c9d41bec6cf5ab25,mc2_dispatch_cann,LAYER-002,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+LAYER-002-61cbaa8e615011c0,mc2_dispatch_cann_v1,LAYER-002,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+LAYER-002-ee7c1668b9cdbfd2,mc2_dispatch_cann_v3,LAYER-002,L4,npu,unsupported,,,,,,tokens per rank exceeds adapter capacity 512
+LAYER-002-841e58fdd85cffff,mc2_fsdpturbo,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-162b03a17b154392,megamoe_cann,LAYER-002,L4,npu,unsupported,,,,,,"operation requires moe_backward, router_layer"
+LAYER-002-ce1782dec23b74e2,megamoe_deepgemm_ascend,LAYER-002,L4,npu,unsupported,,,,,,"operation requires moe_backward, router_layer"
+LAYER-002-34e3470604deba48,megamoe_fsdpturbo,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-9db30360a091c9ec,megamoe_lueelu,LAYER-002,L4,npu,unsupported,,,,,,"operation requires moe_backward, router_layer"
+LAYER-002-6b377758cf2dbcf8,megamoe_td,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-09e2e84843f9c484,moonep,LAYER-002,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-002-813d0dd055fe4dbc,moonep_dynamic_planner,LAYER-002,L4,npu,unsupported,,,,,,"operation requires moe_backward, router_layer"
+LAYER-002-c49d22723c38dc1d,moonep_server_dedup,LAYER-002,L4,npu,unsupported,,,,,,"operation requires moe_backward, router_layer"

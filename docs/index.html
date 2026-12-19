@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AscendEp Benchmark Dashboard — Ascend 950DT EP8</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">EP</div>
+        <div>
+          <h1 class="brand-title">AscendEp Benchmark Dashboard</h1>
+          <p class="brand-sub" id="header-subtitle">Loading verified Ascend NPU benchmark results…</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a id="repo-link" class="btn btn-ghost" href="https://github.com/Ronald1995/AscendEp" target="_blank" rel="noopener">GitHub Repo</a>
+        <a id="reports-link" class="btn btn-ghost" href="https://github.com/Ronald1995/AscendEp/tree/main/ascend_ep/reports/latest" target="_blank" rel="noopener">Raw Reports</a>
+        <button id="theme-toggle" class="btn btn-icon" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">☀️</button>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+      <button class="tab active" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+      <button class="tab" role="tab" data-tab="explorer" aria-selected="false">Performance Explorer</button>
+      <button class="tab" role="tab" data-tab="training" aria-selected="false">Fwd vs Bwd &amp; L2 Fusion</button>
+      <button class="tab" role="tab" data-tab="regimes" aria-selected="false">Batch Regimes (16→4096)</button>
+      <button class="tab" role="tab" data-tab="smoke" aria-selected="false">Smoke &amp; L0 Baseline</button>
+      <button class="tab" role="tab" data-tab="reports" aria-selected="false">Reports Archive</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="env-ribbon" class="env-ribbon" aria-label="Environment summary"></section>
+
+    <section id="panel-overview" class="panel active" role="tabpanel"></section>
+    <section id="panel-explorer" class="panel" role="tabpanel"></section>
+    <section id="panel-training" class="panel" role="tabpanel"></section>
+    <section id="panel-regimes" class="panel" role="tabpanel"></section>
+    <section id="panel-smoke" class="panel" role="tabpanel"></section>
+    <section id="panel-reports" class="panel" role="tabpanel"></section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <span id="footer-meta">AscendEp · Formal NPU-only benchmark evidence</span>
+      <span>Every metric is sourced verbatim from persisted run artifacts · Cross-numeric paths are explicitly labeled</span>
+    </div>
+  </footer>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <script src="data/latest.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

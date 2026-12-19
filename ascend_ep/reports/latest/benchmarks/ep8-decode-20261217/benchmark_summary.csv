@@ -1,0 +1,129 @@
+task_id,backend_id,case_id,benchmark_level,device,status,p50_ms,p95_ms,p99_ms,tokens_per_second,payload_GBps,error_reason
+COMM-001-52875bd2da471a5c,allgather_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-44384c8efe33a671,allgather_hccl,COMM-001,L1,npu,passed,2.0476045,2.564984649999998,7.130873349999998,62512.07203344201,6.2732114526999725,
+COMM-001-a3ded11c523eaa16,allgather_megatron,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-0c5e975c4ed87282,allgather_overlap_mindspeed,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-dc878112b3ec8d84,alltoall_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-d59954bd85f640b1,alltoall_hccl,COMM-001,L1,npu,passed,1.362778,2.1533996999999965,4.4938655399999945,93925.789820499,7.0692306450500375,
+COMM-001-35a991cde0ee12db,alltoall_megatron,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-a668e4487057b814,alltoallv_gmm_cann,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-20f0e17574dbea4b,alltoallv_quant_gmm_cann,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-4ff003e35091c37b,chunkmoe_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-3001fb84741de0e7,deepep_ascend,COMM-001,L1,npu,passed,19.897925,22.62571345,23.898986139999998,6432.8315640952505,,
+COMM-001-093b10a429bc2ae6,deepep_cann,COMM-001,L1,npu,not_implemented,,,,,,Native dispatch exists. Standalone layout validation is pending.
+COMM-001-921aa947bf446a67,deepep_direct_lueelu,COMM-001,L1,npu,passed,1.289669,1.3946745,1.5906577599999994,99250.27274440187,,
+COMM-001-33cf975d5a4bbf19,deepep_lueelu,COMM-001,L1,npu,passed,19.9578195,22.980110349999997,24.118937719999998,6413.526287278027,,
+COMM-001-b5c7de875d5f2346,deepep_sglang,COMM-001,L1,npu,not_implemented,,,,,,Native dispatch exists. Standalone layout validation is pending.
+COMM-001-2043b9d7a63160a1,domino_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-47ef9f7d98132275,ep_gmm_fused_lueelu,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-b237dac5560ad53f,fused_deep_moe_sglang,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-f3a48cb15cf06c70,fused_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-d9ca949dd75ef3c5,mc2_combine_add_rmsnorm_cann,COMM-001,L1,npu,passed,1.500101,1.679619,3.971853679999997,85327.58794241188,,
+COMM-001-0adafe14594a8959,mc2_dispatch_cann,COMM-001,L1,npu,passed,1.459742,1.517167,1.5446258899999998,87686.72820265498,,
+COMM-001-a917b4ed340e609d,mc2_dispatch_cann_v1,COMM-001,L1,npu,passed,0.469669,0.505261,0.50801041,272532.35789460235,,
+COMM-001-f276f08181bfa158,mc2_dispatch_cann_v3,COMM-001,L1,npu,passed,0.4282395,0.47629,0.5073963999999999,298898.163294138,,
+COMM-001-48982134728006e5,mc2_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-64b3ef2b13f3bf3c,megamoe_cann,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-064f7e508435688e,megamoe_deepgemm_ascend,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-dc27b127e0257575,megamoe_fsdpturbo,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-0263b117cb82f741,megamoe_lueelu,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-f57bba3a6e769075,megamoe_td,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-9f0fa768df2360f4,moonep,COMM-001,L1,npu,not_implemented,,,,,,Native dispatch exists. Standalone layout validation is pending.
+COMM-001-d934b5817be8e201,moonep_dynamic_planner,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-001-2eee28cd17bd1389,moonep_server_dedup,COMM-001,L1,npu,unsupported,,,,,,operation requires dispatch
+COMM-003-aaf0ff13e95cd9b3,allgather_fsdpturbo,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-f1f21565f1d49d34,allgather_hccl,COMM-003,L1,npu,passed,0.514309,0.6091149499999999,3.5460316099999893,248877.62026330474,149.85220169197893,
+COMM-003-b6cf406cca93f009,allgather_megatron,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-163efb1659d51da1,allgather_overlap_mindspeed,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-f6706c3c301947ff,alltoall_fsdpturbo,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-fbb715fcb5d47636,alltoall_hccl,COMM-003,L1,npu,passed,0.328991,0.349652,0.35907699,389068.39396822406,29.282843603624414,
+COMM-003-10f58e35ec8788ae,alltoall_megatron,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-f3ebbc13fb4c67f4,alltoallv_gmm_cann,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-3fb54dddfe2fd586,alltoallv_quant_gmm_cann,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-f7b55d545d68573d,chunkmoe_fsdpturbo,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-c7c3122ecf8fd0a6,deepep_ascend,COMM-003,L1,npu,passed,0.503649,0.6010129499999997,3.2462946499999976,254145.2479802402,,
+COMM-003-07777f781dae27bc,deepep_cann,COMM-003,L1,npu,not_implemented,,,,,,Native combine exists. Standalone layout validation is pending.; Native dispatch exists. Standalone layout validation is pending.
+COMM-003-428aa0ac19ddcbbb,deepep_direct_lueelu,COMM-003,L1,npu,passed,0.5216885,0.57724,0.6723643999999999,245357.14319943797,,
+COMM-003-25ed70dd46db02f3,deepep_lueelu,COMM-003,L1,npu,passed,0.485814,0.5093715,0.51623089,263475.3218309888,,
+COMM-003-ffccdca0484ed5b8,deepep_sglang,COMM-003,L1,npu,not_implemented,,,,,,Native combine exists. Standalone layout validation is pending.; Native dispatch exists. Standalone layout validation is pending.
+COMM-003-0796f1bd801276dc,domino_fsdpturbo,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-58a2a97001b7b99e,ep_gmm_fused_lueelu,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-df142949795c14fe,fused_deep_moe_sglang,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-92142d28fd98c1ae,fused_fsdpturbo,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-27be5a6000a6b114,mc2_combine_add_rmsnorm_cann,COMM-003,L1,npu,unsupported,,,,,,operation requires combine
+COMM-003-c1dc326ebca23fb3,mc2_dispatch_cann,COMM-003,L1,npu,passed,1.4556115,1.493847,1.50196179,87935.55148471965,,
+COMM-003-61c5a299a1fa920c,mc2_dispatch_cann_v1,COMM-003,L1,npu,passed,0.241627,0.2976688999999998,0.38556769,529742.1231898753,,
+COMM-003-bdc7ede79ea9dd1f,mc2_dispatch_cann_v3,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, which mc2_dispatch_cann_v3 does not implement on Ascend950 (combine declared for Ascend910_93)"
+COMM-003-2fdf543f41b677d8,mc2_fsdpturbo,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-ced1962276465001,megamoe_cann,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-215d6a36708a780d,megamoe_deepgemm_ascend,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-e5c49b6b441b9dcc,megamoe_fsdpturbo,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-c87ea07b9f69b483,megamoe_lueelu,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-a79bc50f003cc930,megamoe_td,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-acb92fdb5c35b679,moonep,COMM-003,L1,npu,not_implemented,,,,,,Native combine exists. Standalone layout validation is pending.; Native dispatch exists. Standalone layout validation is pending.
+COMM-003-cac4f35a16605cd2,moonep_dynamic_planner,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+COMM-003-8807c9f1dd96a044,moonep_server_dedup,COMM-003,L1,npu,unsupported,,,,,,"operation requires combine, dispatch"
+MOE-001-29debe9ff8b29252,allgather_fsdpturbo,MOE-001,L3,npu,passed,1.505686,1.581197,1.64932419,85011.08464845923,,
+MOE-001-0ecc50269379519c,allgather_hccl,MOE-001,L3,npu,passed,3.7024285,3.8058470499999997,3.8639844899999995,34571.903279158534,,
+MOE-001-2d839457efc39005,allgather_megatron,MOE-001,L3,npu,passed,2.071824,2.2900758499999996,2.6953890799999995,61781.30960931045,,
+MOE-001-1af08082746054d6,allgather_overlap_mindspeed,MOE-001,L3,npu,passed,2.482769,2.804342,3.4189350499999978,51555.3400255924,,
+MOE-001-c92c8e8e1b661f12,alltoall_fsdpturbo,MOE-001,L3,npu,passed,2.176313,2.7079147499999987,3.6835265699999993,58815.069339750306,,
+MOE-001-9cfb31659e7289b8,alltoall_hccl,MOE-001,L3,npu,passed,2.595152,2.8222579499999996,3.142663729999999,49322.73716529898,,
+MOE-001-cc3fadc010831846,alltoall_megatron,MOE-001,L3,npu,passed,2.6985265,5.5750090999999955,7.769552419999994,47433.29368824061,,
+MOE-001-f5757add51d40b59,alltoallv_gmm_cann,MOE-001,L3,npu,passed,2.0463945,2.1046034500000004,2.1289595,62549.03441149789,,
+MOE-001-f5afcb78031de4ea,alltoallv_quant_gmm_cann,MOE-001,L3,npu,unsupported,,,,,,operation requires moe_forward
+MOE-001-0fa432dd2f5478c5,chunkmoe_fsdpturbo,MOE-001,L3,npu,passed,1.841412,3.0037193999999996,3.4773306999999996,69511.87458320028,,
+MOE-001-0f336cab0d3997b7,deepep_ascend,MOE-001,L3,npu,passed,20.048798,25.166009649999996,27.623396969999995,6384.422647183137,,
+MOE-001-6f1f0e17941fc6aa,deepep_cann,MOE-001,L3,npu,passed,1.625304,1.743536,2.7655296999999983,78754.49762013752,,
+MOE-001-929adbd558a22610,deepep_direct_lueelu,MOE-001,L3,npu,passed,2.6716465,2.71969845,2.8316365799999996,47910.53007948469,,
+MOE-001-2f5fb8d23e79d471,deepep_lueelu,MOE-001,L3,npu,passed,21.1935035,23.4367813,25.851390389999995,6039.586612001173,,
+MOE-001-3e7a8e02ea18451d,deepep_sglang,MOE-001,L3,npu,passed,2.0479345,2.1113545,2.26557519,62501.99896529893,,
+MOE-001-938c941003746baa,domino_fsdpturbo,MOE-001,L3,npu,passed,2.604952,4.055920799999999,4.424062569999999,49137.18179835943,,
+MOE-001-02d7f6f33cb94f0f,ep_gmm_fused_lueelu,MOE-001,L3,npu,passed,2.200643,2.4540604499999996,3.223894349999998,58164.81819177395,,
+MOE-001-648da6155d10f459,fused_deep_moe_sglang,MOE-001,L3,npu,passed,0.319816,0.340192,0.3785376999999999,400230.1323260875,,
+MOE-001-4922ba66a77d1fe7,fused_fsdpturbo,MOE-001,L3,npu,passed,1.290519,1.3292935,1.3697885899999998,99184.90157835724,,
+MOE-001-35a3d553bc36b66d,mc2_combine_add_rmsnorm_cann,MOE-001,L3,npu,unsupported,,,,,,operation requires moe_forward
+MOE-001-b730f3fd652b0803,mc2_dispatch_cann,MOE-001,L3,npu,passed,3.495506,3.54845955,3.9082436599999992,36618.44665693608,,
+MOE-001-596eecdb1b5b8635,mc2_dispatch_cann_v1,MOE-001,L3,npu,passed,1.671659,2.070936299999999,2.562701229999999,76570.6403040333,,
+MOE-001-88b63eac2f356212,mc2_dispatch_cann_v3,MOE-001,L3,npu,unsupported,,,,,,"operation requires moe_forward, which mc2_dispatch_cann_v3 does not implement on Ascend950 (moe_forward declared for Ascend910_93)"
+MOE-001-a371fe30120c7f61,mc2_fsdpturbo,MOE-001,L3,npu,passed,2.0079745,2.2727129499999994,3.490077459999996,63745.829441559144,,
+MOE-001-fe719c02c92caf15,megamoe_cann,MOE-001,L3,npu,correctness_failed,,,,,,output: relative L2 0.0772845 exceeds 0.04
+MOE-001-b8068cb3d63dd8f5,megamoe_deepgemm_ascend,MOE-001,L3,npu,passed,0.3411755,0.6077839499999997,0.6971091899999998,375173.4810969721,,
+MOE-001-9a44f962ca6ff5d4,megamoe_fsdpturbo,MOE-001,L3,npu,passed,0.767145,0.9069653999999999,1.1899028499999993,166852.4203377458,,
+MOE-001-8ac436746943506a,megamoe_lueelu,MOE-001,L3,npu,correctness_failed,,,,,,output: relative L2 0.0772845 exceeds 0.04
+MOE-001-4cb52a90f3278b34,megamoe_td,MOE-001,L3,npu,passed,3.583798,3.8532243999999993,6.977591229999989,35716.29874228402,,
+MOE-001-770d75f20d84e082,moonep,MOE-001,L3,npu,passed,2.424388,2.870809749999999,3.7384016699999982,52796.8295503855,,
+MOE-001-a55c2b281b8b4f14,moonep_dynamic_planner,MOE-001,L3,npu,unsupported,,,,,,operation requires moe_forward
+MOE-001-b8a2c019b1d264cc,moonep_server_dedup,MOE-001,L3,npu,unsupported,,,,,,operation requires moe_forward
+LAYER-001-2156a27e58372508,allgather_fsdpturbo,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-2bbd1f9e2d9143c9,allgather_hccl,LAYER-001,L4,npu,passed,3.7941005,3.930125,4.4691490699999985,33736.586576976544,,
+LAYER-001-6fa939c55a1e2e09,allgather_megatron,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-41e64457fc0d6eea,allgather_overlap_mindspeed,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-9f6c9f71f88ce207,alltoall_fsdpturbo,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-32c6fa601a086d73,alltoall_hccl,LAYER-001,L4,npu,passed,2.65432,2.84914,3.0697169799999995,48223.27375749721,,
+LAYER-001-c408615f8910eebe,alltoall_megatron,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-5b32d2eda097a277,alltoallv_gmm_cann,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-38fa4bd4f9515418,alltoallv_quant_gmm_cann,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-26ca7a8dabcfba94,chunkmoe_fsdpturbo,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-f065ab6f4b68c63a,deepep_ascend,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-aaf4bf65accb746e,deepep_cann,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-ede523e8cddc771f,deepep_direct_lueelu,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-090e5c897beaf4b2,deepep_lueelu,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-fd1fadf4daa9ea16,deepep_sglang,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-4aad3af92afc8982,domino_fsdpturbo,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-c4bef500cd43ff3f,ep_gmm_fused_lueelu,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-229640a8baa33a0c,fused_deep_moe_sglang,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-003eede562da0274,fused_fsdpturbo,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-d39e20bda91e1aca,mc2_combine_add_rmsnorm_cann,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-32181a7045f3c191,mc2_dispatch_cann,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-96f20555b2064265,mc2_dispatch_cann_v1,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-a534111491be56df,mc2_dispatch_cann_v3,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-0f3ebdab3a48de16,mc2_fsdpturbo,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-400a68eaa3c3515d,megamoe_cann,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-60a2c4a18e73efe8,megamoe_deepgemm_ascend,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-4958b022fcbd4e98,megamoe_fsdpturbo,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-0293ad59462924fa,megamoe_lueelu,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-ab6cb43421ff9aa2,megamoe_td,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-58686eb95ea4f151,moonep,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-16f623249213bf49,moonep_dynamic_planner,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer
+LAYER-001-4bc5df1bc9d275dc,moonep_server_dedup,LAYER-001,L4,npu,unsupported,,,,,,operation requires router_layer

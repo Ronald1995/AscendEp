@@ -1,0 +1,2811 @@
+{
+  "schema_version": 1,
+  "run_id": "smoke-22-full-01",
+  "execution_mode": "npu_only",
+  "execution_mode_description": "NPU_ONLY: operator tests run on real Ascend NPU devices only",
+  "stage": "all",
+  "environment": {
+    "probe": {
+      "npu_available": true,
+      "device_count": 8,
+      "models": [
+        "Ascend950DT_9582",
+        "Ascend950DT_9582",
+        "Ascend950DT_9582",
+        "Ascend950DT_9582",
+        "Ascend950DT_9582",
+        "Ascend950DT_9582",
+        "Ascend950DT_9582",
+        "Ascend950DT_9582"
+      ],
+      "hccl_backend": true,
+      "error": null,
+      "torch": "2.10.0+cpu",
+      "torch_npu": "2.10.0.post7",
+      "hbm_bytes": [
+        98515812352,
+        98515812352,
+        98515812352,
+        98515812352,
+        98515812352,
+        98515812352,
+        98515812352,
+        98515812352
+      ]
+    },
+    "capture": {
+      "host": "hccl-node01",
+      "platform": "Linux-6.6.0-145.3.33.164.oe2403sp3.aarch64-aarch64-with-glibc2.38",
+      "python": "3.12.16 (main, Oct 28 2026, 13:47:05) [GCC 12.3.1 (openEuler 12.3.1-110.oe2403sp4)]",
+      "packages": {
+        "torch": "2.10.0+cpu",
+        "torch-npu": "2.10.0.post7",
+        "PyYAML": "6.0.3"
+      },
+      "device_visibility": null,
+      "cann_root": "/usr/local/Ascend/cann-9.2.1",
+      "cann_version": "9.2.1",
+      "cann_version_source": "file:/usr/local/Ascend/cann-9.2.1/opp/version.info",
+      "cann_version_error": null,
+      "git_commit": "dd099f9b6610e83133a2ad67bc1c3e847a113604",
+      "git_changes": "",
+      "npu_smi": "/usr/local/sbin/npu-smi",
+      "npu_smi_info": null,
+      "driver_version": null,
+      "driver_version_source": "unavailable"
+    }
+  },
+  "hardware": {
+    "soc": "Ascend950DT_9582",
+    "device_count": 8,
+    "unsupported": {
+      "count": 1,
+      "reasons": [
+        "accelerator mode 'default' is not offered by the installed hccl_test"
+      ]
+    },
+    "blocked_topology": {
+      "count": 0,
+      "reasons": []
+    }
+  },
+  "stage1": {
+    "required": [
+      "collective",
+      "compute",
+      "overlap"
+    ],
+    "categories": {
+      "collective": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0,
+        "blocked": 0,
+        "bucket": "PASSED",
+        "ok": true
+      },
+      "compute": {
+        "total": 16,
+        "passed": 16,
+        "failed": 0,
+        "blocked": 0,
+        "bucket": "PASSED",
+        "ok": true
+      },
+      "overlap": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "blocked": 0,
+        "bucket": "PASSED",
+        "ok": true
+      },
+      "transport": {
+        "total": 2,
+        "passed": 0,
+        "failed": 0,
+        "blocked": 2,
+        "bucket": "BLOCKED_DEPENDENCY",
+        "ok": false
+      },
+      "memory": {
+        "total": 2,
+        "passed": 2,
+        "failed": 0,
+        "blocked": 0,
+        "bucket": "PASSED",
+        "ok": true
+      },
+      "execution": {
+        "total": 1,
+        "passed": 0,
+        "failed": 0,
+        "blocked": 1,
+        "bucket": "BLOCKED_PLATFORM",
+        "ok": false
+      }
+    },
+    "passed": true
+  },
+  "operators": [
+    {
+      "operator": "allgather_hccl",
+      "family": "hccl",
+      "level": "L1",
+      "case": "COMM-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:hccl",
+        "compute:communication",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "COMM-001-5eaeeafe8ddae876",
+          "case_id": "COMM-001",
+          "level": "L1",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-94e5e73aa563cf46",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "Collective baseline.  Its dispatch goes through the HCCL all_to_all / all_gather path, so this profile is the reference other adapters are compared against.",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "alltoall_hccl",
+      "family": "hccl",
+      "level": "L1",
+      "case": "COMM-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:hccl",
+        "compute:communication",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "COMM-001-151cfa844152f36e",
+          "case_id": "COMM-001",
+          "level": "L1",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-306a1fac70b27a7e",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "allgather_megatron",
+      "family": "megatron",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:megatron",
+        "compute:fused",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-62a9d2db26616a7c",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-c2ee0eb289868574",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "alltoall_megatron",
+      "family": "megatron",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:megatron",
+        "compute:fused",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-9444addb8880b844",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-a5bfcb3d071e5f2d",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "allgather_fsdpturbo",
+      "family": "fsdpturbo",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:fsdpturbo",
+        "compute:fused",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-2537375d34b2eb92",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-5411fdfb13e27068",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "VERSION_MISMATCH",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "alltoall_fsdpturbo",
+      "family": "fsdpturbo",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:fsdpturbo",
+        "compute:fused",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-ca4cc0f8fa040f6c",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-97e0d9f88bd06d3b",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "VERSION_MISMATCH",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "fused_fsdpturbo",
+      "family": "fsdpturbo",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:fsdpturbo",
+        "compute:fused",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-a7a0ad0bd4e25ac6",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-e54559ce7b438000",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "VERSION_MISMATCH",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "chunkmoe_fsdpturbo",
+      "family": "fsdpturbo",
+      "level": "L2",
+      "case": "FUSE-005",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:fsdpturbo",
+        "compute:fused",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "FUSE-005-8a20afecccad637f",
+          "case_id": "FUSE-005",
+          "level": "L2",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "FUSE-005-ea9986b290e4bc16",
+          "case_id": "FUSE-005",
+          "level": "L2",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "FUSE-005-25cd4bb3f7ca8872",
+          "case_id": "FUSE-005",
+          "level": "L2",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-81e45da49e352a75",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "VERSION_MISMATCH",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "domino_fsdpturbo",
+      "family": "fsdpturbo",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:fsdpturbo",
+        "compute:fused",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-960f5f07d44d3a18",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-3a168e6344c1004a",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "VERSION_MISMATCH",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "mc2_fsdpturbo",
+      "family": "fsdpturbo",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:fsdpturbo",
+        "compute:fused",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-1132ba74d848159d",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-034b0d8d0f041fc3",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "VERSION_MISMATCH",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "megamoe_fsdpturbo",
+      "family": "fsdpturbo",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:fsdpturbo",
+        "compute:fused",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-a2b1d46093671319",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-a08cb032f5987970",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "VERSION_MISMATCH",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "allgather_overlap_mindspeed",
+      "family": "mindspeed",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "forward",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:mindspeed",
+        "compute:fused",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-92f7dd7a78d3df13",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "hierarchical_alltoallv_mindspeed",
+      "family": "mindspeed",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 16,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:mindspeed",
+        "compute:fused",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "BLOCKED_HARDWARE",
+      "reason": "requested 16 NPU devices, found 8",
+      "tasks": [
+        {
+          "task_id": "MOE-001-9330ad7d41873a26",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "environment_unavailable",
+          "bucket": "BLOCKED_HARDWARE",
+          "reason": "requested 16 NPU devices, found 8"
+        },
+        {
+          "task_id": "MOE-002-ca2e4da657af34e3",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "environment_unavailable",
+          "bucket": "BLOCKED_HARDWARE",
+          "reason": "requested 16 NPU devices, found 8"
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "mc2_dispatch_cann",
+      "family": "cann",
+      "level": "L1",
+      "case": "COMM-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:cann",
+        "compute:communication",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "COMM-001-a15b2a39537bf526",
+          "case_id": "COMM-001",
+          "level": "L1",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-71bc895648edc535",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "mc2_dispatch_cann_v1",
+      "family": "cann",
+      "level": "L1",
+      "case": "COMM-001",
+      "ep_size": 8,
+      "direction": "forward",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:cann",
+        "compute:communication",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "COMM-001-8df8c8c549f36318",
+          "case_id": "COMM-001",
+          "level": "L1",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "mc2_dispatch_cann_v3",
+      "family": "cann",
+      "level": "L1",
+      "case": "COMM-001",
+      "ep_size": 8,
+      "direction": "forward",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:cann",
+        "compute:communication",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "COMM-001-61c0e0d0a052f5df",
+          "case_id": "COMM-001",
+          "level": "L1",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "mc2_combine_add_rmsnorm_cann",
+      "family": "cann",
+      "level": "L1",
+      "case": "COMM-011",
+      "ep_size": 8,
+      "direction": "forward",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:cann",
+        "compute:fused",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "COMM-011-fe90a91ddcb54fa2",
+          "case_id": "COMM-011",
+          "level": "L1",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "alltoallv_gmm_cann",
+      "family": "cann",
+      "level": "L2",
+      "case": "FUSE-002",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:cann",
+        "compute:gmm",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "FUSE-002-8ce764e0cc2cf1e9",
+          "case_id": "FUSE-002",
+          "level": "L2",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-25a7a68c2f2bdf83",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "alltoallv_quant_gmm_cann",
+      "family": "cann",
+      "level": "L2",
+      "case": "FUSE-008",
+      "ep_size": 8,
+      "direction": "forward",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:cann",
+        "compute:fused",
+        "direction:forward",
+        "precision:fp8",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "FUSE-008-03b8a523e4387236",
+          "case_id": "FUSE-008",
+          "level": "L2",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "megamoe_cann",
+      "family": "cann",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "forward",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true,
+        "correctness_threshold": 0.1
+      },
+      "paths": [
+        "backend:cann",
+        "compute:fused",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-4c97c43c1e289038",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "deepep_cann",
+      "family": "cann",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:cann",
+        "compute:fused",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-b0ba69ca83c36f3b",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-47b0d9186bdb1eb3",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "deepep_ascend",
+      "family": "deepep",
+      "level": "L1",
+      "case": "COMM-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:deepep",
+        "compute:communication",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "COMM-001-dbd6b79110b7f91b",
+          "case_id": "COMM-001",
+          "level": "L1",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-25ccb0107e692b93",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "deepep_lueelu",
+      "family": "deepep",
+      "level": "L1",
+      "case": "COMM-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:deepep",
+        "compute:communication",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "COMM-001-a540aa7a77afcdf6",
+          "case_id": "COMM-001",
+          "level": "L1",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-97e94b1cf4210954",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "deepep_direct_lueelu",
+      "family": "deepep",
+      "level": "L1",
+      "case": "COMM-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:deepep",
+        "compute:communication",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "COMM-001-76f64c84266e1b99",
+          "case_id": "COMM-001",
+          "level": "L1",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-ee56191385249df7",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "deepep_sglang",
+      "family": "deepep",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:deepep",
+        "compute:fused",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-6333af7089d822a8",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-4664e9d130e5f16e",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "ep_gmm_fused_lueelu",
+      "family": "lueelu",
+      "level": "L2",
+      "case": "FUSE-002",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:lueelu",
+        "compute:gmm",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "FUSE-002-1ff32ac777c0f7cb",
+          "case_id": "FUSE-002",
+          "level": "L2",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-3fa6f7e2779fb370",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "megamoe_lueelu",
+      "family": "lueelu",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "forward",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true,
+        "correctness_threshold": 0.1
+      },
+      "paths": [
+        "backend:lueelu",
+        "compute:fused",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-04413411e3d25022",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "megamoe_td",
+      "family": "megamoe",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:megamoe",
+        "compute:fused",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-b071c1fb80bfcfa8",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-0508598428efdefc",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "VERSION_MISMATCH",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "megamoe_deepgemm_ascend",
+      "family": "deepgemm",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "forward",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:deepgemm",
+        "compute:fused",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-c54e20caa24c19fb",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "moonep",
+      "family": "moonep",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "both",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:moonep",
+        "compute:fused",
+        "direction:backward",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-a0f137e92cc03323",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        },
+        {
+          "task_id": "MOE-002-eb32584fdbc0c57b",
+          "case_id": "MOE-002",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "moonep_dynamic_planner",
+      "family": "moonep",
+      "level": "L4",
+      "case": "LAYER-004",
+      "ep_size": 8,
+      "direction": "forward",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:moonep",
+        "compute:communication",
+        "direction:forward",
+        "precision:bf16",
+        "routing:planner"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "LAYER-004-f9290d5e4926d487",
+          "case_id": "LAYER-004",
+          "level": "L4",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "moonep_server_dedup",
+      "family": "moonep",
+      "level": "L1",
+      "case": "COMM-010",
+      "ep_size": 8,
+      "direction": "forward",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:moonep",
+        "compute:communication",
+        "dedup:rank",
+        "dedup:server",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "COMM-010-4aff2f5998ae289d",
+          "case_id": "COMM-010",
+          "level": "L1",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "EP8 on one eight-card board.  The map is declared, not inferred; the adapter re-checks at run time that each 8-rank dedup group really is one physical host. Cross-server dedup (EP16, two boards) is a separate scenario and is NOT verified by this profile on a single-board host.",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    },
+    {
+      "operator": "dispatch_ffn_combine_vllm_ascend",
+      "family": "vllm",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "forward",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:vllm",
+        "compute:fused",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "BLOCKED_PLATFORM",
+      "reason": "the pinned BF16 custom op is compiled for Ascend 910_93 (Atlas A3)",
+      "tasks": [
+        {
+          "task_id": "MOE-001-57b1bc716168fbd7",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "unsupported",
+          "bucket": "BLOCKED_PLATFORM",
+          "reason": "the pinned BF16 custom op is compiled for Ascend 910_93 (Atlas A3)"
+        }
+      ],
+      "note": "",
+      "readiness": "UNSUPPORTED_PLATFORM",
+      "unsupported_dependencies": [
+        "operator:hardware"
+      ]
+    },
+    {
+      "operator": "dispatch_ffn_combine_sglang",
+      "family": "sglang",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "forward",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:sglang",
+        "compute:fused",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "BLOCKED_PLATFORM",
+      "reason": "the selected SGLang quantized recipe targets Atlas A3",
+      "tasks": [
+        {
+          "task_id": "MOE-001-9eca8815bebd4686",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "unsupported",
+          "bucket": "BLOCKED_PLATFORM",
+          "reason": "the selected SGLang quantized recipe targets Atlas A3"
+        }
+      ],
+      "note": "",
+      "readiness": "UNSUPPORTED_PLATFORM",
+      "unsupported_dependencies": [
+        "operator:hardware"
+      ]
+    },
+    {
+      "operator": "fused_deep_moe_sglang",
+      "family": "sglang",
+      "level": "L3",
+      "case": "MOE-001",
+      "ep_size": 8,
+      "direction": "forward",
+      "validation": {
+        "correctness": true,
+        "output_shape": true,
+        "dtype": true,
+        "finite": true
+      },
+      "paths": [
+        "backend:sglang",
+        "compute:fused",
+        "direction:forward",
+        "precision:bf16",
+        "routing:static"
+      ],
+      "bucket": "PASSED",
+      "reason": "",
+      "tasks": [
+        {
+          "task_id": "MOE-001-1bddca41d60fdf5b",
+          "case_id": "MOE-001",
+          "level": "L3",
+          "status": "passed",
+          "bucket": "PASSED",
+          "reason": ""
+        }
+      ],
+      "note": "",
+      "readiness": "READY",
+      "unsupported_dependencies": []
+    }
+  ],
+  "coverage": {
+    "operators": [
+      {
+        "operator": "allgather_hccl",
+        "family": "hccl",
+        "level": "L1",
+        "case": "COMM-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "alltoall_hccl",
+        "family": "hccl",
+        "level": "L1",
+        "case": "COMM-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "allgather_megatron",
+        "family": "megatron",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "alltoall_megatron",
+        "family": "megatron",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "allgather_fsdpturbo",
+        "family": "fsdpturbo",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "alltoall_fsdpturbo",
+        "family": "fsdpturbo",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "fused_fsdpturbo",
+        "family": "fsdpturbo",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "chunkmoe_fsdpturbo",
+        "family": "fsdpturbo",
+        "level": "L2",
+        "case": "FUSE-005",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "domino_fsdpturbo",
+        "family": "fsdpturbo",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "mc2_fsdpturbo",
+        "family": "fsdpturbo",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "megamoe_fsdpturbo",
+        "family": "fsdpturbo",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "allgather_overlap_mindspeed",
+        "family": "mindspeed",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "forward",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "hierarchical_alltoallv_mindspeed",
+        "family": "mindspeed",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 16,
+        "direction": "both",
+        "bucket": "BLOCKED_HARDWARE",
+        "passed": false
+      },
+      {
+        "operator": "mc2_dispatch_cann",
+        "family": "cann",
+        "level": "L1",
+        "case": "COMM-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "mc2_dispatch_cann_v1",
+        "family": "cann",
+        "level": "L1",
+        "case": "COMM-001",
+        "ep_size": 8,
+        "direction": "forward",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "mc2_dispatch_cann_v3",
+        "family": "cann",
+        "level": "L1",
+        "case": "COMM-001",
+        "ep_size": 8,
+        "direction": "forward",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "mc2_combine_add_rmsnorm_cann",
+        "family": "cann",
+        "level": "L1",
+        "case": "COMM-011",
+        "ep_size": 8,
+        "direction": "forward",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "alltoallv_gmm_cann",
+        "family": "cann",
+        "level": "L2",
+        "case": "FUSE-002",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "alltoallv_quant_gmm_cann",
+        "family": "cann",
+        "level": "L2",
+        "case": "FUSE-008",
+        "ep_size": 8,
+        "direction": "forward",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "megamoe_cann",
+        "family": "cann",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "forward",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "deepep_cann",
+        "family": "cann",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "deepep_ascend",
+        "family": "deepep",
+        "level": "L1",
+        "case": "COMM-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "deepep_lueelu",
+        "family": "deepep",
+        "level": "L1",
+        "case": "COMM-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "deepep_direct_lueelu",
+        "family": "deepep",
+        "level": "L1",
+        "case": "COMM-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "deepep_sglang",
+        "family": "deepep",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "ep_gmm_fused_lueelu",
+        "family": "lueelu",
+        "level": "L2",
+        "case": "FUSE-002",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "megamoe_lueelu",
+        "family": "lueelu",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "forward",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "megamoe_td",
+        "family": "megamoe",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "megamoe_deepgemm_ascend",
+        "family": "deepgemm",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "forward",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "moonep",
+        "family": "moonep",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "both",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "moonep_dynamic_planner",
+        "family": "moonep",
+        "level": "L4",
+        "case": "LAYER-004",
+        "ep_size": 8,
+        "direction": "forward",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "moonep_server_dedup",
+        "family": "moonep",
+        "level": "L1",
+        "case": "COMM-010",
+        "ep_size": 8,
+        "direction": "forward",
+        "bucket": "PASSED",
+        "passed": true
+      },
+      {
+        "operator": "dispatch_ffn_combine_vllm_ascend",
+        "family": "vllm",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "forward",
+        "bucket": "BLOCKED_PLATFORM",
+        "passed": false
+      },
+      {
+        "operator": "dispatch_ffn_combine_sglang",
+        "family": "sglang",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "forward",
+        "bucket": "BLOCKED_PLATFORM",
+        "passed": false
+      },
+      {
+        "operator": "fused_deep_moe_sglang",
+        "family": "sglang",
+        "level": "L3",
+        "case": "MOE-001",
+        "ep_size": 8,
+        "direction": "forward",
+        "bucket": "PASSED",
+        "passed": true
+      }
+    ],
+    "levels": [
+      {
+        "level": "L0",
+        "total": 0,
+        "passed": 0,
+        "covered": true,
+        "source": "Stage 1 environment smoke"
+      },
+      {
+        "level": "L1",
+        "total": 10,
+        "passed": 10,
+        "covered": true,
+        "source": "operator profiles"
+      },
+      {
+        "level": "L2",
+        "total": 4,
+        "passed": 4,
+        "covered": true,
+        "source": "operator profiles"
+      },
+      {
+        "level": "L3",
+        "total": 20,
+        "passed": 17,
+        "covered": true,
+        "source": "operator profiles"
+      },
+      {
+        "level": "L4",
+        "total": 1,
+        "passed": 1,
+        "covered": true,
+        "source": "operator profiles"
+      }
+    ],
+    "paths": [
+      {
+        "path": "backend:hccl",
+        "covered": true,
+        "operators": [
+          "allgather_hccl",
+          "alltoall_hccl"
+        ]
+      },
+      {
+        "path": "backend:cann",
+        "covered": true,
+        "operators": [
+          "mc2_dispatch_cann",
+          "mc2_dispatch_cann_v1",
+          "mc2_dispatch_cann_v3",
+          "mc2_combine_add_rmsnorm_cann",
+          "alltoallv_gmm_cann",
+          "alltoallv_quant_gmm_cann",
+          "megamoe_cann",
+          "deepep_cann"
+        ]
+      },
+      {
+        "path": "backend:deepep",
+        "covered": true,
+        "operators": [
+          "deepep_ascend",
+          "deepep_lueelu",
+          "deepep_direct_lueelu",
+          "deepep_sglang"
+        ]
+      },
+      {
+        "path": "backend:moonep",
+        "covered": true,
+        "operators": [
+          "moonep",
+          "moonep_dynamic_planner",
+          "moonep_server_dedup"
+        ]
+      },
+      {
+        "path": "backend:fsdpturbo",
+        "covered": true,
+        "operators": [
+          "allgather_fsdpturbo",
+          "alltoall_fsdpturbo",
+          "fused_fsdpturbo",
+          "chunkmoe_fsdpturbo",
+          "domino_fsdpturbo",
+          "mc2_fsdpturbo",
+          "megamoe_fsdpturbo"
+        ]
+      },
+      {
+        "path": "backend:sglang",
+        "covered": true,
+        "operators": [
+          "dispatch_ffn_combine_sglang",
+          "fused_deep_moe_sglang"
+        ]
+      },
+      {
+        "path": "compute:communication",
+        "covered": true,
+        "operators": [
+          "allgather_hccl",
+          "alltoall_hccl",
+          "mc2_dispatch_cann",
+          "mc2_dispatch_cann_v1",
+          "mc2_dispatch_cann_v3",
+          "deepep_ascend",
+          "deepep_lueelu",
+          "deepep_direct_lueelu",
+          "moonep_dynamic_planner",
+          "moonep_server_dedup"
+        ]
+      },
+      {
+        "path": "compute:gmm",
+        "covered": true,
+        "operators": [
+          "alltoallv_gmm_cann",
+          "ep_gmm_fused_lueelu"
+        ]
+      },
+      {
+        "path": "compute:fused",
+        "covered": true,
+        "operators": [
+          "allgather_megatron",
+          "alltoall_megatron",
+          "allgather_fsdpturbo",
+          "alltoall_fsdpturbo",
+          "fused_fsdpturbo",
+          "chunkmoe_fsdpturbo",
+          "domino_fsdpturbo",
+          "mc2_fsdpturbo",
+          "megamoe_fsdpturbo",
+          "allgather_overlap_mindspeed",
+          "hierarchical_alltoallv_mindspeed",
+          "mc2_combine_add_rmsnorm_cann",
+          "alltoallv_quant_gmm_cann",
+          "megamoe_cann",
+          "deepep_cann",
+          "deepep_sglang",
+          "megamoe_lueelu",
+          "megamoe_td",
+          "megamoe_deepgemm_ascend",
+          "moonep",
+          "dispatch_ffn_combine_vllm_ascend",
+          "dispatch_ffn_combine_sglang",
+          "fused_deep_moe_sglang"
+        ]
+      },
+      {
+        "path": "direction:forward",
+        "covered": true,
+        "operators": [
+          "allgather_hccl",
+          "alltoall_hccl",
+          "allgather_megatron",
+          "alltoall_megatron",
+          "allgather_fsdpturbo",
+          "alltoall_fsdpturbo",
+          "fused_fsdpturbo",
+          "chunkmoe_fsdpturbo",
+          "domino_fsdpturbo",
+          "mc2_fsdpturbo",
+          "megamoe_fsdpturbo",
+          "allgather_overlap_mindspeed",
+          "hierarchical_alltoallv_mindspeed",
+          "mc2_dispatch_cann",
+          "mc2_dispatch_cann_v1",
+          "mc2_dispatch_cann_v3",
+          "mc2_combine_add_rmsnorm_cann",
+          "alltoallv_gmm_cann",
+          "alltoallv_quant_gmm_cann",
+          "megamoe_cann",
+          "deepep_cann",
+          "deepep_ascend",
+          "deepep_lueelu",
+          "deepep_direct_lueelu",
+          "deepep_sglang",
+          "ep_gmm_fused_lueelu",
+          "megamoe_lueelu",
+          "megamoe_td",
+          "megamoe_deepgemm_ascend",
+          "moonep",
+          "moonep_dynamic_planner",
+          "moonep_server_dedup",
+          "dispatch_ffn_combine_vllm_ascend",
+          "dispatch_ffn_combine_sglang",
+          "fused_deep_moe_sglang"
+        ]
+      },
+      {
+        "path": "direction:backward",
+        "covered": true,
+        "operators": [
+          "allgather_hccl",
+          "alltoall_hccl",
+          "allgather_megatron",
+          "alltoall_megatron",
+          "allgather_fsdpturbo",
+          "alltoall_fsdpturbo",
+          "fused_fsdpturbo",
+          "chunkmoe_fsdpturbo",
+          "domino_fsdpturbo",
+          "mc2_fsdpturbo",
+          "megamoe_fsdpturbo",
+          "hierarchical_alltoallv_mindspeed",
+          "mc2_dispatch_cann",
+          "alltoallv_gmm_cann",
+          "deepep_cann",
+          "deepep_ascend",
+          "deepep_lueelu",
+          "deepep_direct_lueelu",
+          "deepep_sglang",
+          "ep_gmm_fused_lueelu",
+          "megamoe_td",
+          "moonep"
+        ]
+      },
+      {
+        "path": "routing:static",
+        "covered": true,
+        "operators": [
+          "allgather_hccl",
+          "alltoall_hccl",
+          "allgather_megatron",
+          "alltoall_megatron",
+          "allgather_fsdpturbo",
+          "alltoall_fsdpturbo",
+          "fused_fsdpturbo",
+          "chunkmoe_fsdpturbo",
+          "domino_fsdpturbo",
+          "mc2_fsdpturbo",
+          "megamoe_fsdpturbo",
+          "allgather_overlap_mindspeed",
+          "hierarchical_alltoallv_mindspeed",
+          "mc2_dispatch_cann",
+          "mc2_dispatch_cann_v1",
+          "mc2_dispatch_cann_v3",
+          "mc2_combine_add_rmsnorm_cann",
+          "alltoallv_gmm_cann",
+          "alltoallv_quant_gmm_cann",
+          "megamoe_cann",
+          "deepep_cann",
+          "deepep_ascend",
+          "deepep_lueelu",
+          "deepep_direct_lueelu",
+          "deepep_sglang",
+          "ep_gmm_fused_lueelu",
+          "megamoe_lueelu",
+          "megamoe_td",
+          "megamoe_deepgemm_ascend",
+          "moonep",
+          "moonep_server_dedup",
+          "dispatch_ffn_combine_vllm_ascend",
+          "dispatch_ffn_combine_sglang",
+          "fused_deep_moe_sglang"
+        ]
+      },
+      {
+        "path": "routing:planner",
+        "covered": true,
+        "operators": [
+          "moonep_dynamic_planner"
+        ]
+      },
+      {
+        "path": "dedup:server",
+        "covered": true,
+        "operators": [
+          "moonep_server_dedup"
+        ]
+      },
+      {
+        "path": "precision:bf16",
+        "covered": true,
+        "operators": [
+          "allgather_hccl",
+          "alltoall_hccl",
+          "allgather_megatron",
+          "alltoall_megatron",
+          "allgather_fsdpturbo",
+          "alltoall_fsdpturbo",
+          "fused_fsdpturbo",
+          "chunkmoe_fsdpturbo",
+          "domino_fsdpturbo",
+          "mc2_fsdpturbo",
+          "megamoe_fsdpturbo",
+          "allgather_overlap_mindspeed",
+          "hierarchical_alltoallv_mindspeed",
+          "mc2_dispatch_cann",
+          "mc2_dispatch_cann_v1",
+          "mc2_dispatch_cann_v3",
+          "mc2_combine_add_rmsnorm_cann",
+          "alltoallv_gmm_cann",
+          "megamoe_cann",
+          "deepep_cann",
+          "deepep_ascend",
+          "deepep_lueelu",
+          "deepep_direct_lueelu",
+          "deepep_sglang",
+          "ep_gmm_fused_lueelu",
+          "megamoe_lueelu",
+          "megamoe_td",
+          "megamoe_deepgemm_ascend",
+          "moonep",
+          "moonep_dynamic_planner",
+          "moonep_server_dedup",
+          "dispatch_ffn_combine_vllm_ascend",
+          "dispatch_ffn_combine_sglang",
+          "fused_deep_moe_sglang"
+        ]
+      }
+    ],
+    "gaps": [],
+    "operator_coverage": {
+      "total": 35,
+      "passed": 32
+    },
+    "level_coverage": {
+      "total": 5,
+      "covered": 5
+    },
+    "path_coverage": {
+      "total": 15,
+      "covered": 15
+    }
+  },
+  "counts": {
+    "PASSED": 32,
+    "FAILED": 0,
+    "BLOCKED_DEPENDENCY": 0,
+    "BLOCKED_HARDWARE": 1,
+    "BLOCKED_PLATFORM": 2,
+    "BLOCKED_ENVIRONMENT": 0,
+    "BLOCKED_TOPOLOGY": 0,
+    "BUILD_FAILED": 0,
+    "SKIPPED_BY_USER": 0,
+    "UNKNOWN": 0
+  },
+  "requirements": {
+    "required": 35,
+    "declared": 35,
+    "missing": []
+  },
+  "gaps": [],
+  "readiness": {
+    "soc": "Ascend950",
+    "counts": {
+      "READY": 25,
+      "VERSION_MISMATCH": 8,
+      "UNSUPPORTED_PLATFORM": 2
+    },
+    "operators": {
+      "allgather_fsdpturbo": {
+        "state": "VERSION_MISMATCH",
+        "bucket": "BLOCKED_DEPENDENCY",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [
+          "fsdp-turbo"
+        ],
+        "dependencies": [
+          "fsdp-turbo",
+          "torch",
+          "vendored-ascendep"
+        ]
+      },
+      "allgather_hccl": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "torch",
+          "vendored-ascendep"
+        ]
+      },
+      "allgather_megatron": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "megatron",
+          "torch",
+          "torch-npu",
+          "vendored-ascendep"
+        ]
+      },
+      "allgather_overlap_mindspeed": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "megatron-mindspeed",
+          "mindspeed",
+          "torch",
+          "vendored-ascendep"
+        ]
+      },
+      "alltoall_fsdpturbo": {
+        "state": "VERSION_MISMATCH",
+        "bucket": "BLOCKED_DEPENDENCY",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [
+          "fsdp-turbo"
+        ],
+        "dependencies": [
+          "fsdp-turbo",
+          "torch",
+          "vendored-ascendep"
+        ]
+      },
+      "alltoall_hccl": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "torch-npu"
+        ]
+      },
+      "alltoall_megatron": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "megatron",
+          "torch",
+          "torch-npu",
+          "vendored-ascendep"
+        ]
+      },
+      "alltoallv_gmm_cann": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "torch",
+          "torch-npu",
+          "vendored-ascendep"
+        ]
+      },
+      "alltoallv_quant_gmm_cann": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "torch-npu"
+        ]
+      },
+      "chunkmoe_fsdpturbo": {
+        "state": "VERSION_MISMATCH",
+        "bucket": "BLOCKED_DEPENDENCY",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [
+          "fsdp-turbo"
+        ],
+        "dependencies": [
+          "fsdp-turbo",
+          "torch",
+          "vendored-ascendep"
+        ]
+      },
+      "deepep_ascend": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "deep-ep",
+          "torch",
+          "vendored-ascendep"
+        ]
+      },
+      "deepep_cann": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "cann-ops-transformer",
+          "deep-ep",
+          "torch",
+          "vendored-ascendep"
+        ]
+      },
+      "deepep_direct_lueelu": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "deep-ep",
+          "vendored-ascendep"
+        ]
+      },
+      "deepep_lueelu": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "deep-ep",
+          "vendored-ascendep"
+        ]
+      },
+      "deepep_sglang": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "sgl-kernel-npu-deep-ep",
+          "torch",
+          "vendored-ascendep"
+        ]
+      },
+      "dispatch_ffn_combine_sglang": {
+        "state": "UNSUPPORTED_PLATFORM",
+        "bucket": "BLOCKED_PLATFORM",
+        "hardware_limits": [
+          "Atlas A3"
+        ],
+        "unsupported": [
+          "operator:hardware"
+        ],
+        "undocumented": [],
+        "blockers": [
+          "operator:hardware"
+        ],
+        "dependencies": [
+          "operator:hardware",
+          "sgl-kernel-npu-deep-ep",
+          "torch-npu"
+        ]
+      },
+      "dispatch_ffn_combine_vllm_ascend": {
+        "state": "UNSUPPORTED_PLATFORM",
+        "bucket": "BLOCKED_PLATFORM",
+        "hardware_limits": [
+          "Atlas A3 (ascend910_93)"
+        ],
+        "unsupported": [
+          "operator:hardware"
+        ],
+        "undocumented": [],
+        "blockers": [
+          "operator:hardware",
+          "vllm-ascend"
+        ],
+        "dependencies": [
+          "operator:hardware",
+          "torch-npu",
+          "vllm-ascend"
+        ]
+      },
+      "domino_fsdpturbo": {
+        "state": "VERSION_MISMATCH",
+        "bucket": "BLOCKED_DEPENDENCY",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [
+          "fsdp-turbo"
+        ],
+        "dependencies": [
+          "fsdp-turbo",
+          "torch",
+          "vendored-ascendep"
+        ]
+      },
+      "ep_gmm_fused_lueelu": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "deep-ep-experimental",
+          "torch",
+          "vendored-ascendep"
+        ]
+      },
+      "fused_deep_moe_sglang": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [
+          "Ascend 950"
+        ],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "sgl-kernel-npu-deep-ep",
+          "torch-npu"
+        ]
+      },
+      "fused_fsdpturbo": {
+        "state": "VERSION_MISMATCH",
+        "bucket": "BLOCKED_DEPENDENCY",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [
+          "fsdp-turbo"
+        ],
+        "dependencies": [
+          "fsdp-turbo",
+          "torch",
+          "vendored-ascendep"
+        ]
+      },
+      "hierarchical_alltoallv_mindspeed": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "megatron-mindspeed",
+          "mindspeed",
+          "torch",
+          "torch-npu"
+        ]
+      },
+      "mc2_combine_add_rmsnorm_cann": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "torch-npu"
+        ]
+      },
+      "mc2_dispatch_cann": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "deep-ep",
+          "torch",
+          "torch-npu",
+          "vendored-ascendep"
+        ]
+      },
+      "mc2_dispatch_cann_v1": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "torch-npu"
+        ]
+      },
+      "mc2_dispatch_cann_v3": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [
+          "Ascend 950DT：仅 dispatch（V5 dispatch）+ 量化 dispatch",
+          "Atlas A3 (ascend910_93)：dispatch、combine 与完整 MoE forward；INT8 route-label 路径仅 950DT"
+        ],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "cann-ops-transformer-legacy"
+        ]
+      },
+      "mc2_fsdpturbo": {
+        "state": "VERSION_MISMATCH",
+        "bucket": "BLOCKED_DEPENDENCY",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [
+          "fsdp-turbo"
+        ],
+        "dependencies": [
+          "fsdp-turbo",
+          "torch",
+          "vendored-ascendep"
+        ]
+      },
+      "megamoe_cann": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "cann-ops-transformer",
+          "torch",
+          "torch-npu"
+        ]
+      },
+      "megamoe_deepgemm_ascend": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "deepgemm-ascend",
+          "torch-npu"
+        ]
+      },
+      "megamoe_fsdpturbo": {
+        "state": "VERSION_MISMATCH",
+        "bucket": "BLOCKED_DEPENDENCY",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [
+          "fsdp-turbo"
+        ],
+        "dependencies": [
+          "fsdp-turbo",
+          "torch",
+          "vendored-ascendep"
+        ]
+      },
+      "megamoe_lueelu": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "deep-ep-experimental",
+          "torch",
+          "torch-npu",
+          "vendored-ascendep"
+        ]
+      },
+      "megamoe_td": {
+        "state": "VERSION_MISMATCH",
+        "bucket": "BLOCKED_DEPENDENCY",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [
+          "mega-moe",
+          "triton-distributed-ascend"
+        ],
+        "dependencies": [
+          "mega-moe",
+          "torch",
+          "triton-distributed-ascend",
+          "vendored-ascendep"
+        ]
+      },
+      "moonep": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "deep-ep",
+          "npu-patch",
+          "torch",
+          "vendored-ascendep"
+        ]
+      },
+      "moonep_dynamic_planner": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "moonep-runtime",
+          "npu-patch",
+          "torch"
+        ]
+      },
+      "moonep_server_dedup": {
+        "state": "READY",
+        "bucket": "PASSED",
+        "hardware_limits": [],
+        "unsupported": [],
+        "undocumented": [],
+        "blockers": [],
+        "dependencies": [
+          "moonep-dedup-runtime",
+          "npu-patch-dedup",
+          "torch"
+        ]
+      }
+    }
+  },
+  "conclusion": "INCOMPLETE"
+}

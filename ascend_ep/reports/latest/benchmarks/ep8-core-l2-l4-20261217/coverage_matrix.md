@@ -1,0 +1,93 @@
+# Case coverage matrix ep8-core-l2-l4-20261217
+
+`EP Size x Case` status. `passed` means at least one operator measured the case; a failed operator dominates and unsupported-only cells show the blocking status. A case that produced no task is `missing`, a case outside the plan is `out_of_scope`, and a legacy ID resolves to its canonical case as `alias`.
+
+| case | level | category | EP8 |
+| --- | --- | --- | --- |
+| COMM-001 | L1 | operator | out_of_scope |
+| COMM-002 | L1 | operator | out_of_scope |
+| COMM-003 | L1 | operator | out_of_scope |
+| COMM-004 | L1 | operator | out_of_scope |
+| COMM-005 | L1 | operator | out_of_scope |
+| COMM-006 | L1 | operator | out_of_scope |
+| COMM-007 | L1 | operator | out_of_scope |
+| COMM-008 | L1 | operator | out_of_scope |
+| COMM-009 | L1 | operator | out_of_scope |
+| COMM-010 | L1 | operator | out_of_scope |
+| COMM-011 | L1 | operator | out_of_scope |
+| COMM-012 | L1 | operator | out_of_scope |
+| EXEC-001 | L0 | execution | out_of_scope |
+| EXEC-002 | L0 | execution | out_of_scope |
+| EXEC-003 | L0 | execution | out_of_scope |
+| EXEC-004 | L0 | execution | out_of_scope |
+| EXEC-005 | L0 | execution | out_of_scope |
+| EXEC-006 | L0 | execution | out_of_scope |
+| FUSE-001 | L2 | operator | passed |
+| FUSE-002 | L2 | operator | passed |
+| FUSE-003 | L2 | operator | passed |
+| FUSE-004 | L2 | operator | passed |
+| FUSE-005 | L2 | operator | passed |
+| FUSE-006 | L2 | operator | passed |
+| FUSE-007 | L2 | operator | passed |
+| FUSE-008 | L2 | operator | passed |
+| FUSE-009 | L2 | operator | passed |
+| HW-001 | L0 | collective | out_of_scope |
+| HW-002 | L0 | collective | out_of_scope |
+| HW-003 | L0 | collective | out_of_scope |
+| HW-004 | L0 | collective | out_of_scope |
+| HW-005 | L0 | collective | out_of_scope |
+| HW-006 | L0 | collective | out_of_scope |
+| HW-007 | L0 | transport | alias->LINK-012 |
+| HW-008 | L0 | transport | alias->LINK-013 |
+| HW-009 | L0 | memory | alias->MEM-001 |
+| HW-010 | L0 | compute | out_of_scope |
+| HW-011 | L0 | compute | out_of_scope |
+| HW-012 | L0 | overlap | alias->OVERLAP-001 |
+| LAYER-001 | L4 | operator | passed |
+| LAYER-002 | L4 | operator | passed |
+| LAYER-003 | L4 | operator | out_of_scope |
+| LAYER-004 | L4 | operator | out_of_scope |
+| LAYER-005 | L4 | operator | out_of_scope |
+| LAYER-006 | L4 | operator | out_of_scope |
+| LAYER-007 | L3 | operator | out_of_scope |
+| LAYER-008 | L4 | operator | out_of_scope |
+| LAYER-009 | L4 | operator | out_of_scope |
+| LINK-001 | L0 | transport | out_of_scope |
+| LINK-002 | L0 | transport | out_of_scope |
+| LINK-003 | L0 | transport | out_of_scope |
+| LINK-004 | L0 | transport | out_of_scope |
+| LINK-005 | L0 | transport | out_of_scope |
+| LINK-006 | L0 | transport | out_of_scope |
+| LINK-007 | L0 | transport | out_of_scope |
+| LINK-008 | L0 | transport | out_of_scope |
+| LINK-009 | L0 | transport | out_of_scope |
+| LINK-010 | L0 | transport | out_of_scope |
+| LINK-011 | L0 | transport | out_of_scope |
+| LINK-012 | L0 | transport | out_of_scope |
+| LINK-013 | L0 | transport | out_of_scope |
+| MEM-001 | L0 | memory | out_of_scope |
+| MEM-002 | L0 | memory | out_of_scope |
+| MEM-003 | L0 | memory | out_of_scope |
+| MEM-004 | L0 | memory | out_of_scope |
+| MOE-001 | L3 | operator | passed |
+| MOE-002 | L3 | operator | passed |
+| MOE-003 | L3 | operator | out_of_scope |
+| MOE-004 | L3 | operator | out_of_scope |
+| MOE-005 | L3 | operator | out_of_scope |
+| MOE-006 | L3 | operator | out_of_scope |
+| MOE-007 | L3 | operator | out_of_scope |
+| MOE-008 | L3 | operator | out_of_scope |
+| MOE-009 | L3 | operator | out_of_scope |
+| OVERLAP-001 | L0 | overlap | out_of_scope |
+| OVERLAP-002 | L0 | overlap | out_of_scope |
+| OVERLAP-003 | L0 | overlap | out_of_scope |
+| OVERLAP-004 | L0 | overlap | out_of_scope |
+| OVERLAP-005 | L0 | overlap | out_of_scope |
+| OVERLAP-006 | L0 | overlap | out_of_scope |
+| OVERLAP-007 | L0 | overlap | out_of_scope |
+| OVERLAP-008 | L0 | overlap | out_of_scope |
+| OVERLAP-009 | L0 | overlap | out_of_scope |
+
+## Totals
+
+- EP8: passed=13, out_of_scope=66, alias=4
